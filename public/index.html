@@ -257,6 +257,60 @@ body.dark{--sy-k:#c792ea;--sy-s:#a5d6a7;--sy-n:#f2a05f;--sy-c:#6b6b6b;--sy-f:#82
 @media(max-width:700px){.ct{grid-template-columns:1fr}.ct-intro{grid-row:auto;min-height:260px}}
 @media(prefers-reduced-motion:reduce){.ct-dot{animation:none}.ct-card,.ct-ic,.ct-ar{transition:none}}
 </style>
+<style id="dd-style">
+/* ===== CUSTOM ANIMATED DROPDOWN ===== */
+.dd{position:relative;width:100%}
+.dd .dd-native{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;left:0;bottom:0}
+.dd-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;cursor:pointer;
+  transition:border-color .15s,box-shadow .35s var(--spring),transform .2s var(--spring)}
+.dd-btn:hover{border-color:var(--tx)}
+.dd-btn:active{transform:scale(.985)}
+.dd.open .dd-btn{border-color:var(--tx);box-shadow:0 0 0 4px var(--ln)}
+.dd-val{display:grid;flex:1;min-width:0;overflow:hidden}
+.dd-txt{grid-area:1/1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dd-txt.in-a{animation:ddIn .4s var(--spring) both}
+.dd-txt.out-a{animation:ddOut .22s ease both}
+@keyframes ddIn{from{opacity:0;transform:translateY(var(--dy,100%));filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@keyframes ddOut{to{opacity:0;transform:translateY(calc(var(--dy,100%) * -1));filter:blur(4px)}}
+.dd-chev{width:16px;height:16px;flex:none;fill:none;stroke:var(--mu);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+  transition:transform .5s var(--spring),stroke .2s}
+.dd-btn:hover .dd-chev{stroke:var(--tx)}
+.dd.open .dd-chev{transform:rotate(180deg);stroke:var(--tx)}
+
+.dd-menu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;padding:5px;max-height:280px;overflow:auto;
+  background:var(--s);border:1px solid var(--ln);border-radius:14px;
+  box-shadow:0 18px 40px -14px var(--shadow),0 2px 6px rgba(0,0,0,.05);
+  transform-origin:top center;opacity:0;visibility:hidden;pointer-events:none;
+  transform:translateY(-8px) scaleY(.72) scaleX(.97);filter:blur(5px);
+  transition:opacity .18s ease,transform .22s ease,filter .2s ease,visibility 0s linear .22s}
+.dd.up .dd-menu{top:auto;bottom:calc(100% + 6px);transform-origin:bottom center;transform:translateY(8px) scaleY(.72) scaleX(.97)}
+.dd.open .dd-menu{opacity:1;visibility:visible;pointer-events:auto;transform:none;filter:none;
+  transition:opacity .2s ease,transform .5s var(--spring),filter .25s ease,visibility 0s}
+
+.dd-hl{position:absolute;left:5px;right:5px;top:0;height:0;border-radius:9px;background:var(--s2);opacity:0;pointer-events:none;z-index:0;
+  transition:transform .32s var(--spring),height .25s var(--spring),opacity .15s}
+.dd-hl.on{opacity:1}.dd-hl.nt{transition:none}
+
+.dd-opt{position:relative;z-index:1;display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;cursor:pointer;
+  overflow:hidden;user-select:none;opacity:0;transform:translateX(-12px);
+  transition:opacity .15s ease,transform .15s ease,color .15s}
+.dd.open .dd-opt{opacity:1;transform:none;
+  transition:opacity .3s ease calc(var(--i)*38ms + 70ms),transform .5s var(--spring) calc(var(--i)*38ms + 70ms),color .15s}
+.dd-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:transform .3s var(--spring),font-weight .1s}
+.dd-opt.act .dd-t{transform:translateX(4px)}
+.dd-opt.sel{font-weight:600}
+.dd-opt.pop .dd-t{animation:ddPop .45s var(--spring)}
+@keyframes ddPop{0%{transform:scale(1)}35%{transform:scale(1.08) translateX(4px)}100%{transform:translateX(4px)}}
+.dd-ck{width:16px;height:16px;flex:none;fill:none;stroke:var(--tx);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.dd-ck path{stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .2s ease}
+.dd.open .dd-opt.sel .dd-ck path{stroke-dashoffset:0;transition:stroke-dashoffset .45s ease calc(var(--i)*38ms + 220ms)}
+.dd-rip{position:absolute;border-radius:50%;background:var(--tx);opacity:.14;pointer-events:none;transform:scale(0);animation:ddRip .55s ease-out forwards}
+@keyframes ddRip{to{transform:scale(1);opacity:0}}
+@media(prefers-reduced-motion:reduce){
+  .dd *,.dd-menu{transition:none!important;animation:none!important}
+  .dd-menu{filter:none!important}
+}
+</style>
 </head>
 <body>
 <div class="mdl" id="mdl" role="dialog" aria-modal="true" aria-labelledby="mdl-t">
@@ -1093,6 +1147,132 @@ show('home');
   }
   if(err||location.hash==='#new')history.replaceState(null,'',location.pathname);
 })();
+})();
+</script>
+<script id="dd-script">
+/* ===== CUSTOM ANIMATED DROPDOWN ===== */
+(function(){
+  var CK='<svg class="dd-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var all=[];
+  var vd=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
+
+  function build(sel){
+    var wrap=document.createElement('div');wrap.className='dd';
+    sel.parentNode.insertBefore(wrap,sel);wrap.appendChild(sel);
+    sel.classList.add('dd-native');sel.tabIndex=-1;sel.setAttribute('aria-hidden','true');
+
+    var btn=document.createElement('button');
+    btn.type='button';btn.className='in dd-btn';
+    btn.setAttribute('aria-haspopup','listbox');btn.setAttribute('aria-expanded','false');
+    btn.innerHTML='<span class="dd-val"><span class="dd-txt"></span></span><svg class="dd-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    var val=btn.querySelector('.dd-val');
+
+    var menu=document.createElement('div');menu.className='dd-menu';menu.setAttribute('role','listbox');
+    var hl=document.createElement('i');hl.className='dd-hl';menu.appendChild(hl);
+    var opts=[].map.call(sel.options,function(o,i){
+      var d=document.createElement('div');
+      d.className='dd-opt';d.setAttribute('role','option');d.style.setProperty('--i',i);
+      d.innerHTML='<span class="dd-t"></span>'+CK;
+      d.querySelector('.dd-t').textContent=o.textContent;
+      menu.appendChild(d);return d;
+    });
+    wrap.appendChild(btn);wrap.appendChild(menu);
+
+    var isOpen=false,act=-1,cur=-1;
+
+    function sync(animate){
+      var i=sel.selectedIndex;if(i<0)i=0;
+      var old=val.querySelector('.dd-txt:not(.out-a)');
+      var text=sel.options[i]?sel.options[i].textContent:'';
+      if(old&&animate&&i!==cur){
+        var dy=i>=cur?'100%':'-100%';
+        old.style.setProperty('--dy',dy);old.classList.add('out-a');
+        var n=document.createElement('span');n.className='dd-txt in-a';n.textContent=text;n.style.setProperty('--dy',dy);
+        val.appendChild(n);
+        setTimeout(function(){if(old.parentNode)old.parentNode.removeChild(old)},260);
+        setTimeout(function(){n.classList.remove('in-a')},460);
+      }else if(old){old.textContent=text}
+      cur=i;
+      opts.forEach(function(o,k){o.classList.toggle('sel',k===i);o.setAttribute('aria-selected',k===i)});
+    }
+    function moveHl(i,instant){
+      var o=opts[i];if(!o)return;
+      act=i;
+      opts.forEach(function(x,k){x.classList.toggle('act',k===i)});
+      if(instant)hl.classList.add('nt');
+      hl.style.height=o.offsetHeight+'px';
+      hl.style.transform='translateY('+o.offsetTop+'px)';
+      hl.classList.add('on');
+      if(instant){void hl.offsetWidth;hl.classList.remove('nt')}
+    }
+    function open(){
+      if(isOpen)return;
+      all.forEach(function(a){if(a!==api)a.close()});
+      var r=btn.getBoundingClientRect(),h=Math.min(menu.scrollHeight,280)+12;
+      wrap.classList.toggle('up',window.innerHeight-r.bottom<h&&r.top>window.innerHeight-r.bottom);
+      isOpen=true;wrap.classList.add('open');btn.setAttribute('aria-expanded','true');
+      moveHl(cur<0?0:cur,true);
+      var s=opts[cur];if(s&&s.scrollIntoView)menu.scrollTop=Math.max(0,s.offsetTop-60);
+    }
+    function close(){
+      if(!isOpen)return;
+      isOpen=false;wrap.classList.remove('open');btn.setAttribute('aria-expanded','false');
+      hl.classList.remove('on');
+    }
+    function pick(i,ev){
+      var o=opts[i];if(!o)return;
+      if(ev&&ev.clientX!=null){
+        var r=o.getBoundingClientRect(),s=Math.max(r.width,r.height)*2,rip=document.createElement('span');
+        rip.className='dd-rip';
+        rip.style.cssText='width:'+s+'px;height:'+s+'px;left:'+(ev.clientX-r.left-s/2)+'px;top:'+(ev.clientY-r.top-s/2)+'px';
+        o.appendChild(rip);setTimeout(function(){rip.remove()},600);
+      }
+      o.classList.remove('pop');void o.offsetWidth;o.classList.add('pop');
+      var changed=i!==sel.selectedIndex;
+      vd.set.call(sel,sel.options[i].value);
+      sync(true);
+      if(changed){sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}))}
+      setTimeout(close,170);
+      btn.focus();
+    }
+
+    opts.forEach(function(o,i){
+      o.addEventListener('mouseenter',function(){moveHl(i)});
+      o.addEventListener('click',function(e){pick(i,e)});
+    });
+    btn.addEventListener('click',function(){isOpen?close():open()});
+    btn.addEventListener('keydown',function(e){
+      var k=e.key;
+      if(k==='ArrowDown'||k==='ArrowUp'){
+        e.preventDefault();
+        if(!isOpen){open();return}
+        var n=act+(k==='ArrowDown'?1:-1);n=Math.max(0,Math.min(opts.length-1,n));
+        moveHl(n);opts[n].scrollIntoView({block:'nearest'});
+      }else if(k==='Home'||k==='End'){
+        if(isOpen){e.preventDefault();var m=k==='Home'?0:opts.length-1;moveHl(m);opts[m].scrollIntoView({block:'nearest'})}
+      }else if(k==='Enter'||k===' '){
+        e.preventDefault();isOpen?pick(act<0?cur:act):open();
+      }else if(k==='Escape'){if(isOpen){e.preventDefault();close()}}
+      else if(k==='Tab'){close()}
+      else if(k.length===1&&/\S/.test(k)){
+        var f=opts.findIndex(function(o,x){return x>act&&o.textContent.trim().toLowerCase().indexOf(k.toLowerCase())===0});
+        if(f<0)f=opts.findIndex(function(o){return o.textContent.trim().toLowerCase().indexOf(k.toLowerCase())===0});
+        if(f>=0){if(!isOpen)open();moveHl(f);opts[f].scrollIntoView({block:'nearest'})}
+      }
+    });
+    document.addEventListener('pointerdown',function(e){if(!wrap.contains(e.target))close()});
+    window.addEventListener('blur',close);
+    sel.addEventListener('focus',function(){btn.focus()});
+
+    /* kode lain yang set select.value (mis. restore draft) tetap sinkron */
+    Object.defineProperty(sel,'value',{configurable:true,
+      get:function(){return vd.get.call(this)},
+      set:function(v){vd.set.call(this,v);sync(true)}});
+
+    var api={close:close};all.push(api);
+    sync(false);
+  }
+  ['lf','nl'].forEach(function(id){var s=document.getElementById(id);if(s)build(s)});
 })();
 </script>
 </body>
