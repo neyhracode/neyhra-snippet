@@ -30,10 +30,9 @@ const LIMITS = {
 // Rate limit sederhana (best effort, per instance serverless).
 // Untuk proteksi serius, aktifkan Vercel Firewall / rate limiting.
 const hits = new Map();
-function limited(ip) {
+function limited(ip, max = 10) {
   const now = Date.now();
   const windowMs = 60 * 60 * 1000;
-  const max = 10;
   const arr = (hits.get(ip) || []).filter((t) => now - t < windowMs);
   if (arr.length >= max) {
     hits.set(ip, arr);
@@ -134,15 +133,94 @@ function buildSnippet(v, user) {
   if (v.desc) s.desc = v.desc;
   if (v.files) {
     s.files = v.files;
-    const first =
-      v.files.find((f) => f.p === 'index.html') ||
-      v.files.find((f) => /(^|\/)index\.(js|ts|py)$/.test(f.p)) ||
-      v.files[0];
-    s.open = [first.p];
+    s.open = [firstOpen(v.files)];
   } else {
     s.code = v.code;
   }
   return { snippet: s, file: `${id}-${slug}.json` };
+}
+
+const firstOpen = (files) =>
+  (
+    files.find((f) => f.p === 'index.html') ||
+    files.find((f) => /(^|\/)index\.(js|ts|py)$/.test(f.p)) ||
+    files[0]
+  ).p;
+
+// Terapkan hasil edit ke snippet lama. Field identitas/statistik (id, by, uid, u, prov, av, d, v) tetap.
+function applyEdit(old, v) {
+  const [k, ext] = LANGS[v.l];
+  const s = {
+    ...old,
+    t: v.t,
+    l: v.l,
+    k,
+    tg: v.tg,
+    s: fmtSize(v.bytes),
+    e: v.files ? 'folder' : ext,
+    g: '/snippets/' + slugify(v.t),
+    ed: new Date().toISOString().slice(0, 10), // tanggal terakhir diedit
+  };
+  delete s.desc;
+  delete s.code;
+  delete s.files;
+  delete s.open;
+  if (v.desc) s.desc = v.desc;
+  if (v.files) {
+    s.files = v.files;
+    s.open = [firstOpen(v.files)];
+  } else {
+    s.code = v.code;
+  }
+  return s;
+}
+
+function ghConf() {
+  const token = process.env.GITHUB_TOKEN;
+  const owner = process.env.GITHUB_OWNER;
+  const repo = process.env.GITHUB_REPO;
+  const branch = process.env.GITHUB_BRANCH || 'main';
+  if (!token || !owner || !repo) throw new Error('Server is missing GitHub env vars');
+  return {
+    branch,
+    base: `https://api.github.com/repos/${owner}/${repo}/contents`,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      'User-Agent': 'neyhrasnippet-bot',
+      'Content-Type': 'application/json',
+    },
+  };
+}
+
+// Cari file data/snippets/<id>-*.json lalu kembalikan { path, sha, data }.
+async function loadSnippetFile(id) {
+  const c = ghConf();
+  const lr = await fetch(`${c.base}/data/snippets?ref=${encodeURIComponent(c.branch)}`, { headers: c.headers });
+  if (!lr.ok) throw new Error(`GitHub list ${lr.status}`);
+  const list = await lr.json();
+  const hit = Array.isArray(list) && list.find((f) => f.name.startsWith(id + '-') && f.name.endsWith('.json'));
+  if (!hit) return null;
+  const fr = await fetch(`${c.base}/${hit.path}?ref=${encodeURIComponent(c.branch)}`, { headers: c.headers });
+  if (!fr.ok) throw new Error(`GitHub get ${fr.status}`);
+  const f = await fr.json();
+  const data = JSON.parse(Buffer.from(f.content, 'base64').toString('utf8'));
+  return { path: hit.path, sha: f.sha, data };
+}
+
+async function updateOnGitHub({ path, sha, content, message }) {
+  const c = ghConf();
+  const r = await fetch(`${c.base}/${path}`, {
+    method: 'PUT',
+    headers: c.headers,
+    body: JSON.stringify({ message, sha, content: Buffer.from(content, 'utf8').toString('base64'), branch: c.branch }),
+  });
+  if (!r.ok) {
+    const text = await r.text().catch(() => '');
+    throw new Error(`GitHub ${r.status}: ${text.slice(0, 300)}`);
+  }
+  return r.json();
 }
 
 async function commitToGitHub({ path, content, message }) {
@@ -178,15 +256,18 @@ async function commitToGitHub({ path, content, message }) {
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
-  if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST');
+  if (req.method !== 'POST' && req.method !== 'PUT') {
+    res.setHeader('Allow', 'POST, PUT');
     return res.status(405).json({ error: 'Method not allowed' });
   }
+  const isEdit = req.method === 'PUT';
 
   const user = getSession(req);
-  if (!user) return res.status(401).json({ error: 'Please sign in to publish.' });
+  if (!user) return res.status(401).json({ error: isEdit ? 'Please sign in to edit.' : 'Please sign in to publish.' });
 
-  if (limited('u:' + user.uid)) return res.status(429).json({ error: 'Too many snippets. Try again later.' });
+  if (isEdit ? limited('e:' + user.uid, 30) : limited('u:' + user.uid)) {
+    return res.status(429).json({ error: 'Too many requests. Try again later.' });
+  }
 
   let body = req.body;
   if (typeof body === 'string') {
@@ -199,6 +280,30 @@ module.exports = async function handler(req, res) {
 
   const { value, error } = validate(body);
   if (error) return res.status(400).json({ error });
+
+  if (isEdit) {
+    const id = String(body.id || '');
+    if (!/^\d{1,16}$/.test(id)) return res.status(400).json({ error: 'Invalid snippet id' });
+    try {
+      const found = await loadSnippetFile(id);
+      if (!found) return res.status(404).json({ error: 'Snippet not found' });
+      // hanya pemilik (uid dari sesi bertanda tangan) yang boleh mengedit
+      if (!found.data.uid || found.data.uid !== user.uid) {
+        return res.status(403).json({ error: 'You can only edit your own snippets.' });
+      }
+      const updated = applyEdit(found.data, value);
+      await updateOnGitHub({
+        path: found.path,
+        sha: found.sha,
+        content: JSON.stringify(updated, null, 2) + '\n',
+        message: `chore: edit snippet "${updated.t.slice(0, 60)}"`,
+      });
+      return res.status(200).json({ ok: true, snippet: updated });
+    } catch (err) {
+      console.error('[publish] edit failed:', err.message);
+      return res.status(502).json({ error: 'Could not save changes. Please try again.' });
+    }
+  }
 
   const { snippet, file } = buildSnippet(value, user);
 

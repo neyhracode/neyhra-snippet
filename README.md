@@ -85,6 +85,16 @@ Setiap developer punya halaman sendiri di `https://DOMAIN/u/<username>` (bisa di
 - Menu **Profile** di header tetap berupa kartu kecil, ditambah link + tombol "Lihat halaman" ke halaman publik. Nama author di halaman detail snippet juga mengarah ke profilnya.
 - Batasan: tanpa database, jadi user yang belum punya snippet belum punya halaman publik (pemilik tetap bisa membuka halamannya sendiri).
 
+## Edit snippet
+
+Pemilik snippet melihat tombol **Edit** di halaman detail (user lain tidak). Form "Create" dipakai ulang dalam mode edit
+(tipe single/project dikunci). Simpan → `PUT /api/publish` dengan `id`:
+
+- Server mencari `data/snippets/<id>-*.json` di GitHub, memastikan `uid` snippet == `uid` di cookie sesi (kalau beda → 403), lalu commit ulang file yang sama.
+- Yang diubah: judul, bahasa, tag, deskripsi, isi kode/file. Yang tetap: `id`, author, tanggal buat, views. Field `ed` mencatat tanggal edit terakhir.
+- Tampilan langsung ter-update di tab yang sedang dibuka; user lain melihatnya setelah Vercel selesai redeploy (±30-60 detik).
+- Snippet lama yang tidak punya field `uid` tidak bisa diedit (tidak ada bukti kepemilikan).
+
 ## Alur
 
 Login → Publish → `/api/publish` (cek cookie sesi) → commit `data/snippets/<id>-<slug>.json` → Vercel build (`scripts/build.js`) → snippet muncul untuk semua orang (±30-60 detik).
