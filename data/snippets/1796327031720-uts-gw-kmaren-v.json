@@ -1,0 +1,37 @@
+{
+  "id": 1796327031720,
+  "t": "UTS gw kmaren;v",
+  "by": "Teuku Ananda Sasmitra",
+  "uid": "dcbbe8fe0f6e7547",
+  "prov": "google",
+  "d": "2026-12-03",
+  "v": "0",
+  "s": "0.9 KB",
+  "tg": [
+    "Basic",
+    "Python Beginner"
+  ],
+  "l": "Python",
+  "k": "python",
+  "e": "folder",
+  "g": "/snippets/uts-gw-kmaren-v",
+  "av": "https://lh3.googleusercontent.com/a/ACg8ocIBmwJZ_Mvyt1gq8GaqtXfAyVkfZMCe-_Wj3RPnamZH7Bhf7ho=s96-c",
+  "desc": "gatau sih gabut aja",
+  "files": [
+    {
+      "p": "main.py",
+      "c": "from data import get_nis\nfrom nilai import get_nilai, get_lulus\nmasukinnis = input(\"Masukkan NIS: \")\n\nnama = get_nis(masukinnis)\nif nama is None:\n    print(\"NIS tidak ditemukan\")\n    exit()\nnilai = get_nilai(masukinnis)\nstatus = get_lulus(masukinnis)\n\nprint(f\"Nama: {nama}\\nNilai: {nilai}\\nStatus: {status}\")"
+    },
+    {
+      "p": "index.py",
+      "c": "nis=[\"001;nanda\", \"002;reze\", \"003;abdul\", \"004;denji\"]\n\ndef get_nis(masukinnis):\n    for data in nis:\n        nisn, nama = data.split(\";\")\n        if nisn == masukinnis:\n            return nama"
+    },
+    {
+      "p": "nilai.py",
+      "c": "n=[\"001;100\", \"002;50\", \"003;67\", \"004;80\"]\n\ndef get_nilai(masukinnis):\n    for data in n:\n        nisn, nilai = data.split(\";\")\n        if nisn == masukinnis:\n            return nilai\n\ndef get_lulus(masukinnis):\n    nilai = get_nilai(masukinnis)\n    if nilai is not None:\n        if int(nilai) >= 75:\n            return \"Lulus\"\n        else:\n            return \"Tidak Lulus\"\n    else:\n        return \"NIS tidak ditemukan\""
+    }
+  ],
+  "open": [
+    "index.py"
+  ]
+}
