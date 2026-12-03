@@ -214,6 +214,27 @@ body.dark{--sy-k:#c792ea;--sy-s:#a5d6a7;--sy-n:#f2a05f;--sy-c:#6b6b6b;--sy-f:#82
 .ai-tb th,.ai-tb td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--ln);vertical-align:top}
 .ai-tb th{background:var(--s2);font-weight:700;white-space:nowrap}
 .ai-tb tr:last-child td{border-bottom:0}
+/* ===== animasi Jelaskan dengan AI ===== */
+@keyframes aiOpen{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes aiUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes aiPop{from{opacity:0;transform:scale(.92) translateY(6px)}to{opacity:1;transform:none}}
+@keyframes aiDot{0%,80%,100%{transform:translateY(0);opacity:.3}40%{transform:translateY(-6px);opacity:1}}
+@keyframes aiShim{to{background-position:-200% 0}}
+@keyframes aiSw{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.ai-open{animation:aiOpen .35s cubic-bezier(.2,.8,.2,1)}
+.ai-body.rv>*{animation:aiUp .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*70ms)}
+.ai-body.rv>.ai-say{animation-name:aiPop;transform-origin:bottom left}
+.ai-lr{display:flex;align-items:center;gap:12px;margin-bottom:16px;font-weight:500}
+.ai-dots{display:inline-flex;gap:5px}
+.ai-dots i{width:7px;height:7px;border-radius:50%;background:var(--tx);animation:aiDot 1.1s infinite ease-in-out}
+.ai-dots i:nth-child(2){animation-delay:.15s}.ai-dots i:nth-child(3){animation-delay:.3s}
+.ai-lt.sw{animation:aiSw .3s ease}
+.ai-sk{display:flex;flex-direction:column;gap:10px}
+.ai-sk i{display:block;height:11px;width:var(--w);border-radius:6px;background:linear-gradient(90deg,var(--s2) 25%,var(--ln) 50%,var(--s2) 75%);background-size:200% 100%;animation:aiShim 1.4s linear infinite}
+.pill.busy{position:relative;overflow:hidden;cursor:progress}
+.pill.busy::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);background-size:200% 100%;animation:aiShim 1.3s linear infinite}
+@media(prefers-reduced-motion:reduce){.ai-open,.ai-body.rv>*,.ai-lt.sw,.ai-dots i,.ai-sk i,.pill.busy::after{animation:none!important}.ai-body.rv>*{opacity:1}}
+
 .ct{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:10px}
 .ct-intro{grid-row:span 3;justify-content:space-between;padding:26px;min-height:360px;position:relative;overflow:hidden}
 .ct-intro::after{content:"";position:absolute;right:-70px;bottom:-70px;width:240px;height:240px;border-radius:50%;border:1px solid currentColor;opacity:.14;box-shadow:0 0 0 38px transparent,0 0 0 39px currentColor;pointer-events:none}
@@ -803,9 +824,29 @@ function aiMd(src){
     return '';
   }).join('');
 }
-function aiShow(text,mode){ // mode: 'md' | 'plain' | 'err'
+const AI_MSGS=['Hmph... lagi baca kodenya.','Bukan berarti aku peduli, ya...','Sebentar, jangan bawel!','Hampir selesai... baka.'];
+let aiLT=0;
+function aiLoadStop(){clearInterval(aiLT);aiLT=0}
+function aiLoad(){ // animasi loading: titik melompat + pesan tsundere bergantian + skeleton shimmer
+  aiLoadStop();
+  const b=$('ai-body');b.className='ai-body';aiRaw='';
+  b.innerHTML='<div role="status" aria-live="polite"><div class="ai-lr"><span class="ai-dots"><i></i><i></i><i></i></span><span class="ai-lt"></span></div><div class="ai-sk"><i style="--w:92%"></i><i style="--w:78%"></i><i style="--w:86%"></i><i style="--w:54%"></i></div></div>';
+  const t=b.querySelector('.ai-lt');let n=0;t.textContent=AI_MSGS[0];
+  aiLT=setInterval(()=>{n=(n+1)%AI_MSGS.length;t.classList.remove('sw');void t.offsetWidth;t.textContent=AI_MSGS[n];t.classList.add('sw')},2000);
+}
+function aiBtn(on){
+  const b=$('ai-btn');b.classList.toggle('busy',on);
+  if(on){if(!b.dataset.t)b.dataset.t=b.textContent;b.textContent='Menjelaskan…'}
+  else if(b.dataset.t){b.textContent=b.dataset.t;delete b.dataset.t}
+}
+function aiShow(text,mode,reveal){ // mode: 'md' | 'plain' | 'err'; reveal=true -> blok muncul bertahap
+  aiLoadStop();
   const b=$('ai-body');b.classList.toggle('plain',mode!=='md');b.classList.toggle('err',mode==='err');
-  if(mode==='md'){aiRaw=text;b.innerHTML=aiMd(text)}else b.textContent=text;
+  if(mode==='md'){
+    aiRaw=text;b.innerHTML=aiMd(text);b.classList.toggle('rv',!!reveal);
+    if(reveal)[].forEach.call(b.children,(c,i)=>c.style.setProperty('--i',Math.min(i,14)));
+  }else{b.classList.remove('rv');b.textContent=text}
+  b.scrollTop=0;
 }
 $('ai-body').addEventListener('click',e=>{
   const b=e.target.closest('.ai-cp');if(!b)return;
@@ -813,7 +854,7 @@ $('ai-body').addEventListener('click',e=>{
 });
 function aiReset(){
   if(aiCtl){aiCtl.abort();aiCtl=null}
-  $('ai-panel').style.display='none';$('ai-body').innerHTML='';$('ai-body').className='ai-body';aiRaw='';cancelAnimationFrame(aiRaf);$('ai-btn').disabled=false;
+  $('ai-panel').style.display='none';aiLoadStop();$('ai-body').innerHTML='';$('ai-body').className='ai-body';aiRaw='';cancelAnimationFrame(aiRaf);$('ai-btn').disabled=false;aiBtn(false);$('ai-panel').classList.remove('ai-open');
 }
 $('ai-btn').onclick=async function(){
   const btn=this,lib=window.NeyhraAI;
@@ -822,21 +863,21 @@ $('ai-btn').onclick=async function(){
   const ctx=aiCtx();if(!ctx)return;
   if(!ctx.code.trim())return alert('Tidak ada kode untuk dijelaskan. Pilih file dulu.');
   const body=$('ai-body');
-  $('ai-panel').style.display='';$('ai-sub').textContent=ctx.file||ctx.title;
-  aiShow('Menganalisis kode…','plain');
-  btn.disabled=true;
+  const pn=$('ai-panel');pn.style.display='';pn.classList.remove('ai-open');void pn.offsetWidth;pn.classList.add('ai-open');$('ai-sub').textContent=ctx.file||ctx.title;
+  aiLoad();
+  btn.disabled=true;aiBtn(true);
   const mine=aiCtl=new AbortController();let streamed='';
   try{
     const out=await lib.explain(ctx,{signal:mine.signal,onToken:t=>{if(mine.signal.aborted)return;streamed+=String(t);cancelAnimationFrame(aiRaf);aiRaf=requestAnimationFrame(()=>{if(aiCtl===mine)aiShow(streamed,'md')})}});
     if(mine.signal.aborted)return;
     cancelAnimationFrame(aiRaf);
-    if(typeof out==='string')aiShow(out,'md');
+    if(typeof out==='string')aiShow(out,'md',true);
     else if(streamed)aiShow(streamed,'md');
     else aiShow('(Tidak ada hasil)','plain');
   }catch(e){
     if(mine.signal.aborted)return;
     cancelAnimationFrame(aiRaf);aiShow((e&&e.message)||'Gagal menjelaskan kode.','err');
-  }finally{if(aiCtl===mine){btn.disabled=false;aiCtl=null}}
+  }finally{if(aiCtl===mine){btn.disabled=false;aiBtn(false);aiCtl=null}}
 };
 $('ai-close').onclick=aiReset;
 $('ai-copy').onclick=function(){navigator.clipboard.writeText($('ai-body').classList.contains('plain')?$('ai-body').textContent:aiRaw).then(()=>flash(this,'Copied ✓')).catch(()=>alert('Copy failed'))};
