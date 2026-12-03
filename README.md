@@ -75,6 +75,16 @@ Tombol + panel hasil sudah jadi di halaman detail. Yang perlu kamu isi cuma `pub
 kontrak input/output dan contoh pemanggilan server ada di komentar file itu. `api/explain.js` adalah stub server (balas 501)
 untuk tempat menaruh API key AI di env var. Set `requireLogin: true` di `ai.js` kalau mau fitur ini khusus user yang login.
 
+## Halaman profil publik
+
+Setiap developer punya halaman sendiri di `https://DOMAIN/u/<username>` (bisa dibuka siapa saja, tanpa login).
+
+- Username: GitHub → login GitHub (`/u/neyhra-dev`). Google → nama + 4 karakter hash id (`/u/budi-santoso_9f3a`); tanda `_` memastikan handle Google tidak bisa ditiru akun GitHub.
+- Dihitung oleh `api/_lib/handle.js` (server) dan `handleOf()` di `public/index.html` (client); algoritmanya harus tetap sama. Snippet baru menyimpan field `u`, snippet lama dihitung ulang dari `by/prov/uid`, jadi tidak perlu migrasi.
+- `vercel.json` me-rewrite `/u/:username` ke `index.html`; render profil dilakukan di client dari `snippets.json`.
+- Menu **Profile** di header tetap berupa kartu kecil, ditambah link + tombol "Lihat halaman" ke halaman publik. Nama author di halaman detail snippet juga mengarah ke profilnya.
+- Batasan: tanpa database, jadi user yang belum punya snippet belum punya halaman publik (pemilik tetap bisa membuka halamannya sendiri).
+
 ## Alur
 
 Login → Publish → `/api/publish` (cek cookie sesi) → commit `data/snippets/<id>-<slug>.json` → Vercel build (`scripts/build.js`) → snippet muncul untuk semua orang (±30-60 detik).

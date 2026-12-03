@@ -2,6 +2,7 @@
   "buildCommand": "node scripts/build.js",
   "outputDirectory": "public",
   "rewrites": [
+    { "source": "/u/:username", "destination": "/index.html" },
     { "source": "/embed/:id", "destination": "/embed.html" },
     { "source": "/api/auth/me", "destination": "/api/auth?action=me" },
     { "source": "/api/auth/logout", "destination": "/api/auth?action=logout" },

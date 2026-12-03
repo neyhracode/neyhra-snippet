@@ -4,6 +4,7 @@
 // Wajib login (Google/GitHub) -> lihat api/auth.js
 
 const { getSession } = require('./_lib/session');
+const { handleFor } = require('./_lib/handle');
 
 const LANGS = {
   JavaScript: ['javascript', '.js'],
@@ -118,6 +119,7 @@ function buildSnippet(v, user) {
     t: v.t,
     by: user.name,
     uid: user.uid,
+    u: handleFor(user.prov, user.name, user.uid), // handle URL profil: /u/<u>
     prov: user.prov,
     d: new Date().toISOString().slice(0, 10),
     v: '0',
