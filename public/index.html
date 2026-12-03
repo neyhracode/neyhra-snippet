@@ -261,6 +261,42 @@ body.dark{--sy-k:#c792ea;--sy-s:#a5d6a7;--sy-n:#f2a05f;--sy-c:#6b6b6b;--sy-f:#82
 .ct-card:hover .ct-ar{background:var(--ac);color:var(--ac-t);border-color:var(--ac);transform:rotate(45deg)}
 @media(max-width:700px){.ct{grid-template-columns:1fr}.ct-intro{grid-row:auto;min-height:260px}}
 @media(prefers-reduced-motion:reduce){.ct-dot{animation:none}.ct-card,.ct-ic,.ct-ar{transition:none}}
+
+/* ===== FX: polish & animasi (blok terpisah, aman dihapus) ===== */
+::selection{background:var(--tx);color:var(--bg)}
+html{scrollbar-width:thin;scrollbar-color:var(--ln) transparent}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--ln);border-radius:99px;border:3px solid var(--bg)}
+:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
+#fx-bar{position:fixed;top:0;left:0;right:0;height:2px;background:var(--tx);transform:scaleX(0);transform-origin:0 50%;z-index:300;pointer-events:none;opacity:.85}
+.pill{transition:.15s,transform .25s var(--spring)}
+.pill:hover{transform:translateY(-1px)}
+.pill:active{transform:scale(.95)}
+.tag{transition:.15s}.tag:hover{color:var(--tx);border-color:var(--tx)}
+.logo-ic{transition:transform .45s var(--spring)}
+.logo:hover .logo-ic{transform:rotate(-10deg) scale(1.1)}
+.card{position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;
+  background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--tx) 9%,transparent),transparent 70%)}
+.card:hover::after{opacity:1}
+.hero{position:relative;overflow:hidden}
+.hero>*{position:relative}
+.hero::before{content:"";position:absolute;width:460px;height:460px;right:-140px;top:-170px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,color-mix(in srgb,var(--tx) 11%,transparent),transparent 65%)}
+.dark-tile .big,.tile .big{font-variant-numeric:tabular-nums}
+@keyframes fxUp{from{opacity:0;transform:translateY(16px) scale(.985)}}
+@keyframes fxDrift{from{transform:translate(0,0) scale(1)}to{transform:translate(-50px,40px) scale(1.15)}}
+@keyframes fxSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:no-preference){
+  .page.on .bento>.tile{animation:fxUp .55s cubic-bezier(.2,.7,.2,1) backwards}
+  .page.on .bento>.tile:nth-child(2){animation-delay:.05s}.page.on .bento>.tile:nth-child(3){animation-delay:.1s}
+  .page.on .bento>.tile:nth-child(4){animation-delay:.15s}.page.on .bento>.tile:nth-child(5){animation-delay:.2s}
+  .page.on .bento>.tile:nth-child(6){animation-delay:.25s}.page.on .bento>.tile:nth-child(7){animation-delay:.3s}
+  .page.on .bento>.tile:nth-child(8){animation-delay:.35s}.page.on .bento>.tile:nth-child(n+9){animation-delay:.4s}
+  .page.on .sec,.page.on .t,.page.on .sub{animation:fxUp .5s cubic-bezier(.2,.7,.2,1) backwards}
+  .hero::before{animation:fxDrift 14s ease-in-out infinite alternate}
+  #theme.fx-spin{animation:fxSpin .6s var(--spring)}
+}
+@media(prefers-reduced-motion:reduce){#fx-bar{display:none}}
 </style>
 <style id="dd-style">
 /* ===== CUSTOM ANIMATED DROPDOWN ===== */
@@ -1785,6 +1821,42 @@ ROUTE_PUSH=true;
     sync(false);
   }
   ['lf','nl'].forEach(function(id){var s=document.getElementById(id);if(s)build(s)});
+})();
+</script>
+
+<script>
+// FX: progress bar scroll, spotlight kartu, count-up angka, putar tombol tema
+(function(){
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const bar=document.createElement('div');bar.id='fx-bar';document.body.appendChild(bar);
+  let tk=false;
+  function upd(){tk=false;const h=document.documentElement,m=h.scrollHeight-h.clientHeight;bar.style.transform='scaleX('+(m>0?Math.min(1,h.scrollTop/m):0)+')'}
+  const req=()=>{if(!tk){tk=true;requestAnimationFrame(upd)}};
+  addEventListener('scroll',req,{passive:true});addEventListener('resize',req);req();
+
+  if(matchMedia('(hover:hover)').matches){
+    document.addEventListener('pointermove',e=>{
+      const c=e.target.closest&&e.target.closest('.card');if(!c)return;
+      const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px');
+    },{passive:true});
+  }
+
+  if(!reduce){
+    ['stat-snip','stat-dev'].forEach(id=>{
+      const el=document.getElementById(id);if(!el)return;
+      let busy=false;
+      new MutationObserver(()=>{
+        if(busy)return;const to=parseInt(el.textContent.replace(/\D/g,''),10);
+        if(!to||to<2)return;busy=true;const t0=performance.now(),D=900;
+        (function f(t){const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);
+          el.textContent=Math.round(to*e);
+          if(k<1)requestAnimationFrame(f);else{el.textContent=to;setTimeout(()=>busy=false,50)}})(t0);
+      }).observe(el,{childList:true,characterData:true,subtree:true});
+    });
+  }
+
+  const th=document.getElementById('theme');
+  if(th)th.addEventListener('click',()=>{th.classList.remove('fx-spin');void th.offsetWidth;th.classList.add('fx-spin')});
 })();
 </script>
 </body>
