@@ -186,8 +186,34 @@ body.dark{--sy-k:#c792ea;--sy-s:#a5d6a7;--sy-n:#f2a05f;--sy-c:#6b6b6b;--sy-f:#82
 .oauth.gh svg{fill:var(--tx)}
 .mdl-err{color:#c0392b;font-size:12.5px;display:none}
 .mdl-x{align-self:center;border:0;background:none;color:var(--mu);cursor:pointer;font-size:13px;padding:4px}
-.ai-body{white-space:pre-wrap;font-size:13.5px;line-height:1.7;max-height:440px;overflow:auto}
+.ai-body{font-size:13.5px;line-height:1.7;max-height:520px;overflow:auto;overflow-wrap:anywhere}
+.ai-body.plain{white-space:pre-wrap}
 .ai-body.err{color:#c0392b}
+.ai-body>*:first-child{margin-top:0}.ai-body>*:last-child{margin-bottom:0}
+.ai-body p{margin:0 0 10px}
+.ai-body strong{font-weight:700}
+.ai-body a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.ai-h1,.ai-h2,.ai-h3{letter-spacing:-.03em;line-height:1.25;margin:22px 0 8px}
+.ai-h1{font-size:22px;font-weight:800}
+.ai-h2{font-size:17px;font-weight:800;padding-bottom:6px;border-bottom:1px solid var(--ln)}
+.ai-h3{font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:8px}
+.ai-h3::before{content:"";width:6px;height:6px;border-radius:2px;background:var(--tx);flex:none}
+.ai-hr{border:0;border-top:1px solid var(--ln);margin:18px 0}
+.ai-ic{font-family:'JetBrains Mono','Fira Code',ui-monospace,Menlo,monospace;font-size:.88em;background:var(--s2);border:1px solid var(--ln);border-radius:6px;padding:1px 6px}
+.ai-li{display:flex;gap:8px;margin:0 0 6px;padding-left:calc(var(--lv,0)*18px)}
+.ai-mk{flex:none;min-width:16px;color:var(--mu);font-variant-numeric:tabular-nums}
+.ai-li>span:last-child{min-width:0}
+.ai-bq{margin:0 0 10px;padding:6px 14px;border-left:3px solid var(--ln);color:var(--mu)}
+.ai-say{margin:0 0 12px;padding:10px 14px;border:1px solid var(--ln);border-radius:14px 14px 14px 4px;background:var(--s2);font-weight:500}
+.ai-code{margin:0 0 12px;border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:var(--s2)}
+.ai-ch{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 14px;border-bottom:1px solid var(--ln);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);font-weight:600}
+.ai-ch .pill{padding:3px 10px;font-size:11px;letter-spacing:0;text-transform:none}
+.ai-code pre{padding:12px 14px;margin:0;overflow-x:auto;font-size:12.5px;line-height:1.6;white-space:pre;tab-size:2}
+.ai-tb{margin:0 0 12px;overflow-x:auto;border:1px solid var(--ln);border-radius:12px}
+.ai-tb table{border-collapse:collapse;width:100%;font-size:13px}
+.ai-tb th,.ai-tb td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--ln);vertical-align:top}
+.ai-tb th{background:var(--s2);font-weight:700;white-space:nowrap}
+.ai-tb tr:last-child td{border-bottom:0}
 .ct{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:10px}
 .ct-intro{grid-row:span 3;justify-content:space-between;padding:26px;min-height:360px;position:relative;overflow:hidden}
 .ct-intro::after{content:"";position:absolute;right:-70px;bottom:-70px;width:240px;height:240px;border-radius:50%;border:1px solid currentColor;opacity:.14;box-shadow:0 0 0 38px transparent,0 0 0 39px currentColor;pointer-events:none}
@@ -707,9 +733,87 @@ function aiCtx(){
   const isP=!!cur.files,f=isP?ideFile():null;
   return {id:cur.id,title:cur.t,lang:cur.l,locale:'id',isProject:isP,file:f?f.p:null,code:isP?(f?f.c:''):$('pre').textContent,files:isP?cur.files:null};
 }
+// ===== AI response renderer (markdown ringan; aman XSS: semua teks di-escape dulu) =====
+const AI_LANG={js:'js',javascript:'js',jsx:'js',ts:'js',typescript:'js',tsx:'js',node:'js',mjs:'js',py:'py',python:'py',css:'css',json:'json',html:'html',xml:'html',svg:'html',md:'md',markdown:'md'};
+let aiBlocks=[],aiRaw='',aiRaf=0;
+function aiInline(t){
+  return t.split(/(`[^`\n]+`)/g).map((p,i)=>{
+    if(i%2)return '<code class="ai-ic">'+esc(p.slice(1,-1))+'</code>';
+    let h=esc(p);
+    h=h.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,(m,a,u)=>'<a href="'+u.replace(/"/g,'&quot;')+'" target="_blank" rel="noopener noreferrer">'+a+'</a>');
+    h=h.replace(/\*\*([^*\n]+?)\*\*/g,'<strong>$1</strong>');
+    h=h.replace(/(^|[^*\w])\*([^*\n]+?)\*(?!\*)/g,'$1<em>$2</em>');
+    h=h.replace(/~~([^~\n]+?)~~/g,'<s>$1</s>');
+    return h;
+  }).join('');
+}
+function aiMd(src){
+  aiBlocks=[];
+  const L=String(src).replace(/\r\n?/g,'\n').split('\n'),B=[];
+  const reFence=/^\s*```\s*([\w+-]*)\s*$/,reHead=/^(#{1,6})\s+(.*?)\s*#*\s*$/,reHr=/^\s*([-*_])(\s*\1){2,}\s*$/,reLi=/^(\s*)([-*+]|\d+[.)])\s+(.*)$/,reQ=/^\s*>\s?/,reSep=/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+  const cells=r=>r.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+  const starts=(l,n)=>reFence.test(l)||reHead.test(l)||reHr.test(l)||reLi.test(l)||reQ.test(l)||(l.includes('|')&&n!=null&&reSep.test(n));
+  let i=0;
+  while(i<L.length){
+    const ln=L[i];let m;
+    if(!ln.trim()){i++;continue}
+    if((m=ln.match(reFence))){const buf=[];i++;while(i<L.length&&!/^\s*```\s*$/.test(L[i]))buf.push(L[i++]);i++;B.push({t:'code',lang:(m[1]||'').toLowerCase(),code:buf.join('\n')});continue}
+    if((m=ln.match(reHead))){B.push({t:'h',n:m[1].length,x:m[2]});i++;continue}
+    if(reHr.test(ln)){B.push({t:'hr'});i++;continue}
+    if(reQ.test(ln)){const buf=[];while(i<L.length&&reQ.test(L[i]))buf.push(L[i++].replace(reQ,''));B.push({t:'bq',x:buf.join('\n')});continue}
+    if(ln.includes('|')&&i+1<L.length&&reSep.test(L[i+1])){
+      const head=cells(ln),rows=[];i+=2;
+      while(i<L.length&&L[i].trim()&&L[i].includes('|'))rows.push(cells(L[i++]));
+      B.push({t:'table',head,rows});continue;
+    }
+    if(reLi.test(ln)){
+      const items=[];
+      while(i<L.length){
+        let mm=L[i].match(reLi);
+        if(!mm){
+          if(!L[i].trim()){let j=i;while(j<L.length&&!L[j].trim())j++;if(j<L.length&&reLi.test(L[j])){i=j;continue}break}
+          if(/^\s+\S/.test(L[i])&&items.length&&!reFence.test(L[i])){items[items.length-1].x+='\n'+L[i].trim();i++;continue}
+          break;
+        }
+        const num=/\d/.test(mm[2]);
+        items.push({lv:Math.min(3,Math.floor(mm[1].replace(/\t/g,'  ').length/2)),mk:num?mm[2]:'•',x:mm[3]});i++;
+      }
+      B.push({t:'ul',items});continue;
+    }
+    const buf=[];
+    while(i<L.length&&L[i].trim()&&!(buf.length&&starts(L[i],L[i+1])))buf.push(L[i++]);
+    B.push({t:'p',x:buf.join('\n')});
+  }
+  // kalimat tsundere di awal (sebelum heading pertama) & penutup -> bubble
+  const fh=B.findIndex(b=>b.t==='h');
+  if(fh>0)for(let k=0;k<fh;k++)if(B[k].t==='p')B[k].t='say';
+  const last=B.length-1;
+  if(fh>=0&&last>fh&&B[last].t==='p'&&/^(hmph|hmpf|hmp|cih|tch|baka|b-baka|huh|haa+h|hah)\b/i.test(B[last].x.trim()))B[last].t='say';
+  return B.map(b=>{
+    switch(b.t){
+      case 'h':return '<div class="ai-h'+Math.min(b.n,3)+'" role="heading" aria-level="'+Math.min(b.n+1,6)+'">'+aiInline(b.x)+'</div>';
+      case 'hr':return '<hr class="ai-hr">';
+      case 'p':return '<p>'+aiInline(b.x).replace(/\n/g,'<br>')+'</p>';
+      case 'say':return '<div class="ai-say">'+aiInline(b.x).replace(/\n/g,'<br>')+'</div>';
+      case 'bq':return '<div class="ai-bq">'+aiInline(b.x).replace(/\n/g,'<br>')+'</div>';
+      case 'ul':return b.items.map(it=>'<div class="ai-li" style="--lv:'+it.lv+'"><span class="ai-mk">'+esc(it.mk)+'</span><span>'+aiInline(it.x).replace(/\n/g,'<br>')+'</span></div>').join('');
+      case 'table':return '<div class="ai-tb"><table><thead><tr>'+b.head.map(c=>'<th>'+aiInline(c)+'</th>').join('')+'</tr></thead><tbody>'+b.rows.map(r=>'<tr>'+b.head.map((_,ci)=>'<td>'+aiInline(r[ci]||'')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+      case 'code':{const idx=aiBlocks.push(b.code)-1;return '<div class="ai-code"><div class="ai-ch"><span>'+esc(b.lang||'code')+'</span><button class="pill ai-cp" data-i="'+idx+'" type="button">Copy</button></div><pre class="mono">'+hl(b.code,AI_LANG[b.lang])+'</pre></div>'}
+    }
+    return '';
+  }).join('');
+}
+function aiShow(text,mode){ // mode: 'md' | 'plain' | 'err'
+  const b=$('ai-body');b.classList.toggle('plain',mode!=='md');b.classList.toggle('err',mode==='err');
+  if(mode==='md'){aiRaw=text;b.innerHTML=aiMd(text)}else b.textContent=text;
+}
+$('ai-body').addEventListener('click',e=>{
+  const b=e.target.closest('.ai-cp');if(!b)return;
+  navigator.clipboard.writeText(aiBlocks[+b.dataset.i]||'').then(()=>flash(b,'Copied ✓')).catch(()=>alert('Copy failed'));
+});
 function aiReset(){
   if(aiCtl){aiCtl.abort();aiCtl=null}
-  $('ai-panel').style.display='none';$('ai-body').textContent='';$('ai-body').classList.remove('err');$('ai-btn').disabled=false;
+  $('ai-panel').style.display='none';$('ai-body').innerHTML='';$('ai-body').className='ai-body';aiRaw='';cancelAnimationFrame(aiRaf);$('ai-btn').disabled=false;
 }
 $('ai-btn').onclick=async function(){
   const btn=this,lib=window.NeyhraAI;
@@ -719,21 +823,23 @@ $('ai-btn').onclick=async function(){
   if(!ctx.code.trim())return alert('Tidak ada kode untuk dijelaskan. Pilih file dulu.');
   const body=$('ai-body');
   $('ai-panel').style.display='';$('ai-sub').textContent=ctx.file||ctx.title;
-  body.classList.remove('err');body.textContent='Menganalisis kode…';
+  aiShow('Menganalisis kode…','plain');
   btn.disabled=true;
   const mine=aiCtl=new AbortController();let streamed='';
   try{
-    const out=await lib.explain(ctx,{signal:mine.signal,onToken:t=>{if(mine.signal.aborted)return;streamed+=String(t);body.textContent=streamed}});
+    const out=await lib.explain(ctx,{signal:mine.signal,onToken:t=>{if(mine.signal.aborted)return;streamed+=String(t);cancelAnimationFrame(aiRaf);aiRaf=requestAnimationFrame(()=>{if(aiCtl===mine)aiShow(streamed,'md')})}});
     if(mine.signal.aborted)return;
-    if(typeof out==='string')body.textContent=out;
-    else if(!streamed)body.textContent='(Tidak ada hasil)';
+    cancelAnimationFrame(aiRaf);
+    if(typeof out==='string')aiShow(out,'md');
+    else if(streamed)aiShow(streamed,'md');
+    else aiShow('(Tidak ada hasil)','plain');
   }catch(e){
     if(mine.signal.aborted)return;
-    body.classList.add('err');body.textContent=(e&&e.message)||'Gagal menjelaskan kode.';
+    cancelAnimationFrame(aiRaf);aiShow((e&&e.message)||'Gagal menjelaskan kode.','err');
   }finally{if(aiCtl===mine){btn.disabled=false;aiCtl=null}}
 };
 $('ai-close').onclick=aiReset;
-$('ai-copy').onclick=function(){navigator.clipboard.writeText($('ai-body').textContent).then(()=>flash(this,'Copied ✓')).catch(()=>alert('Copy failed'))};
+$('ai-copy').onclick=function(){navigator.clipboard.writeText($('ai-body').classList.contains('plain')?$('ai-body').textContent:aiRaw).then(()=>flash(this,'Copied ✓')).catch(()=>alert('Copy failed'))};
 $('dl-btn').onclick=()=>{if(!cur)return;const a=document.createElement('a'),nm=cur.g.split('/').pop();
   if(cur.files){a.href=URL.createObjectURL(makeZip(cur.files,nm));a.download=nm+'.zip'}
   else{a.href=URL.createObjectURL(new Blob([cur.code],{type:'text/plain'}));a.download=nm+cur.e}

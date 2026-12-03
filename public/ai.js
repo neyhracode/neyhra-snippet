@@ -9,7 +9,8 @@
 //  opts = { signal, onToken }
 //
 //  Return: string teks penjelasan. Error -> throw Error('pesan untuk user').
-//  Catatan: output ditampilkan sebagai teks biasa (textContent), aman dari XSS.
+//  Catatan: output dirender sebagai markdown ringan oleh index.html (aiMd): heading, list, tabel,
+//  blok kode, **bold**, `inline`. Semua teks di-escape dulu, jadi HTML mentah dari AI tidak dieksekusi.
 
 window.NeyhraAI = {
   requireLogin: false,
