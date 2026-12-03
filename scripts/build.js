@@ -16,7 +16,7 @@ for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
     console.warn('skip (bad json):', f);
   }
 }
-list.sort((a, b) => a.id - b.id);
+list.sort((a, b) => b.id - a.id); // terbaru dulu
 
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, JSON.stringify(list));

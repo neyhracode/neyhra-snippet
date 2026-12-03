@@ -646,14 +646,15 @@ const card=(s,i,big)=>`<div class="tile card${big?' c2':''}" data-id="${s.id}" t
 <div class="row"><span class="lbl">${esc(s.l)}${s.files?' · Project':''}</span><span class="mono">${String(i+1).padStart(2,'0')}</span></div>
 <h3>${esc(s.t)}</h3>
 <div class="row"><span>${s.files?s.files.length+' files · ':''}${esc(s.d)}</span><span>${viewsLabel(s)}</span></div></div>`;
+const byNew=()=>D.slice().sort((a,b)=>b.id-a.id); // terbaru di kiri/atas
 const renderLatest=()=>{
-  $('latest').innerHTML=D.length?D.map((s,i)=>card(s,i,i===0)).join(''):'<div class="empty">Belum ada snippet. Jadilah yang pertama publish!</div>';
+  $('latest').innerHTML=D.length?byNew().map((s,i)=>card(s,i,i===0)).join(''):'<div class="empty">Belum ada snippet. Jadilah yang pertama publish!</div>';
   $('stat-snip').textContent=D.length;
   $('stat-dev').textContent=new Set(D.map(x=>x.by)).size;
 };renderLatest();
 function renderGrid(){
   const q=$('q').value.trim().toLowerCase(),lf=$('lf').value;
-  const r=D.filter(s=>s.t.toLowerCase().includes(q)&&(lf==='all'||(lf==='project'?!!s.files:s.k===lf)));
+  const r=byNew().filter(s=>s.t.toLowerCase().includes(q)&&(lf==='all'||(lf==='project'?!!s.files:s.k===lf)));
   $('grid').innerHTML=r.length?r.map((s,i)=>card(s,i,false)).join(''):'<div class="empty">'+(D.length?'No snippets found.':'Belum ada snippet.')+'</div>';
 }
 $('q').oninput=renderGrid;$('lf').onchange=renderGrid;renderGrid();
