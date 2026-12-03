@@ -129,7 +129,7 @@ module.exports = async function handler(req, res) {
   try {
     if (action === 'me') {
       const u = S.getSession(req);
-      return res.status(200).json({ user: u ? { name: u.name, av: u.av, prov: u.prov } : null });
+      return res.status(200).json({ user: u ? { name: u.name, av: u.av, prov: u.prov, uid: u.uid } : null });
     }
     if (action === 'logout') {
       if (req.method !== 'POST') {
