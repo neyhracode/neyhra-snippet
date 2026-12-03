@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NeyhraSnippet</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#111111">
+<meta property="og:title" content="NeyhraSnippet">
+<meta property="og:image" content="/icon-512.png">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--navfill:rgba(255,255,255,.3);--indfill:rgba(255,255,255,.6);--indpress:rgba(255,255,255,.14);--shadow:rgba(20,20,20,.3);--ring:rgba(0,0,0,.14);--spring:cubic-bezier(.3,1.5,.5,1);--bg:#f3f3f1;--s:#fff;--s2:#ebebe8;--ln:#e2e2de;--tx:#111;--mu:#7a7a76;--ac:#111;--ac-t:#fff;--r:16px}
@@ -18,7 +25,10 @@ main{flex:1}
 /* header */
 header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 2px 12px}
 .logo{font-weight:800;letter-spacing:-.04em;font-size:17px;cursor:pointer;justify-self:start}
+.logo{display:inline-flex;align-items:center;gap:9px}
 .logo b{font-weight:300;color:var(--mu)}
+.logo-ic{width:28px;height:28px;border-radius:8px;box-shadow:0 0 0 1px var(--ln);flex:none}
+.ft-ic{width:18px;height:18px;border-radius:5px;vertical-align:-4px;margin-right:7px;box-shadow:0 0 0 1px var(--ln)}
 .hr{justify-self:end;display:flex;gap:6px}
 .pill{border:1px solid var(--ln);background:var(--s);border-radius:99px;padding:7px 14px;cursor:pointer;font-weight:500;font-size:13px;transition:.15s}
 .pill:hover{border-color:var(--tx)}
@@ -191,9 +201,6 @@ body.dark{--sy-k:#c792ea;--sy-s:#a5d6a7;--sy-n:#f2a05f;--sy-c:#6b6b6b;--sy-f:#82
 .ct-ds{color:var(--mu);font-size:12.5px}
 .ct-ar{width:34px;height:34px;border:1px solid var(--ln);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--mu);font-size:15px;transition:.2s}
 .ct-card:hover .ct-ar{background:var(--ac);color:var(--ac-t);border-color:var(--ac);transform:rotate(45deg)}
-.ct-more{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:16px 20px}
-.ct-chips{display:flex;gap:6px;flex-wrap:wrap}
-a.tag{text-decoration:none;transition:.15s}a.tag:hover{border-color:var(--tx);color:var(--tx)}
 @media(max-width:700px){.ct{grid-template-columns:1fr}.ct-intro{grid-row:auto;min-height:260px}}
 @media(prefers-reduced-motion:reduce){.ct-dot{animation:none}.ct-card,.ct-ic,.ct-ar{transition:none}}
 </style>
@@ -215,7 +222,7 @@ a.tag{text-decoration:none;transition:.15s}a.tag:hover{border-color:var(--tx);co
 </div>
 <div class="wrap">
 <header>
-  <div class="logo" id="logo">Neyhra<b>Snippet</b></div>
+  <div class="logo" id="logo"><img class="logo-ic" src="/favicon.svg" alt="" width="28" height="28">Neyhra<b>Snippet</b></div>
   <div class="hr">
     <button class="pill" id="theme" title="Toggle theme">◐</button>
     <span id="auth"><button class="pill solid" id="signin">Sign in</button></span>
@@ -295,7 +302,7 @@ a.tag{text-decoration:none;transition:.15s}a.tag:hover{border-color:var(--tx);co
   <!-- Isi href tiap card dengan kontak aslimu (mailto:..., https://wa.me/62..., https://github.com/...) -->
   <div class="ct">
     <div class="tile dark-tile ct-intro">
-      <span class="lbl">Contact — 002</span>
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">Contact — 002</span><img src="/favicon.svg" alt="" width="34" height="34" style="border-radius:10px;box-shadow:0 0 0 1px rgba(255,255,255,.18)"></div>
       <div style="display:flex;flex-direction:column;gap:14px">
         <h3>Let’s talk.</h3>
         <p>Ada pertanyaan, saran fitur, atau laporan snippet bermasalah? Pilih saluran yang paling nyaman buatmu.</p>
@@ -317,12 +324,6 @@ a.tag{text-decoration:none;transition:.15s}a.tag:hover{border-color:var(--tx);co
       <span class="ct-tx"><span class="ct-nm">GitHub</span><span class="ct-ds">Bug report &amp; kontribusi</span></span>
       <span class="ct-ar" aria-hidden="true">↗</span>
     </a>
-    <div class="tile ct-more">
-      <span class="lbl">Topik</span>
-      <div class="ct-chips">
-        <a class="tag" href="#">Feedback</a><a class="tag" href="#">Bug report</a><a class="tag" href="#">Report abuse</a><a class="tag" href="#">Kerja sama</a>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -408,7 +409,7 @@ a.tag{text-decoration:none;transition:.15s}a.tag:hover{border-color:var(--tx);co
 </main>
 
 <footer>
-  <span><b style="color:var(--tx)">NeyhraSnippets</b> © 2026</span>
+  <span><img class="ft-ic" src="/favicon.svg" alt="" width="18" height="18"><b style="color:var(--tx)">NeyhraSnippets</b> © 2026</span>
   <span><button class="flink" data-go="contact" type="button">Contact</button><a href="#">Email</a><a href="#">Chat</a><a href="#">GitHub</a></span>
 </footer>
 </div>
