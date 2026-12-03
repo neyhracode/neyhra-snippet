@@ -5,6 +5,7 @@ Frontend statis + 1 serverless function. Snippet baru → di-commit ke GitHub �
 ```
 public/index.html      frontend
 api/publish.js         POST /api/publish  (wajib login, validasi + commit ke GitHub)
+api/views.js           counter views (Upstash Redis)
 api/auth.js            login Google & GitHub (OAuth) + /api/auth/me + logout
 api/_lib/session.js    cookie sesi bertanda tangan HMAC (tanpa database)
 scripts/build.js       gabungkan data/snippets/*.json -> public/snippets.json saat build
@@ -57,6 +58,22 @@ OAUTH_GITHUB_CLIENT_SECRET=...
 
 Catatan: nama env GitHub OAuth sengaja `OAUTH_GITHUB_*` supaya tidak tertukar dengan `GITHUB_TOKEN`/`GITHUB_OWNER` untuk commit.
 Preview deployment (URL `*-xxx.vercel.app`) tidak akan bisa login karena redirect URI harus terdaftar persis; test login di domain production.
+
+## Views counter
+
+Views dihitung di Upstash Redis (gratis untuk skala kecil). Tanpa setup ini, angka views disembunyikan.
+
+1. Vercel → project → **Storage** → Create / Connect → **Upstash for Redis** (Marketplace) → hubungkan ke project ini.
+2. Env var `KV_REST_API_URL` dan `KV_REST_API_TOKEN` ditambahkan otomatis (nama `UPSTASH_REDIS_REST_*` juga didukung).
+3. Redeploy sekali.
+
+Aturan hitung: 1 view per pengunjung (hash IP + user-agent) per snippet per 6 jam. Seed/contoh bawaan juga mulai dari 0.
+
+## Jelaskan dengan AI (placeholder)
+
+Tombol + panel hasil sudah jadi di halaman detail. Yang perlu kamu isi cuma `public/ai.js` (`window.NeyhraAI.explain(ctx, opts)`),
+kontrak input/output dan contoh pemanggilan server ada di komentar file itu. `api/explain.js` adalah stub server (balas 501)
+untuk tempat menaruh API key AI di env var. Set `requireLogin: true` di `ai.js` kalau mau fitur ini khusus user yang login.
 
 ## Alur
 

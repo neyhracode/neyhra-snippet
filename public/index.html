@@ -169,6 +169,8 @@ body.dark{--sy-k:#c792ea;--sy-s:#a5d6a7;--sy-n:#f2a05f;--sy-c:#6b6b6b;--sy-f:#82
 .oauth.gh svg{fill:var(--tx)}
 .mdl-err{color:#c0392b;font-size:12.5px;display:none}
 .mdl-x{align-self:center;border:0;background:none;color:var(--mu);cursor:pointer;font-size:13px;padding:4px}
+.ai-body{white-space:pre-wrap;font-size:13.5px;line-height:1.7;max-height:440px;overflow:auto}
+.ai-body.err{color:#c0392b}
 </style>
 </head>
 <body>
@@ -277,7 +279,12 @@ body.dark{--sy-k:#c792ea;--sy-s:#a5d6a7;--sy-n:#f2a05f;--sy-c:#6b6b6b;--sy-f:#82
       <button class="pill" id="copy">Copy code</button>
       <button class="pill">Share</button>
       <button class="pill" id="dl-btn">Download</button>
-      <button class="pill solid" style="margin-left:auto">Jelaskan dengan AI</button>
+      <button class="pill solid" id="ai-btn" style="margin-left:auto">Jelaskan dengan AI</button>
+    </div>
+    <div class="tile c4" id="ai-panel" style="display:none">
+      <div class="row"><span class="lbl">Penjelasan AI<span id="ai-sub" class="mono" style="text-transform:none;letter-spacing:0;font-weight:400;margin-left:8px"></span></span>
+        <span style="display:flex;gap:6px"><button class="pill" id="ai-copy" type="button">Copy</button><button class="pill" id="ai-close" type="button">Tutup</button></span></div>
+      <div class="ai-body" id="ai-body"></div>
     </div>
     <div class="tile codebox c4" id="single">
       <div class="bar">
@@ -354,6 +361,7 @@ body.dark{--sy-k:#c792ea;--sy-s:#a5d6a7;--sy-n:#f2a05f;--sy-c:#6b6b6b;--sy-f:#82
   </div>
 </div>
 
+<script src="/ai.js"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
@@ -411,7 +419,7 @@ print(quicksort([3,6,8,10,1,2,1]))`},
 # example
 print(flatten([1, [2, [3, 4]], 5]))`}
 ];
-const EMBED='<iframe src="https://www.snippetlearn.web.id/snippets/42ac0591-46f8-458e-ad10-208ec88dedfe" width="100%" height="500" frameborder="0"></iframe>';
+const embedCode=s=>'<iframe src="'+location.origin+'/embed/'+s.id+'" width="100%" height="500" style="border:1px solid #e2e2de;border-radius:12px" frameborder="0" loading="lazy" title="'+String(s.t).replace(/["<>&]/g,'')+'"></iframe>';
 const B=document.body;
 
 // ===== SNIPPET V2 : PROJECT (FOLDER) SNIPPETS =====
@@ -809,11 +817,35 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.g
 $('logo').onclick=()=>show('home');
 $('back').onclick=()=>show('explore');
 
+// views (real counter via /api/views, Upstash Redis)
+let VIEWS={},VIEWS_ON=false;const BUMPED=new Set();
+const fmtN=n=>n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'M':n>=1e3?(n/1e3).toFixed(1).replace(/\.0$/,'')+'k':String(n);
+const viewsLabel=s=>VIEWS_ON?fmtN(VIEWS[s.id]||0)+' views':'';
+async function loadViews(){
+  try{
+    const ids=D.map(s=>s.id);
+    for(let i=0;i<ids.length;i+=80){
+      const r=await fetch('/api/views?ids='+ids.slice(i,i+80).join(','),{cache:'no-store'});if(!r.ok)continue;
+      const j=await r.json();if(!j.enabled)return;
+      VIEWS_ON=true;Object.assign(VIEWS,j.counts||{});
+    }
+    renderLatest();renderGrid();
+  }catch(_){}
+}
+async function bumpView(s){
+  if(!VIEWS_ON||BUMPED.has(s.id))return;BUMPED.add(s.id);
+  try{
+    const r=await fetch('/api/views?id='+s.id,{method:'POST'});if(!r.ok)return;
+    const j=await r.json();if(!j.enabled)return;
+    VIEWS[s.id]=j.views;if(cur&&cur.id===s.id)$('dviews').textContent=fmtN(j.views);
+    renderLatest();renderGrid();
+  }catch(_){BUMPED.delete(s.id)}
+}
 // cards
 const card=(s,i,big)=>`<div class="tile card${big?' c2':''}" data-id="${s.id}" tabindex="0" role="button">
 <div class="row"><span class="lbl">${esc(s.l)}${s.files?' · Project':''}</span><span class="mono">${String(i+1).padStart(2,'0')}</span></div>
 <h3>${esc(s.t)}</h3>
-<div class="row"><span>${s.files?s.files.length+' files · ':''}${esc(s.d)}</span><span>${esc(s.v)} views</span></div></div>`;
+<div class="row"><span>${s.files?s.files.length+' files · ':''}${esc(s.d)}</span><span>${viewsLabel(s)}</span></div></div>`;
 const renderLatest=()=>{$('latest').innerHTML=D.map((s,i)=>card(s,i,i===0)).join('')};renderLatest();
 function renderGrid(){
   const q=$('q').value.trim().toLowerCase(),lf=$('lf').value;
@@ -831,17 +863,18 @@ let cur=null,fs=13;
 const flash=(b,t)=>{const o=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=o,1400)};
 function setFs(){$('pre').style.fontSize=$('ln').style.fontSize=fs+'px'}
 function open(id){
-  const s=D.find(x=>x.id===id);if(!s)return;cur=s;
+  const s=D.find(x=>x.id===id);if(!s)return;cur=s;aiReset();
   const n=s.files?s.files.reduce((a,f)=>a+f.c.split('\n').length,0):s.code.split('\n').length;
   $('dl').textContent=$('cl').textContent=$('mL').textContent=s.l;
   $('dby').textContent='@'+s.by;
   $('dtitle').textContent=s.t;
-  $('dviews').textContent=s.v;
+  $('dviews').textContent=VIEWS_ON?fmtN(VIEWS[s.id]||0):'—';
+  bumpView(s);
   $('dtags').innerHTML=s.tg.map(t=>`<span class="tag">#${esc(t)}</span>`).join('');
   if(!s.files){$('pre').textContent=s.code;
   $('ln').textContent=Array.from({length:n},(_,i)=>i+1).join('\n')}
   $('mE').textContent=s.files?'Folder':s.e;$('mN').textContent=n;$('mS').textContent=s.s;$('mC').textContent=s.d;$('mG').textContent=s.g;
-  $('emb').textContent=EMBED;
+  $('emb').textContent=embedCode(s);
   $('ln').classList.remove('h');$('pre').classList.remove('w');fs=13;setFs();
   $('single').style.display=s.files?'none':'';$('ide').style.display=s.files?'':'none';
   $('copy').textContent=s.files?'Copy file':'Copy code';$('dl-btn').textContent=s.files?'Download .zip':'Download';
@@ -849,7 +882,42 @@ function open(id){
   show('detail');
 }
 $('copy').onclick=function(){navigator.clipboard.writeText(cur&&cur.files?(ideFile()||{c:''}).c:$('pre').textContent).then(()=>flash(this,'Copied ✓')).catch(()=>alert('Copy failed'))};
-$('ce').onclick=function(){navigator.clipboard.writeText(EMBED).then(()=>flash(this,'Copied ✓')).catch(()=>alert('Copy failed'))};
+$('ce').onclick=function(){navigator.clipboard.writeText(embedCode(cur)).then(()=>flash(this,'Copied ✓')).catch(()=>alert('Copy failed'))};
+
+// ===== AI EXPLAIN (placeholder; implementasi di /ai.js) =====
+let aiCtl=null;
+function aiCtx(){
+  if(!cur)return null;
+  const isP=!!cur.files,f=isP?ideFile():null;
+  return {id:cur.id,title:cur.t,lang:cur.l,locale:'id',isProject:isP,file:f?f.p:null,code:isP?(f?f.c:''):$('pre').textContent,files:isP?cur.files:null};
+}
+function aiReset(){
+  if(aiCtl){aiCtl.abort();aiCtl=null}
+  $('ai-panel').style.display='none';$('ai-body').textContent='';$('ai-body').classList.remove('err');$('ai-btn').disabled=false;
+}
+$('ai-btn').onclick=async function(){
+  const btn=this,lib=window.NeyhraAI;
+  if(!lib||typeof lib.explain!=='function')return alert('Modul AI (ai.js) belum dimuat.');
+  if(lib.requireLogin&&!ME){openLogin('Sign in untuk memakai fitur Jelaskan dengan AI.');return}
+  const ctx=aiCtx();if(!ctx)return;
+  if(!ctx.code.trim())return alert('Tidak ada kode untuk dijelaskan. Pilih file dulu.');
+  const body=$('ai-body');
+  $('ai-panel').style.display='';$('ai-sub').textContent=ctx.file||ctx.title;
+  body.classList.remove('err');body.textContent='Menganalisis kode…';
+  btn.disabled=true;
+  const mine=aiCtl=new AbortController();let streamed='';
+  try{
+    const out=await lib.explain(ctx,{signal:mine.signal,onToken:t=>{if(mine.signal.aborted)return;streamed+=String(t);body.textContent=streamed}});
+    if(mine.signal.aborted)return;
+    if(typeof out==='string')body.textContent=out;
+    else if(!streamed)body.textContent='(Tidak ada hasil)';
+  }catch(e){
+    if(mine.signal.aborted)return;
+    body.classList.add('err');body.textContent=(e&&e.message)||'Gagal menjelaskan kode.';
+  }finally{if(aiCtl===mine){btn.disabled=false;aiCtl=null}}
+};
+$('ai-close').onclick=aiReset;
+$('ai-copy').onclick=function(){navigator.clipboard.writeText($('ai-body').textContent).then(()=>flash(this,'Copied ✓')).catch(()=>alert('Copy failed'))};
 $('dl-btn').onclick=()=>{if(!cur)return;const a=document.createElement('a'),nm=cur.g.split('/').pop();
   if(cur.files){a.href=URL.createObjectURL(makeZip(cur.files,nm));a.download=nm+'.zip'}
   else{a.href=URL.createObjectURL(new Blob([cur.code],{type:'text/plain'}));a.download=nm+cur.e}
@@ -870,7 +938,7 @@ async function loadRemote(){
     renderLatest();renderGrid();
   }catch(_){}
 }
-loadRemote();
+loadRemote().finally(loadViews);
 function localSnippet(b){
   const s={id:Date.now(),t:b.t,by:'you',d:new Date().toISOString().slice(0,10),v:'0',tg:b.tg,l:b.l,k:b.l.toLowerCase(),
     g:'/snippets/'+(b.t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'untitled')};
