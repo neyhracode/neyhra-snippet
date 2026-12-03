@@ -1,0 +1,38 @@
+{
+  "id": 1796335738545,
+  "t": "Tugas Algoritma kmaren:v",
+  "by": "nandaluxu",
+  "uid": "a406a391edf32e07",
+  "u": "nandaluxu",
+  "prov": "github",
+  "d": "2026-12-03",
+  "v": "0",
+  "s": "0.9 KB",
+  "tg": [
+    "Python Beginner",
+    "Algorithm"
+  ],
+  "l": "JavaScript",
+  "k": "javascript",
+  "e": "folder",
+  "g": "/snippets/tugas-algoritma-kmaren-v",
+  "av": "https://avatars.githubusercontent.com/u/232723271?v=4",
+  "desc": "Tugas dikasih dosen gweh",
+  "files": [
+    {
+      "p": "data.py",
+      "c": "nis=[\"001;nanda\", \"002;reze\", \"003;abdul\", \"004;denji\"]\r\n\r\ndef get_nis(masukinnis):\r\n    for data in nis:\r\n        nisn, nama = data.split(\";\")\r\n        if nisn == masukinnis:\r\n            return nama"
+    },
+    {
+      "p": "main.py",
+      "c": "from data import get_nis\r\nfrom nilai import get_nilai, get_lulus\r\nmasukinnis = input(\"Masukkan NIS: \")\r\n\r\nnama = get_nis(masukinnis)\r\nif nama is None:\r\n    print(\"NIS tidak ditemukan\")\r\n    exit()\r\nnilai = get_nilai(masukinnis)\r\nstatus = get_lulus(masukinnis)\r\n\r\nprint(f\"Nama: {nama}\\nNilai: {nilai}\\nStatus: {status}\")"
+    },
+    {
+      "p": "nilai.py",
+      "c": "n=[\"001;100\", \"002;50\", \"003;67\", \"004;80\"]\r\n\r\ndef get_nilai(masukinnis):\r\n    for data in n:\r\n        nisn, nilai = data.split(\";\")\r\n        if nisn == masukinnis:\r\n            return nilai\r\n\r\ndef get_lulus(masukinnis):\r\n    nilai = get_nilai(masukinnis)\r\n    if nilai is not None:\r\n        if int(nilai) >= 75:\r\n            return \"Lulus\"\r\n        else:\r\n            return \"Tidak Lulus\"\r\n    else:\r\n        return \"NIS tidak ditemukan\""
+    }
+  ],
+  "open": [
+    "data.py"
+  ]
+}
