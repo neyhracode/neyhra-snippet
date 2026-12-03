@@ -64,7 +64,7 @@ Preview deployment (URL `*-xxx.vercel.app`) tidak akan bisa login karena redirec
 Views dihitung di Upstash Redis (gratis untuk skala kecil). Tanpa setup ini, angka views disembunyikan.
 
 1. Vercel → project → **Storage** → Create / Connect → **Upstash for Redis** (Marketplace) → hubungkan ke project ini.
-2. Env var `KV_REST_API_URL` dan `KV_REST_API_TOKEN` ditambahkan otomatis (nama `UPSTASH_REDIS_REST_*` juga didukung).
+2. Env var `SNIPPETRADISH_KV_REST_API_URL` dan `SNIPPETRADISH_KV_REST_API_TOKEN` ditambahkan otomatis (sesuai prefix `SNIPPETRADISH_KV` yang dipilih saat connect). Nama default `KV_REST_API_*` dan `UPSTASH_REDIS_REST_*` tetap didukung sebagai cadangan.
 3. Redeploy sekali.
 
 Aturan hitung: 1 view per pengunjung (hash IP + user-agent) per snippet per 6 jam. Seed/contoh bawaan juga mulai dari 0.

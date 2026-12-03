@@ -2,15 +2,16 @@
 //   GET  /api/views?ids=1,2,3   -> { enabled, counts: { "1": 10, ... } }
 //   POST /api/views?id=123      -> { enabled, views }   (+1, maks 1x per pengunjung per snippet per 6 jam)
 // Env (otomatis ada kalau Upstash Redis di-connect dari Vercel Storage):
-//   KV_REST_API_URL + KV_REST_API_TOKEN   atau   UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN
+//   SNIPPETRADISH_KV_REST_API_URL + SNIPPETRADISH_KV_REST_API_TOKEN  (prefix custom dari Vercel/Upstash)
+//   atau KV_REST_API_URL + KV_REST_API_TOKEN, atau UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN
 const crypto = require('crypto');
 
 const DEDUP_TTL = 6 * 3600;
 const MAX_IDS = 100;
 
 function cfg() {
-  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  const url = process.env.SNIPPETRADISH_KV_REST_API_URL || process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.SNIPPETRADISH_KV_REST_API_TOKEN || process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
   return url && token ? { url: url.replace(/\/+$/, ''), token } : null;
 }
 

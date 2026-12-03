@@ -97,7 +97,12 @@ footer>*{pointer-events:auto}
 .ft-ln a:hover,.ft-ln button:hover{border-color:var(--tx);color:var(--tx)}
 .ft-ln svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ft-ln svg.fill{fill:currentColor;stroke:none}
-@media(max-width:700px){footer{padding-bottom:calc(max(18px,env(safe-area-inset-bottom,0px)) + 80px)}.wrap{padding-bottom:170px!important}}
+@media(max-width:700px){
+  /* mobile: footer ikut alur halaman (di paling bawah konten), tidak menempel/melayang */
+  footer{position:static;margin-top:auto;z-index:auto;background:none;pointer-events:auto;
+    padding:28px 0 calc(max(18px,env(safe-area-inset-bottom,0px)) + 96px)}
+  .wrap{padding-bottom:0!important}
+}
 
 @media(max-width:860px){.bento{grid-template-columns:repeat(2,1fr)}.c3,.c4{grid-column:span 2}.hero{min-height:260px}}
 @media(max-width:520px){.bento{grid-template-columns:1fr}.c2,.c3,.c4{grid-column:auto}.r2{grid-row:auto}.tools,.form{grid-template-columns:1fr}.card.c2 h3{font-size:21px}}
@@ -402,6 +407,8 @@ body{transition:background .35s,color .35s}
 .pitem svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s var(--spring)}
 .pitem:hover svg{transform:scale(1.18) rotate(-6deg)}
 .pitem[data-a=settings]:hover svg{transform:rotate(90deg)}
+.pitem.pout{color:#c0392b;margin-top:4px;border-top:1px solid var(--ln);border-radius:0 0 10px 10px}
+.pitem.pout:hover svg{transform:translateX(3px)}
 
 .mdl.on{animation:mdlBg .25s ease}
 .mdl.on .mdl-box{animation:mdlPop .5s var(--spring)}
@@ -689,7 +696,7 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
     </div>
     <div class="tile c4" style="flex-direction:row;flex-wrap:wrap;gap:6px;padding:12px">
       <button class="pill" id="copy">Copy code</button>
-      <button class="pill">Share</button>
+      <button class="pill" id="share-btn" type="button">Share</button>
       <button class="pill" id="dl-btn">Download</button>
       <button class="pill solid" id="ai-btn" style="margin-left:auto">Jelaskan dengan AI</button>
     </div>
@@ -1165,6 +1172,21 @@ function open(id){
 }
 $('copy').onclick=function(){navigator.clipboard.writeText(cur&&cur.files?(ideFile()||{c:''}).c:cur.code).then(()=>flash(this,'Copied ✓')).catch(()=>alert('Copy failed'))};
 $('ce').onclick=function(){navigator.clipboard.writeText(embedCode(cur)).then(()=>flash(this,'Copied ✓')).catch(()=>alert('Copy failed'))};
+const shareUrl=s=>location.origin+'/snippets/'+s.id;
+function copyFallback(t){const x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0';document.body.appendChild(x);x.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}x.remove();return ok}
+$('share-btn').onclick=async function(){
+  if(!cur)return;
+  const url=shareUrl(cur),btn=this;
+  const copy=async()=>{
+    try{await navigator.clipboard.writeText(url);flash(btn,'Link copied ✓')}
+    catch(_){copyFallback(url)?flash(btn,'Link copied ✓'):prompt('Salin link ini:',url)}
+  };
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){
+    try{await navigator.share({title:cur.t,text:cur.t+' — NeyhraSnippet',url});return}
+    catch(e){if(e&&e.name==='AbortError')return}
+  }
+  copy();
+};
 
 // ===== AI EXPLAIN (placeholder; implementasi di /ai.js) =====
 let aiCtl=null;
@@ -1390,7 +1412,7 @@ function renderAuth(){
   const box=$('auth');
   if(!ME){box.innerHTML='<button class="pill solid" id="signin">Sign in</button>';$('signin').onclick=()=>openLogin();return}
   const init=esc((ME.name||'?').charAt(0).toUpperCase());
-  box.innerHTML='<div class="pm" id="pm"><button class="pill pbtn" id="pbtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="pmenu">'+'<span class="me">'+(ME.av?'<img src="'+escA(ME.av)+'" alt="" referrerpolicy="no-referrer">':'<span class="av">'+init+'</span>')+'<span class="nm">'+esc(ME.name)+'</span></span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+'<div class="pmenu" id="pmenu" role="menu"><button class="pitem" role="menuitem" type="button" data-a="profile" style="--i:0"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.2-6 8-6s6.8 2 8 6"/></svg><span>Profile</span></button><button class="pitem" role="menuitem" type="button" data-a="settings" style="--i:1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button></div></div>';
+  box.innerHTML='<div class="pm" id="pm"><button class="pill pbtn" id="pbtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="pmenu">'+'<span class="me">'+(ME.av?'<img src="'+escA(ME.av)+'" alt="" referrerpolicy="no-referrer">':'<span class="av">'+init+'</span>')+'<span class="nm">'+esc(ME.name)+'</span></span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+'<div class="pmenu" id="pmenu" role="menu"><button class="pitem" role="menuitem" type="button" data-a="profile" style="--i:0"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.2-6 8-6s6.8 2 8 6"/></svg><span>Profile</span></button><button class="pitem" role="menuitem" type="button" data-a="settings" style="--i:1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button><button class="pitem pout" role="menuitem" type="button" data-a="logout" style="--i:2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg><span>Logout</span></button></div></div>';
   wireMenu();
 }
 async function loadMe(){
@@ -1417,7 +1439,7 @@ function wireMenu(){
     else if(e.key==='ArrowUp'){e.preventDefault();it[(k-1+it.length)%it.length].focus()}
     else if(e.key==='Escape'){menuOpen(false);btn.focus()}
   };
-  menu.querySelectorAll('.pitem').forEach(b=>b.onclick=()=>{menuOpen(false);b.dataset.a==='profile'?openProfile():openSettings()});
+  menu.querySelectorAll('.pitem').forEach(b=>b.onclick=()=>{menuOpen(false);const a=b.dataset.a;a==='profile'?openProfile():a==='logout'?doLogout():openSettings()});
 }
 document.addEventListener('pointerdown',e=>{const pm=$('pm');if(pm&&pm.classList.contains('open')&&!pm.contains(e.target))menuOpen(false)});
 function closeAcct(){$('pmdl').classList.remove('on');$('smdl').classList.remove('on')}
