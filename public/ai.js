@@ -1,61 +1,61 @@
 // ============================================================
-//  "Jelaskan dengan AI" — PLACEHOLDER
-//  Ganti isi explain() dengan lib/AI kamu. Cuma file ini yang perlu diedit.
+//  "Jelaskan dengan AI" — production
+//  Frontend cuma nembak /api/explain. API key / engine ada di server.
 // ============================================================
-//
-//  explain(ctx, opts) dipanggil saat tombol "Jelaskan dengan AI" diklik.
-//
-//  ctx = {
-//    id:        number          id snippet
-//    title:     string          judul snippet
-//    lang:      string          'JavaScript' | 'Python' | 'TypeScript' | 'CSS' | 'HTML' | 'Other'
-//    locale:    'id'            bahasa jawaban yang diharapkan
-//    isProject: boolean         true kalau snippet berupa folder project
-//    file:      string | null   path file yang sedang dibuka (project), null kalau single file
-//    code:      string          isi kode yang harus dijelaskan (file aktif / single file)
-//    files:     [{p, c}] | null seluruh file project (untuk konteks), null kalau single file
-//  }
-//  opts = {
-//    signal:  AbortSignal       aborted saat user menutup panel / pindah snippet
-//    onToken: (chunk) => void   OPSIONAL, untuk streaming: panggil tiap potongan teks
-//  }
-//
-//  Return: string teks hasil penjelasan (atau jangan return apa-apa kalau pakai onToken).
-//  Error:  throw new Error('pesan untuk user')  -> tampil merah di panel.
-//
-//  Catatan:
-//  - Output ditampilkan sebagai teks biasa (textContent), bukan HTML. Aman dari XSS.
-//  - Jangan taruh API key di sini (file ini publik). Panggil server: POST /api/explain
-//    (stub ada di api/explain.js).
-//  - requireLogin: true -> user harus login Google/GitHub dulu sebelum tombol jalan.
 
 window.NeyhraAI = {
   requireLogin: false,
 
   async explain(ctx, opts) {
-    // ---- placeholder: hapus blok ini kalau lib sudah siap ----
-    await new Promise((r) => setTimeout(r, 700));
-    if (opts && opts.signal && opts.signal.aborted) return;
-    const lines = ctx.code.split('\n').length;
-    return (
-      '[Placeholder] Fitur "Jelaskan dengan AI" belum terhubung.\n\n' +
-      'Konteks yang diterima:\n' +
-      '- Judul    : ' + ctx.title + '\n' +
-      '- Bahasa   : ' + ctx.lang + '\n' +
-      '- File     : ' + (ctx.file || '(single file)') + '\n' +
-      '- Panjang  : ' + lines + ' baris, ' + ctx.code.length + ' karakter\n\n' +
-      'Edit public/ai.js untuk menghubungkan lib AI kamu.'
-    );
+    const signal = opts && opts.signal;
 
-    // ---- contoh versi server (aktifkan setelah api/explain.js jadi) ----
-    // const r = await fetch('/api/explain', {
-    //   method: 'POST',
-    //   headers: { 'Content-Type': 'application/json' },
-    //   body: JSON.stringify({ id: ctx.id, file: ctx.file, lang: ctx.lang, code: ctx.code }),
-    //   signal: opts.signal,
-    // });
-    // const j = await r.json().catch(() => ({}));
-    // if (!r.ok) throw new Error(j.error || 'Gagal menjelaskan kode.');
-    // return j.text;
+    // abort sebelum mulai?
+    if (signal && signal.aborted) return;
+
+    const payload = {
+      id: ctx.id,
+      title: ctx.title,
+      lang: ctx.lang,
+      locale: ctx.locale || 'id',
+      isProject: !!ctx.isProject,
+      file: ctx.file || null,
+      code: ctx.code || '',
+      // project: kirim daftar file (path + ukuran) saja, isi dikirim terpisah kalau perlu
+      files: Array.isArray(ctx.files)
+        ? ctx.files.map((f) => ({ p: f.p, size: (f.c || '').length }))
+        : null,
+    };
+
+    let r;
+    try {
+      r = await fetch('/api/explain', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal,
+      });
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      throw new Error('Gagal menghubungi server. Cek koneksi lalu coba lagi.');
+    }
+
+    // abort setelah fetch?
+    if (signal && signal.aborted) return;
+
+    const j = await r.json().catch(() => ({}));
+
+    if (!r.ok) {
+      throw new Error(j.error || `Gagal menjelaskan kode (HTTP ${r.status}).`);
+    }
+    if (!j || typeof j.text !== 'string' || !j.text.trim()) {
+      throw new Error('Server tidak mengembalikan penjelasan.');
+    }
+
+    // kalau nanti server support streaming, tinggal panggil opts.onToken di sini.
+    // Sekarang: kirim sekaligus.
+    if (opts && typeof opts.onToken === 'function') {
+      opts.onToken(j.text);
+    }
+    return j.text;
   },
 };
