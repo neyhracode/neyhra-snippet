@@ -1,0 +1,10 @@
+{
+  "buildCommand": "node scripts/build.js",
+  "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/api/auth/me", "destination": "/api/auth?action=me" },
+    { "source": "/api/auth/logout", "destination": "/api/auth?action=logout" },
+    { "source": "/api/auth/:provider/callback", "destination": "/api/auth?action=callback&provider=:provider" },
+    { "source": "/api/auth/:provider", "destination": "/api/auth?action=login&provider=:provider" }
+  ]
+}
