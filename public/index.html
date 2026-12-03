@@ -888,7 +888,26 @@ function applyTheme(){
   B.classList.toggle('dark',MODE==='dark'||(MODE==='system'&&mq.matches));
   if(PAL==='default')delete B.dataset.pal;else B.dataset.pal=PAL;
   const m=document.querySelector('meta[name=theme-color]'),c=getComputedStyle(B).getPropertyValue('--bg').trim();if(m&&c)m.content=c;
-  syncSettings();
+  applyIcon();syncSettings();
+}
+// icon web (favicon, logo, apple-touch) ikut warna tema: kotak = aksen (10%), dokumen = teks-kontras
+function iconSvg(a,t,rx){
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="'+rx+'" fill="'+a+'"/>'
+   +'<path d="M148 124H314L380 190V388H148Z" fill="'+t+'" stroke="'+t+'" stroke-width="24" stroke-linejoin="round"/>'
+   +'<path d="M314 124V190H380Z" fill="'+a+'" opacity=".18"/>'
+   +'<path d="M232 180L184 228L232 276M280 180L328 228L280 276" fill="none" stroke="'+a+'" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>'
+   +'<rect x="184" y="312" width="144" height="24" rx="12" fill="'+a+'"/><rect x="184" y="348" width="84" height="24" rx="12" fill="'+a+'"/></svg>';
+}
+const svgUrl=s=>'data:image/svg+xml,'+encodeURIComponent(s);
+function applyIcon(){
+  try{
+    const cs=getComputedStyle(B),a=cs.getPropertyValue('--ac').trim(),t=cs.getPropertyValue('--ac-t').trim();if(!a||!t)return;
+    const u=svgUrl(iconSvg(a,t,112));
+    document.querySelectorAll('img[src="/favicon.svg"],img[data-ic]').forEach(i=>{i.dataset.ic=1;i.src=u});
+    document.querySelectorAll('link[rel=icon]').forEach(l=>{if(l.type==='image/svg+xml')l.href=u;else l.remove()});
+    const ap=document.querySelector('link[rel=apple-touch-icon]');
+    if(ap){const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=180;c.getContext('2d').drawImage(im,0,0,180,180);ap.href=c.toDataURL('image/png')}catch(e){}};im.src=svgUrl(iconSvg(a,t,0))}
+  }catch(e){}
 }
 try{mq.addEventListener('change',()=>{if(MODE==='system')applyTheme()})}catch(e){}
 $('theme').onclick=()=>{MODE=B.classList.contains('dark')?'light':'dark';saveTheme();applyTheme()};
