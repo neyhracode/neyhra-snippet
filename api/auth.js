@@ -147,6 +147,7 @@ module.exports = async function handler(req, res) {
     return res.status(404).json({ error: 'Not found' });
   } catch (e) {
     console.error('[auth]', e.message);
+    if (/SESSION_SECRET/.test(e.message) && (action === 'login' || action === 'callback')) return fail(res, 'no_secret');
     return res.status(500).json({ error: 'Auth error' });
   }
 };

@@ -1057,7 +1057,7 @@ show('home');
   const restored=restoreDraft();
   if(location.hash==='#new'||restored)show('new');
   if(err){
-    const M={denied:'Login was cancelled.',bad_state:'Login session expired. Please try again.',not_configured:'This login method is not configured yet.',failed:'Login failed. Please try again.'};
+    const M={denied:'Login was cancelled.',bad_state:'Login session expired. Please try again.',not_configured:'This login method is not configured yet.',failed:'Login failed. Please try again.',no_secret:'Server is missing SESSION_SECRET (min 32 chars). Set it in Vercel env vars and redeploy.'};
     openLogin(M[err]||'Login failed.');
   }
   if(err||location.hash==='#new')history.replaceState(null,'',location.pathname);
