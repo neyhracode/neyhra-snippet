@@ -1,0 +1,30 @@
+{
+  "id": 1796327960373,
+  "t": "asdas",
+  "by": "Teuku Ananda Sasmitra",
+  "uid": "dcbbe8fe0f6e7547",
+  "prov": "google",
+  "d": "2026-12-03",
+  "v": "0",
+  "s": "0.0 KB",
+  "tg": [],
+  "l": "JavaScript",
+  "k": "javascript",
+  "e": "folder",
+  "g": "/snippets/asdas",
+  "av": "https://lh3.googleusercontent.com/a/ACg8ocIBmwJZ_Mvyt1gq8GaqtXfAyVkfZMCe-_Wj3RPnamZH7Bhf7ho=s96-c",
+  "desc": "dasd",
+  "files": [
+    {
+      "p": "src/index.js",
+      "c": "apaasd"
+    },
+    {
+      "p": "src/tes.js",
+      "c": "sad"
+    }
+  ],
+  "open": [
+    "src/index.js"
+  ]
+}
