@@ -172,15 +172,30 @@ body.dark{--sy-k:#c792ea;--sy-s:#a5d6a7;--sy-n:#f2a05f;--sy-c:#6b6b6b;--sy-f:#82
 .ai-body{white-space:pre-wrap;font-size:13.5px;line-height:1.7;max-height:440px;overflow:auto}
 .ai-body.err{color:#c0392b}
 .flink{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0}.flink:hover{color:var(--tx)}
-.ct{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-@media(max-width:700px){.ct{grid-template-columns:1fr}}
-.ct-card{flex-direction:row;align-items:center;gap:14px;text-align:left;cursor:pointer;font:inherit;color:inherit;transition:.15s}
-.ct-card:hover{border-color:var(--tx)}
-.ct-ic{width:44px;height:44px;border-radius:50%;background:var(--s2);display:flex;align-items:center;justify-content:center;flex:none}
-.ct-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ct{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:10px}
+.ct-intro{grid-row:span 3;justify-content:space-between;padding:26px;min-height:360px;position:relative;overflow:hidden}
+.ct-intro::after{content:"";position:absolute;right:-70px;bottom:-70px;width:240px;height:240px;border-radius:50%;border:1px solid currentColor;opacity:.14;box-shadow:0 0 0 38px transparent,0 0 0 39px currentColor;pointer-events:none}
+.ct-intro h3{font-size:clamp(34px,4.6vw,56px);font-weight:800;letter-spacing:-.055em;line-height:.98}
+.ct-intro p{max-width:340px;opacity:.7;font-size:14px}
+.ct-stat{display:flex;align-items:center;gap:8px;font-size:12px;opacity:.85}
+.ct-dot{width:8px;height:8px;border-radius:50%;background:#34c759;box-shadow:0 0 0 0 rgba(52,199,89,.55);animation:ctp 2s infinite}
+@keyframes ctp{70%{box-shadow:0 0 0 8px rgba(52,199,89,0)}100%{box-shadow:0 0 0 0 rgba(52,199,89,0)}}
+.ct-card{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:16px;padding:20px;text-decoration:none;color:inherit;position:relative;overflow:hidden;transition:.2s}
+.ct-card:hover{border-color:var(--tx);transform:translateY(-2px)}
+.ct-ic{width:50px;height:50px;border-radius:14px;background:var(--s2);display:flex;align-items:center;justify-content:center;flex:none;transition:.2s}
+.ct-card:hover .ct-ic{background:var(--ac);color:var(--ac-t)}
+.ct-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ct-ic svg.fill{fill:currentColor;stroke:none}
-.ct-nm{font-weight:600;font-size:15px;letter-spacing:-.01em}
-.ct-ar{margin-left:auto;color:var(--mu);font-size:16px}
+.ct-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ct-nm{font-weight:700;font-size:17px;letter-spacing:-.025em}
+.ct-ds{color:var(--mu);font-size:12.5px}
+.ct-ar{width:34px;height:34px;border:1px solid var(--ln);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--mu);font-size:15px;transition:.2s}
+.ct-card:hover .ct-ar{background:var(--ac);color:var(--ac-t);border-color:var(--ac);transform:rotate(45deg)}
+.ct-more{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:16px 20px}
+.ct-chips{display:flex;gap:6px;flex-wrap:wrap}
+a.tag{text-decoration:none;transition:.15s}a.tag:hover{border-color:var(--tx);color:var(--tx)}
+@media(max-width:700px){.ct{grid-template-columns:1fr}.ct-intro{grid-row:auto;min-height:260px}}
+@media(prefers-reduced-motion:reduce){.ct-dot{animation:none}.ct-card,.ct-ic,.ct-ar{transition:none}}
 </style>
 </head>
 <body>
@@ -224,8 +239,8 @@ body.dark{--sy-k:#c792ea;--sy-s:#a5d6a7;--sy-n:#f2a05f;--sy-c:#6b6b6b;--sy-f:#82
         </div>
       </div>
     </div>
-    <div class="tile dark-tile"><span class="lbl">Snippets</span><div class="big" style="margin-top:auto">128</div></div>
-    <div class="tile"><span class="lbl">Developers</span><div class="big" style="margin-top:auto">46</div></div>
+    <div class="tile dark-tile"><span class="lbl">Snippets</span><div class="big" id="stat-snip" style="margin-top:auto">0</div></div>
+    <div class="tile"><span class="lbl">Developers</span><div class="big" id="stat-dev" style="margin-top:auto">0</div></div>
   </div>
   <div class="sec"><span class="lbl">Latest snippets</span><a data-go="explore">View all →</a></div>
   <div class="bento" id="latest"></div>
@@ -277,19 +292,37 @@ body.dark{--sy-k:#c792ea;--sy-s:#a5d6a7;--sy-n:#f2a05f;--sy-c:#6b6b6b;--sy-f:#82
 <section class="page" id="contact">
   <h2 class="t">Get in touch</h2>
   <p class="sub">Questions, feedback, or want to report abuse? Reach out through any channel below.</p>
+  <!-- Isi href tiap card dengan kontak aslimu (mailto:..., https://wa.me/62..., https://github.com/...) -->
   <div class="ct">
-    <button type="button" class="tile ct-card">
+    <div class="tile dark-tile ct-intro">
+      <span class="lbl">Contact — 002</span>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <h3>Let’s talk.</h3>
+        <p>Ada pertanyaan, saran fitur, atau laporan snippet bermasalah? Pilih saluran yang paling nyaman buatmu.</p>
+      </div>
+      <span class="ct-stat"><span class="ct-dot"></span>Biasanya dibalas dalam 1–2 hari</span>
+    </div>
+    <a class="tile ct-card" href="#" target="_blank" rel="noopener">
       <span class="ct-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></span>
-      <span class="ct-nm">Email</span><span class="ct-ar">↗</span>
-    </button>
-    <button type="button" class="tile ct-card">
+      <span class="ct-tx"><span class="ct-nm">Email</span><span class="ct-ds">Untuk pertanyaan &amp; kerja sama</span></span>
+      <span class="ct-ar" aria-hidden="true">↗</span>
+    </a>
+    <a class="tile ct-card" href="#" target="_blank" rel="noopener">
       <span class="ct-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L3 21l1.6-5.3A8.5 8.5 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4.5"/></svg></span>
-      <span class="ct-nm">WhatsApp</span><span class="ct-ar">↗</span>
-    </button>
-    <button type="button" class="tile ct-card">
+      <span class="ct-tx"><span class="ct-nm">WhatsApp</span><span class="ct-ds">Chat cepat, jam kerja</span></span>
+      <span class="ct-ar" aria-hidden="true">↗</span>
+    </a>
+    <a class="tile ct-card" href="#" target="_blank" rel="noopener">
       <span class="ct-ic"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg></span>
-      <span class="ct-nm">GitHub</span><span class="ct-ar">↗</span>
-    </button>
+      <span class="ct-tx"><span class="ct-nm">GitHub</span><span class="ct-ds">Bug report &amp; kontribusi</span></span>
+      <span class="ct-ar" aria-hidden="true">↗</span>
+    </a>
+    <div class="tile ct-more">
+      <span class="lbl">Topik</span>
+      <div class="ct-chips">
+        <a class="tag" href="#">Feedback</a><a class="tag" href="#">Bug report</a><a class="tag" href="#">Report abuse</a><a class="tag" href="#">Kerja sama</a>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -395,274 +428,10 @@ body.dark{--sy-k:#c792ea;--sy-s:#a5d6a7;--sy-n:#f2a05f;--sy-c:#6b6b6b;--sy-f:#82
 <script>
 (function(){
 const $=id=>document.getElementById(id);
-const D=[
-{id:1,t:'Debounce function',by:'alex_dev',d:'2024-05-12',v:'1.2k',s:'1.2 KB',tg:['utility','performance','async'],l:'JavaScript',k:'javascript',e:'.js',g:'/snippets/debounce',code:`function debounce(func, delay) {
-  let timeoutId;
-  return function (...args) {
-    clearTimeout(timeoutId);
-    timeoutId = setTimeout(() => {
-      func.apply(this, args);
-    }, delay);
-  };
-}
-
-// example usage
-const log = debounce(() => console.log('called'), 300);
-log();
-log();
-log();`},
-{id:2,t:'Quick sort implementation',by:'py_master',d:'2024-06-03',v:'890',s:'0.8 KB',tg:['algorithm','sorting','python'],l:'Python',k:'python',e:'.py',g:'/snippets/quicksort',code:`def quicksort(arr):
-    if len(arr) <= 1:
-        return arr
-    pivot = arr[len(arr) // 2]
-    left = [x for x in arr if x < pivot]
-    middle = [x for x in arr if x == pivot]
-    right = [x for x in arr if x > pivot]
-    return quicksort(left) + middle + quicksort(right)
-
-# example
-print(quicksort([3,6,8,10,1,2,1]))`},
-{id:3,t:'Fetch with timeout',by:'js_wizard',d:'2024-04-20',v:'2.1k',s:'1.0 KB',tg:['fetch','async','network'],l:'JavaScript',k:'javascript',e:'.js',g:'/snippets/fetch-timeout',code:`async function fetchWithTimeout(url, options = {}, timeout = 5000) {
-  const controller = new AbortController();
-  const id = setTimeout(() => controller.abort(), timeout);
-  try {
-    const response = await fetch(url, {
-      ...options,
-      signal: controller.signal
-    });
-    clearTimeout(id);
-    return response;
-  } catch (error) {
-    clearTimeout(id);
-    throw error;
-  }
-}`},
-{id:4,t:'Flatten nested list',by:'data_smith',d:'2024-06-15',v:'540',s:'0.6 KB',tg:['list','recursion','utility'],l:'Python',k:'python',e:'.py',g:'/snippets/flatten',code:`def flatten(lst):
-    result = []
-    for item in lst:
-        if isinstance(item, list):
-            result.extend(flatten(item))
-        else:
-            result.append(item)
-    return result
-
-# example
-print(flatten([1, [2, [3, 4]], 5]))`}
-];
+const D=[]; // snippet dimuat dari /snippets.json (data/snippets/*.json), tidak ada data bawaan
 const embedCode=s=>'<iframe src="'+location.origin+'/embed/'+s.id+'" width="100%" height="500" style="border:1px solid #e2e2de;border-radius:12px" frameborder="0" loading="lazy" title="'+String(s.t).replace(/["<>&]/g,'')+'"></iframe>';
 const B=document.body;
 
-// ===== SNIPPET V2 : PROJECT (FOLDER) SNIPPETS =====
-D.push(
-{id:5,t:'Express REST API starter',by:'node_ninja',d:'2024-07-08',v:'310',tg:['nodejs','express','api'],l:'JavaScript',k:'javascript',e:'folder',g:'/snippets/express-api-starter',open:['src/index.js'],files:[
-{p:'package.json',c:`{
-  "name": "express-api-starter",
-  "version": "1.0.0",
-  "main": "src/index.js",
-  "scripts": {
-    "start": "node src/index.js",
-    "dev": "node --watch src/index.js"
-  },
-  "dependencies": {
-    "dotenv": "^16.4.5",
-    "express": "^4.19.2"
-  }
-}`},
-{p:'.env.example',c:`PORT=3000
-NODE_ENV=development`},
-{p:'README.md',c:`# Express API Starter
-
-Minimal REST API with an in-memory users resource.
-
-## Run
-
-npm install
-npm run dev
-
-## Endpoints
-
-GET    /api/users
-GET    /api/users/:id
-POST   /api/users
-DELETE /api/users/:id`},
-{p:'src/index.js',c:`require('dotenv').config();
-const express = require('express');
-const logger = require('./middleware/logger');
-const usersRouter = require('./routes/users');
-
-const app = express();
-const PORT = process.env.PORT || 3000;
-
-app.use(express.json());
-app.use(logger);
-
-app.get('/', (req, res) => {
-  res.json({ status: 'ok', message: 'API is running' });
-});
-
-app.use('/api/users', usersRouter);
-
-// 404 fallback
-app.use((req, res) => {
-  res.status(404).json({ error: 'Not found' });
-});
-
-app.listen(PORT, () => {
-  console.log('Server listening on port ' + PORT);
-});`},
-{p:'src/middleware/logger.js',c:`module.exports = function logger(req, res, next) {
-  const start = Date.now();
-  res.on('finish', () => {
-    const ms = Date.now() - start;
-    console.log(req.method + ' ' + req.originalUrl + ' ' + res.statusCode + ' - ' + ms + 'ms');
-  });
-  next();
-};`},
-{p:'src/routes/users.js',c:`const express = require('express');
-const router = express.Router();
-
-let users = [
-  { id: 1, name: 'Ada' },
-  { id: 2, name: 'Linus' }
-];
-
-router.get('/', (req, res) => res.json(users));
-
-router.get('/:id', (req, res) => {
-  const user = users.find(u => u.id === Number(req.params.id));
-  if (!user) return res.status(404).json({ error: 'User not found' });
-  res.json(user);
-});
-
-router.post('/', (req, res) => {
-  const { name } = req.body;
-  if (!name) return res.status(400).json({ error: 'name is required' });
-  const user = { id: Date.now(), name };
-  users.push(user);
-  res.status(201).json(user);
-});
-
-router.delete('/:id', (req, res) => {
-  users = users.filter(u => u.id !== Number(req.params.id));
-  res.status(204).end();
-});
-
-module.exports = router;`}
-]},
-{id:6,t:'Todo app (HTML, CSS, JS)',by:'web_dev',d:'2024-07-15',v:'175',tg:['frontend','vanilla-js','starter'],l:'HTML',k:'html',e:'folder',g:'/snippets/todo-app',open:['index.html'],files:[
-{p:'index.html',c:`<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Todo</title>
-  <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-  <main class="app">
-    <h1>Todo</h1>
-    <form id="form">
-      <input id="input" placeholder="Add a task..." autocomplete="off">
-      <button>Add</button>
-    </form>
-    <ul id="list"></ul>
-    <p id="count"></p>
-  </main>
-  <script src="js/app.js"><\/script>
-</body>
-</html>`},
-{p:'css/style.css',c:`* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  font-family: system-ui, sans-serif;
-  background: #f3f3f1;
-  color: #111;
-  display: grid;
-  place-items: center;
-  min-height: 100vh;
-}
-.app {
-  width: min(380px, 92vw);
-  background: #fff;
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, .08);
-}
-h1 { font-size: 28px; letter-spacing: -.04em; margin-bottom: 14px; }
-form { display: flex; gap: 8px; margin-bottom: 14px; }
-input {
-  flex: 1;
-  padding: 10px 12px;
-  border: 1px solid #ddd;
-  border-radius: 10px;
-  font: inherit;
-}
-button {
-  background: #111;
-  color: #fff;
-  border: 0;
-  border-radius: 10px;
-  padding: 0 16px;
-  cursor: pointer;
-}
-li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 0;
-  border-bottom: 1px solid #eee;
-  list-style: none;
-  cursor: pointer;
-}
-li.done span { text-decoration: line-through; color: #999; }
-li button { background: none; color: #999; padding: 0 6px; }
-#count { margin-top: 12px; font-size: 13px; color: #777; }`},
-{p:'js/app.js',c:`const form = document.getElementById('form');
-const input = document.getElementById('input');
-const list = document.getElementById('list');
-const count = document.getElementById('count');
-
-let todos = [
-  { text: 'Read the snippet', done: true },
-  { text: 'Try the preview', done: false }
-];
-
-function render() {
-  list.innerHTML = '';
-  todos.forEach((todo, i) => {
-    const li = document.createElement('li');
-    li.className = todo.done ? 'done' : '';
-
-    const label = document.createElement('span');
-    label.textContent = todo.text;
-    li.onclick = () => { todo.done = !todo.done; render(); };
-
-    const del = document.createElement('button');
-    del.textContent = 'x';
-    del.onclick = (e) => {
-      e.stopPropagation();
-      todos.splice(i, 1);
-      render();
-    };
-
-    li.append(label, del);
-    list.appendChild(li);
-  });
-  const left = todos.filter(t => !t.done).length;
-  count.textContent = left + ' task(s) left';
-}
-
-form.onsubmit = (e) => {
-  e.preventDefault();
-  const text = input.value.trim();
-  if (!text) return;
-  todos.push({ text: text, done: false });
-  input.value = '';
-  render();
-};
-
-render();`}
-]}
-);
 
 const fmtSize=b=>(b/1024).toFixed(1)+' KB';
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -876,11 +645,15 @@ const card=(s,i,big)=>`<div class="tile card${big?' c2':''}" data-id="${s.id}" t
 <div class="row"><span class="lbl">${esc(s.l)}${s.files?' · Project':''}</span><span class="mono">${String(i+1).padStart(2,'0')}</span></div>
 <h3>${esc(s.t)}</h3>
 <div class="row"><span>${s.files?s.files.length+' files · ':''}${esc(s.d)}</span><span>${viewsLabel(s)}</span></div></div>`;
-const renderLatest=()=>{$('latest').innerHTML=D.map((s,i)=>card(s,i,i===0)).join('')};renderLatest();
+const renderLatest=()=>{
+  $('latest').innerHTML=D.length?D.map((s,i)=>card(s,i,i===0)).join(''):'<div class="empty">Belum ada snippet. Jadilah yang pertama publish!</div>';
+  $('stat-snip').textContent=D.length;
+  $('stat-dev').textContent=new Set(D.map(x=>x.by)).size;
+};renderLatest();
 function renderGrid(){
   const q=$('q').value.trim().toLowerCase(),lf=$('lf').value;
   const r=D.filter(s=>s.t.toLowerCase().includes(q)&&(lf==='all'||(lf==='project'?!!s.files:s.k===lf)));
-  $('grid').innerHTML=r.length?r.map((s,i)=>card(s,i,false)).join(''):'<div class="empty">No snippets found.</div>';
+  $('grid').innerHTML=r.length?r.map((s,i)=>card(s,i,false)).join(''):'<div class="empty">'+(D.length?'No snippets found.':'Belum ada snippet.')+'</div>';
 }
 $('q').oninput=renderGrid;$('lf').onchange=renderGrid;renderGrid();
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('card'))e.target.click();if(e.key==='Escape'&&$('detail').classList.contains('on'))show('explore')});
