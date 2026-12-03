@@ -1039,15 +1039,53 @@ applyTheme();
 // pages
 const TABS=['home','explore','new'];let setNav=()=>{};
 let UH=null,LASTU=null,BACKTO='explore',LOADED=false;const UROUTE=/^\/u\/([^\/?#]+)\/?$/;
+// ===== ROUTER: URL nyata per halaman =====
+// beranda -> /            explore -> /snippets         new -> /snippets/new
+// detail  -> /snippets/<id>  contact -> /contact      profil -> /u/<handle> (sudah ada)
+const PATHS={home:'/',explore:'/snippets',new:'/snippets/new',contact:'/contact'};
+const SROUTE=/^\/snippets\/(\d+)\/?$/;
+let ROUTE_PUSH=true; // false saat popstate/initial load: hanya render, jangan pushState lagi
+function pathFor(p){return PATHS[p]||'/'}
+function titleFor(p){
+  if(p==='detail'&&cur)return cur.t+' · NeyhraSnippet';
+  return(p==='explore'?'Explore':p==='new'?'New snippet':p==='contact'?'Contact':'NeyhraSnippet');
+}
 function leaveUser(){
   if(!UH)return;LASTU=UH;UH=null;document.title='NeyhraSnippet';
-  if(UROUTE.test(location.pathname)){try{history.replaceState(null,'','/')}catch(_){}}
+  if(UROUTE.test(location.pathname)&&!SROUTE.test(location.pathname)){try{history.replaceState(null,'','/')}catch(_){}}
 }
 function show(p){
   if(p!=='profile')leaveUser();
   document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id===p));
   const ti=TABS.indexOf(p==='detail'?'explore':p);if(ti>=0)setNav(ti);
   window.scrollTo(0,0);
+  document.title=titleFor(p);
+  if(ROUTE_PUSH&&p!=='profile'){
+    try{history.pushState({p},'',pathFor(p))}catch(_){}
+  }
+}
+function openById(id){
+  const s=D.find(x=>x.id===id);
+  if(!s){ // data belum siap (deep link saat load) -> tunda sampai snippets.json selesai
+    if(!LOADED)return void(PENDING_ID=id);
+    show('explore');return false;
+  }
+  open(id);return true;
+}
+let PENDING_ID=null;
+function resolvePending(){ // dipanggil setelah loadRemote selesai
+  if(PENDING_ID!=null){const id=PENDING_ID;PENDING_ID=null;openById(id)}
+}
+function route(){
+  // Baca URL saat ini -> halaman mana yang harus tampil. Return 'profile' kalau /u/.
+  const m=UROUTE.exec(location.pathname);
+  if(m)return 'profile';
+  const sm=SROUTE.exec(location.pathname);
+  if(sm){ROUTE_PUSH=false;if(openById(+sm[1]))show('detail');ROUTE_PUSH=true;return 'detail'}
+  if(location.pathname==='/snippets')return 'explore';
+  if(location.pathname==='/snippets/new')return 'new';
+  if(location.pathname==='/contact')return 'contact';
+  return 'home';
 }
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
 $('logo').onclick=()=>show('home');
@@ -1122,7 +1160,8 @@ function open(id){
   $('mFr').style.display=s.files?'':'none';if(s.files){$('mFn').textContent=s.files.length;initIDE(s)}
   const _pg=document.querySelector('.page.on');BACKTO=_pg&&_pg.id==='profile'?'profile':'explore';
   $('back').textContent=BACKTO==='profile'?'← Back to profile':'← Back to explore';
-  show('detail');
+  const _routePush=ROUTE_PUSH;ROUTE_PUSH=false;show('detail');ROUTE_PUSH=_routePush;
+  if(_routePush){try{history.pushState({p:'detail'},'','/snippets/'+s.id)}catch(_){}}
 }
 $('copy').onclick=function(){navigator.clipboard.writeText(cur&&cur.files?(ideFile()||{c:''}).c:cur.code).then(()=>flash(this,'Copied ✓')).catch(()=>alert('Copy failed'))};
 $('ce').onclick=function(){navigator.clipboard.writeText(embedCode(cur)).then(()=>flash(this,'Copied ✓')).catch(()=>alert('Copy failed'))};
@@ -1281,6 +1320,7 @@ async function loadRemote(){
     arr.forEach(s=>{if(okSnip(s)&&!D.some(x=>x.id===s.id)){if(s.files&&!s.s)s.s=fmtSize(new Blob([s.files.map(f=>f.c).join('')]).size);D.push(s)}});
     renderLatest();renderGrid();
   }catch(_){}
+  resolvePending(); // deep link /snippets/:id yang sempat ditunda karena data belum siap
 }
 loadRemote().finally(()=>{LOADED=true;renderUser();loadViews()});
 function localSnippet(b){
@@ -1461,8 +1501,11 @@ document.addEventListener('click',e=>{
 window.addEventListener('popstate',e=>{
   const m=UROUTE.exec(location.pathname);
   if(m){try{openUser(decodeURIComponent(m[1]),false)}catch(_){show('home')}return}
-  const p=e.state&&e.state.p;
-  show(p&&p!=='profile'&&document.getElementById(p)&&!(p==='detail'&&!cur)?p:'home');
+  ROUTE_PUSH=false;
+  // URL menentukan halaman (bukan history.state): /snippets/:id -> detail, dst.
+  const p=route();
+  if(p!=='profile')show(p==='detail'&&(!cur||String(cur.id)!==SROUTE.exec(location.pathname)[1])?'explore':p);
+  ROUTE_PUSH=true;
 });
 
 // ===== LIQUID GLASS DOCK =====
@@ -1564,7 +1607,10 @@ new ResizeObserver(layout).observe(bar);
 select(0);
 })();
 
-show('home');
+// Initial route: URL saat load menentukan halaman awal (/, /snippets, /snippets/new, /snippets/:id, /contact, /u/:handle)
+ROUTE_PUSH=false;
+(function(){route()})();
+ROUTE_PUSH=true;
 // Kontak dari env (CONTACT_EMAIL / CONTACT_WHATSAPP / CONTACT_GITHUB) via /api/config.
 // Channel yang tidak diisi di env disembunyikan dari halaman Contact & footer.
 (function(){
@@ -1584,6 +1630,7 @@ show('home');
   const um=UROUTE.exec(location.pathname);
   if(um){try{openUser(decodeURIComponent(um[1]),false)}catch(_){}}
   else if(location.hash==='#new'||restored)show('new');
+  else{const p=route();if(p!=='profile'&&p!=='detail')show(p)} // route() sudah dipanggil di atas; jaga fallback hash lama
   if(err){
     const M={denied:'Login was cancelled.',bad_state:'Login session expired. Please try again.',not_configured:'This login method is not configured yet.',failed:'Login failed. Please try again.',no_secret:'Server is missing SESSION_SECRET (min 32 chars). Set it in Vercel env vars and redeploy.'};
     openLogin(M[err]||'Login failed.');
