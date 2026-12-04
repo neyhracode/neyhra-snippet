@@ -603,7 +603,7 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
     <div class="tile hero c3 r2">
       <span class="lbl">Snippet library — 001</span>
       <div>
-        <h1>Good code deserves good company.</h1>
+        <h1 id="hero-h1">Good code deserves good company.</h1>
       </div>
       <div style="display:flex;flex-direction:column;gap:14px">
         <p>A collection of code, ideas, and little discoveries. Shared by developers, ready for your next project.</p>
@@ -1473,6 +1473,37 @@ function exitEdit(){
 $('edit-btn').onclick=()=>{if(cur)startEdit(cur)};
 $('pub-cancel').onclick=()=>{const id=editing;exitEdit();if(id!=null&&D.some(x=>x.id===id))open(id);else show('explore')};
 
+// ===== HERO TAGLINE: teks acak tiap refresh, sisip nama user jika login =====
+// {n} diganti first name user (dipanggil ulang setelah /api/auth/me supaya sapaan muncul).
+const TAGLINES=[
+  'Good code deserves good company.',
+  'Snippets are meant to be shared.',
+  'Copy, tweak, ship — repeat.',
+  'Someone already solved that bug.',
+  'Paste first, understand later.',
+  'Code goes further when it travels.',
+  'Steal this snippet. We insist.',
+  'Small pieces. Big projects.',
+  'Your next fix is one paste away.',
+  'Write once, help thousands.',
+  'Every pro was once a copy-paster.',
+  'From our editor to yours.',
+  'Ship ideas, not just code.',
+  'Great snippets find their people.',
+  'The best code is shared code.',
+  'Save an hour. Share a snippet.',
+  'Borrow brilliance. Return the favor.',
+  'Welcome to the good part, {n}.'
+];
+function paintHero(){
+  const h=$('hero-h1');if(!h)return;
+  const first=(typeof ME!=='undefined'&&ME&&ME.name)?(ME.name.trim().split(/\s+/)[0]):'';
+  let t=TAGLINES[Math.floor(Math.random()*TAGLINES.length)];
+  if(t.indexOf('{n}')>-1&&!first)t='Good code deserves good company.';
+  h.textContent=t.replace('{n}',first);
+}
+try{paintHero()}catch(_){}
+
 // ===== AUTH (Google / GitHub) =====
 let ME=null;
 const DRAFT_KEY='ns-draft';
@@ -1504,7 +1535,7 @@ function renderAuth(){
 }
 async function loadMe(){
   try{const r=await fetch('/api/auth/me',{cache:'no-store'});if(r.ok){const j=await r.json();ME=j.user||null}}catch(_){}
-  renderAuth();renderUser();
+  renderAuth();renderUser();paintHero();
 }
 ['lg-google','lg-github'].forEach(id=>$(id).addEventListener('click',saveDraft));
 $('mdl-close').onclick=closeLogin;
@@ -1514,7 +1545,7 @@ renderAuth();
 loadMe();
 
 // ===== ACCOUNT MENU / PROFILE / SETTINGS =====
-async function doLogout(){try{await fetch('/api/auth/logout',{method:'POST'})}catch(_){}ME=null;closeAcct();renderAuth()}
+async function doLogout(){try{await fetch('/api/auth/logout',{method:'POST'})}catch(_){}ME=null;closeAcct();renderAuth();paintHero()}
 function menuOpen(on){const pm=$('pm');if(!pm)return;pm.classList.toggle('open',on);$('pbtn').setAttribute('aria-expanded',on)}
 function wireMenu(){
   const btn=$('pbtn'),menu=$('pmenu');
