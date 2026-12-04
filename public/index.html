@@ -56,7 +56,38 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;ma
 .sec{display:flex;justify-content:space-between;align-items:baseline;margin:22px 2px 10px}
 .sec a{cursor:pointer;color:var(--mu);font-size:12px}
 .sec a:hover{color:var(--tx)}
+/* Hero tagline hanya muncul via animasi */
+#hero-h1 {
+  opacity: 0;
+  transform: translateY(14px);
+  will-change: opacity, transform;
+}
 
+.page.on #hero-h1 {
+  animation: heroTaglineIn 650ms cubic-bezier(.2,.7,.2,1) 180ms forwards;
+}
+
+@keyframes heroTaglineIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hero-h1 {
+    opacity: 1;
+    transform: none;
+  }
+
+  .page.on #hero-h1 {
+    animation: none;
+  }
+}
 /* pages */
 .page{display:none}.page.on{display:block;animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}
 h2.t{font-size:clamp(28px,4vw,44px);font-weight:800;letter-spacing:-.05em;line-height:1;margin:14px 2px 6px}
