@@ -260,6 +260,9 @@ body.dark{--sy-k:#c792ea;--sy-s:#a5d6a7;--sy-n:#f2a05f;--sy-c:#6b6b6b;--sy-f:#82
 .ct-ar{width:34px;height:34px;border:1px solid var(--ln);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--mu);font-size:15px;transition:.2s}
 .ct-card:hover .ct-ar{background:var(--ac);color:var(--ac-t);border-color:var(--ac);transform:rotate(45deg)}
 @media(max-width:700px){.ct{grid-template-columns:1fr}.ct-intro{grid-row:auto;min-height:260px}}
+.ct-credit{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:8px;padding:18px;font-size:13px;color:var(--mu)}
+.ct-credit a{color:inherit;font-weight:600;text-decoration:none;border-bottom:1px solid var(--ln);padding-bottom:1px;transition:.15s}
+.ct-credit a:hover{color:var(--tx);border-color:var(--tx)}
 @media(prefers-reduced-motion:reduce){.ct-dot{animation:none}.ct-card,.ct-ic,.ct-ar{transition:none}}
 
 /* ===== FX: polish & animasi (blok terpisah, aman dihapus) ===== */
@@ -689,6 +692,7 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
       <span class="ct-ar" aria-hidden="true">↗</span>
     </a>
   </div>
+  <div class="ct-credit">Inspired by: <a href="https://www.snippetlearn.web.id/" target="_blank" rel="noopener">SnippetLearn</a></div>
 </section>
 
 <!-- USER PROFILE (publik: /u/username) -->
