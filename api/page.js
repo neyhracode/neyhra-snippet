@@ -55,10 +55,15 @@ module.exports = async function handler(req, res) {
   const q = req.query || {};
   const r = String(q.r || 'home');
   let block;
+  let status = 200;
 
   if (r === 'snippet') {
     const s = snippets.find((x) => String(x.id) === String(q.id));
-    block = s ? meta.snippet(site, s) : meta.page(site, '/snippets', 'Snippet tidak ditemukan', 'Snippet ini tidak ada atau sudah dihapus.');
+    if (s) block = meta.snippet(site, s);
+    else {
+      status = 404; // bukan soft-404: Google akan mengeluarkan URL ini dari indeks
+      block = meta.page(site, '/snippets', 'Snippet tidak ditemukan', 'Snippet ini tidak ada atau sudah dihapus.').replace('index, follow', 'noindex, follow');
+    }
   } else if (r === 'user') {
     const h = String(q.u || '').toLowerCase();
     const list = snippets.filter((x) => x.uid && handleOf(x) === h).sort((a, b) => b.id - a.id);
@@ -73,7 +78,7 @@ module.exports = async function handler(req, res) {
     block = meta.home(site);
   }
 
-  res.statusCode = 200;
+  res.statusCode = status;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   // Snippet baru muncul setelah redeploy; cache edge singkat cukup.
   res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');

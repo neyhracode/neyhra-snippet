@@ -98,6 +98,7 @@ function render(o) {
   L.push(tag('description', o.desc));
   L.push(tag('keywords', (o.tags && o.tags.length ? o.tags.join(', ') + ', ' : '') + KEYWORDS));
   L.push(tag('author', o.author || SITE_NAME));
+  L.push(tag('google-site-verification', process.env.GOOGLE_SITE_VERIFICATION));
   L.push(tag('robots', o.noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1'));
   L.push(tag('application-name', SITE_NAME));
   L.push(tag('generator', SITE_NAME));
@@ -120,11 +121,9 @@ function render(o) {
   if (site) L.push(og('og:url', url));
   L.push(og('og:image', img));
   if (img.startsWith('https://')) L.push(og('og:image:secure_url', img));
-  if (!o.image) {
-    L.push(og('og:image:type', 'image/png'));
-    L.push(og('og:image:width', OG_W));
-    L.push(og('og:image:height', OG_H));
-  }
+  L.push(og('og:image:type', 'image/png'));
+  L.push(og('og:image:width', OG_W));
+  L.push(og('og:image:height', OG_H));
   L.push(og('og:image:alt', o.imageAlt || `Pratinjau ${SITE_NAME}`));
   if (type === 'article') {
     if (o.author) L.push(og('article:author', o.author));
@@ -173,7 +172,8 @@ function snippet(site, s) {
   const lang = s.l || 'Code';
   const excerpt = codeExcerpt(s, 260, 8);
   const note = clip(s.desc, 140);
-  const title = `${s.t} — ${lang} snippet oleh ${by} · ${SITE_NAME}`;
+  const tail = ` — ${lang} oleh ${by} | ${SITE_NAME}`;
+  const title = clip(s.t, Math.max(20, 62 - tail.length)) + tail;
   const desc = clip(`${s.t} (${lang}) oleh ${by}.${note ? ' ' + note : ''}`, 160);
   const ogDesc =
     `${s.t} · ${lang} · oleh ${by}` +
@@ -187,6 +187,7 @@ function snippet(site, s) {
     desc,
     ogDesc,
     type: 'article',
+    image: '/og/' + s.id + '.png',
     author: by,
     tags: Array.isArray(s.tg) ? s.tg : [],
     published: s.d || '',

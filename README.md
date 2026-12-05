@@ -115,3 +115,19 @@ vercel dev
 - Gambar preview: `public/og-image.png` (1200×630). Ganti file ini untuk mengubah gambar.
 - Set env `APP_URL=https://DOMAIN` agar URL canonical/`og:image` memakai domain sendiri (tanpa itu dipakai domain production Vercel / host request).
 - Cache preview di platform sosial bersifat lama; setelah deploy, paksa refresh lewat Facebook Sharing Debugger / Post Inspector.
+
+### Gambar OG per snippet
+
+`/og/<id>.png` (api/og.js + api/_lib/ogimage.js) menggambar 1200×630 PNG berisi judul, bahasa, tag, nama pembuat, dan cuplikan kode berwarna.
+Tanpa dependency/browser: teks diambil dari atlas glyph `api/_lib/og-fonts.json` (dibuat dari font Inter + DejaVu Sans Mono), PNG di-encode dengan zlib bawaan Node.
+Hasil di-cache CDN 1 hari. Karakter di luar ASCII (emoji, dll) tampil sebagai `?` di gambar.
+
+## Google Search (SEO)
+
+1. Set env di Vercel: `APP_URL=https://DOMAIN` (wajib; dipakai canonical, sitemap, robots, og:image). Pakai domain sendiri, bukan `*.vercel.app` preview.
+2. Redeploy → `build.js` membuat `public/robots.txt` dan `public/sitemap.xml` (beranda, /snippets, /contact, tiap snippet, tiap profil) otomatis tiap build.
+3. https://search.google.com/search-console → Add property → pilih **URL prefix** (`https://DOMAIN`) → metode verifikasi **HTML tag**. Salin isi `content` lalu set env `GOOGLE_SITE_VERIFICATION=<kode>` dan redeploy → klik Verify.
+4. Search Console → Sitemaps → kirim `sitemap.xml`. Opsional: URL Inspection → Request indexing untuk beranda dan beberapa snippet.
+5. Snippet yang tidak ada mengembalikan status 404 + noindex; `/api/*` dan `/embed/*` tidak diindeks.
+
+Catatan: indeks Google butuh beberapa hari. Konten snippet dimuat via JavaScript (`/snippets.json`); Googlebot menjalankan JS, tapi title/description/canonical per snippet sudah dikirim server-side supaya aman.

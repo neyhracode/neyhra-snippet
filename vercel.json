@@ -3,6 +3,10 @@
   "outputDirectory": "public",
   "rewrites": [
     {
+      "source": "/og/:id(\\d+).png",
+      "destination": "/api/og?id=:id"
+    },
+    {
       "source": "/snippets/new",
       "destination": "/api/page?r=new"
     },
@@ -50,6 +54,20 @@
   "functions": {
     "api/page.js": {
       "includeFiles": "public/{index.html,snippets.json}"
+    },
+    "api/og.js": {
+      "includeFiles": "public/{snippets.json,og-image.png}"
     }
-  }
+  },
+  "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
+  ]
 }
