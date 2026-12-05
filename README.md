@@ -106,3 +106,12 @@ npm i -g vercel
 cp .env.example .env.local   # isi nilainya
 vercel dev
 ```
+
+## Meta tag & Open Graph (preview link)
+
+- `api/_lib/meta.js` membuat blok `<head>` (title, description, keywords, author, canonical, Open Graph, Twitter Card, JSON-LD) di antara penanda `<!--META:START-->` … `<!--META:END-->` di `public/index.html`.
+- Beranda (`/`) ditulis saat build oleh `scripts/build.js`. Halaman lain (`/snippets/:id`, `/u/:username`, `/snippets`, `/contact`) disajikan `api/page.js` (lewat rewrite di `vercel.json`) supaya crawler WhatsApp/Discord/Telegram/Facebook/X yang tidak menjalankan JavaScript tetap melihat meta yang benar.
+- Halaman detail snippet otomatis berisi **nama snippet, nama pembuat (`by`), bahasa, tag, dan potongan kode** (±8 baris pertama) di `og:description`, `twitter:description`, dan JSON-LD.
+- Gambar preview: `public/og-image.png` (1200×630). Ganti file ini untuk mengubah gambar.
+- Set env `APP_URL=https://DOMAIN` agar URL canonical/`og:image` memakai domain sendiri (tanpa itu dipakai domain production Vercel / host request).
+- Cache preview di platform sosial bersifat lama; setelah deploy, paksa refresh lewat Facebook Sharing Debugger / Post Inspector.

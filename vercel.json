@@ -2,15 +2,54 @@
   "buildCommand": "node scripts/build.js",
   "outputDirectory": "public",
   "rewrites": [
-    { "source": "/snippets/:id", "destination": "/index.html" },
-    { "source": "/snippets/new", "destination": "/index.html" },
-    { "source": "/snippets", "destination": "/index.html" },
-    { "source": "/contact", "destination": "/index.html" },
-    { "source": "/u/:username", "destination": "/index.html" },
-    { "source": "/embed/:id", "destination": "/embed.html" },
-    { "source": "/api/auth/me", "destination": "/api/auth?action=me" },
-    { "source": "/api/auth/logout", "destination": "/api/auth?action=logout" },
-    { "source": "/api/auth/:provider/callback", "destination": "/api/auth?action=callback&provider=:provider" },
-    { "source": "/api/auth/:provider", "destination": "/api/auth?action=login&provider=:provider" }
-  ]
+    {
+      "source": "/snippets/new",
+      "destination": "/api/page?r=new"
+    },
+    {
+      "source": "/snippets/:id(\\d+)",
+      "destination": "/api/page?r=snippet&id=:id"
+    },
+    {
+      "source": "/snippets",
+      "destination": "/api/page?r=explore"
+    },
+    {
+      "source": "/contact",
+      "destination": "/api/page?r=contact"
+    },
+    {
+      "source": "/u/:username",
+      "destination": "/api/page?r=user&u=:username"
+    },
+    {
+      "source": "/snippets/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/embed/:id",
+      "destination": "/embed.html"
+    },
+    {
+      "source": "/api/auth/me",
+      "destination": "/api/auth?action=me"
+    },
+    {
+      "source": "/api/auth/logout",
+      "destination": "/api/auth?action=logout"
+    },
+    {
+      "source": "/api/auth/:provider/callback",
+      "destination": "/api/auth?action=callback&provider=:provider"
+    },
+    {
+      "source": "/api/auth/:provider",
+      "destination": "/api/auth?action=login&provider=:provider"
+    }
+  ],
+  "functions": {
+    "api/page.js": {
+      "includeFiles": "public/{index.html,snippets.json}"
+    }
+  }
 }
