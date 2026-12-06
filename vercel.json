@@ -3,6 +3,18 @@
   "outputDirectory": "public",
   "rewrites": [
     {
+      "source": "/",
+      "destination": "/api/page?r=home"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "/api/robots"
+    },
+    {
       "source": "/og/:id(\\d+).png",
       "destination": "/api/og?id=:id"
     },
@@ -28,7 +40,7 @@
     },
     {
       "source": "/snippets/:id",
-      "destination": "/index.html"
+      "destination": "/api/page?r=explore"
     },
     {
       "source": "/embed/:id",
@@ -53,7 +65,10 @@
   ],
   "functions": {
     "api/page.js": {
-      "includeFiles": "public/{index.html,snippets.json}"
+      "includeFiles": "{api/_lib/index.html,public/snippets.json}"
+    },
+    "api/sitemap.js": {
+      "includeFiles": "public/snippets.json"
     },
     "api/og.js": {
       "includeFiles": "public/{snippets.json,og-image.png}"

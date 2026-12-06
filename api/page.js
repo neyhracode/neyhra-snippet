@@ -5,41 +5,69 @@
 const fs = require('fs');
 const path = require('path');
 const meta = require('./_lib/meta');
+const { siteOf, handleOf } = require('./_lib/site');
 
-const PUBLIC = path.join(__dirname, '..', 'public');
+const TEMPLATE = path.join(__dirname, '_lib', 'index.html');
+const SNIPPETS_FILE = path.join(__dirname, '..', 'public', 'snippets.json');
 let cache = null; // { html, snippets } — dibaca sekali per instance function
 
 function load() {
   if (cache) return cache;
-  const html = fs.readFileSync(path.join(PUBLIC, 'index.html'), 'utf8');
+  const html = fs.readFileSync(TEMPLATE, 'utf8');
   let snippets = [];
   try {
-    const j = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'snippets.json'), 'utf8'));
+    const j = JSON.parse(fs.readFileSync(SNIPPETS_FILE, 'utf8'));
     if (Array.isArray(j)) snippets = j;
   } catch (_) {}
   cache = { html, snippets };
   return cache;
 }
 
-function siteOf(req) {
-  if (process.env.APP_URL) return process.env.APP_URL.replace(/\/+$/, '');
-  const proto = String(req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim();
-  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
-  return host ? `${proto}://${host}` : '';
+function escHtml(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
-// Sama dengan slugH/handleOf di public/index.html & api/_lib/handle.js
-function slugH(t, max) {
-  return String(t || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, max).replace(/-+$/, '');
-}
-function handleOf(s) {
-  if (s.u && /^[a-z0-9_-]{1,60}$/.test(s.u)) return s.u;
-  if (s.prov === 'github') {
-    const h = slugH(s.by, 39);
-    if (h) return h;
+function ssrNoscript(r, data) {
+  if (r === 'snippet' && data.s) {
+    const s = data.s;
+    const h = handleOf(s);
+    const code = typeof s.code === 'string'
+      ? s.code
+      : Array.isArray(s.files) && s.files[0] && typeof s.files[0].c === 'string'
+        ? s.files[0].c
+        : '';
+    const tags = Array.isArray(s.tg) && s.tg.length
+      ? `<p>Tag: ${s.tg.map(escHtml).join(', ')}</p>`
+      : '';
+    return `<noscript><article><h1>${escHtml(s.t)}</h1>` +
+      `<p>Bahasa: ${escHtml(s.l || 'Code')} · Oleh: <a href="/u/${encodeURIComponent(h)}">${escHtml(s.by || 'Anonim')}</a>${s.d ? ' · ' + escHtml(s.d) : ''}</p>` +
+      (s.desc ? `<p>${escHtml(s.desc)}</p>` : '') +
+      tags +
+      (code ? `<pre><code>${escHtml(code.slice(0, 4000))}</code></pre>` : '') +
+      `<p><a href="/snippets">Lihat semua snippet</a></p></article></noscript>`;
   }
-  return (slugH(s.by, 30) || 'user') + '_' + String(s.uid || '').slice(0, 4);
+  if (r === 'user') {
+    const { h, list } = data;
+    const name = list[0] ? list[0].by : '@' + h;
+    const items = list.slice(0, 100).map((s) => `<li><a href="/snippets/${s.id}">${escHtml(s.t)}</a> (${escHtml(s.l || 'Code')})</li>`).join('');
+    return `<noscript><section><h1>${escHtml(name)} (@${escHtml(h)})</h1>` +
+      `<p>${list.length} snippet kode di NeyhraSnippet.</p>` +
+      (items ? `<ul>${items}</ul>` : '') +
+      `<p><a href="/snippets">Jelajahi semua snippet</a></p></section></noscript>`;
+  }
+  if (r === 'home' || r === 'explore') {
+    const list = data.snippets || [];
+    const items = list.slice(0, 100).map((s) => `<li><a href="/snippets/${s.id}">${escHtml(s.t)}</a> — ${escHtml(s.l || 'Code')} oleh ${escHtml(s.by || 'Anonim')}</li>`).join('');
+    return `<noscript><section><h2>Daftar Snippet Kode</h2>` +
+      `<p>Kumpulan snippet kode siap pakai oleh developer di NeyhraSnippet.</p>` +
+      (items ? `<ul>${items}</ul>` : '') +
+      `<nav><a href="/">Beranda</a> · <a href="/snippets">Jelajahi</a> · <a href="/contact">Kontak</a></nav></section></noscript>`;
+  }
+  return '';
 }
 
 module.exports = async function handler(req, res) {
@@ -56,11 +84,14 @@ module.exports = async function handler(req, res) {
   const r = String(q.r || 'home');
   let block;
   let status = 200;
+  let noscript = '';
 
   if (r === 'snippet') {
     const s = snippets.find((x) => String(x.id) === String(q.id));
-    if (s) block = meta.snippet(site, s);
-    else {
+    if (s) {
+      block = meta.snippet(site, s);
+      noscript = ssrNoscript('snippet', { s });
+    } else {
       status = 404; // bukan soft-404: Google akan mengeluarkan URL ini dari indeks
       block = meta.page(site, '/snippets', 'Snippet tidak ditemukan', 'Snippet ini tidak ada atau sudah dihapus.').replace('index, follow', 'noindex, follow');
     }
@@ -68,19 +99,25 @@ module.exports = async function handler(req, res) {
     const h = String(q.u || '').toLowerCase();
     const list = snippets.filter((x) => x.uid && handleOf(x) === h).sort((a, b) => b.id - a.id);
     block = meta.user(site, h, list);
+    noscript = ssrNoscript('user', { h, list });
   } else if (r === 'explore') {
     block = meta.page(site, '/snippets', 'Jelajahi Snippet', 'Jelajahi dan cari snippet kode dari para developer: JavaScript, bot WhatsApp, plugin, dan lainnya.');
+    noscript = ssrNoscript('explore', { snippets });
   } else if (r === 'new') {
     block = meta.page(site, '/snippets/new', 'Bagikan Snippet', 'Bagikan potongan kodemu ke developer lain di NeyhraSnippet.');
   } else if (r === 'contact') {
     block = meta.page(site, '/contact', 'Kontak', 'Hubungi tim NeyhraSnippet lewat email, WhatsApp, atau GitHub.');
   } else {
     block = meta.home(site);
+    noscript = ssrNoscript('home', { snippets });
   }
+
+  let out = meta.inject(html, block);
+  if (noscript) out = out.replace('</main>', () => noscript + '\n</main>');
 
   res.statusCode = status;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   // Snippet baru muncul setelah redeploy; cache edge singkat cukup.
   res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
-  res.end(meta.inject(html, block));
+  res.end(out);
 };

@@ -663,7 +663,7 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
     <div class="tile hero c3 r2">
       <span class="lbl">Snippet library — 001</span>
       <div>
-        <h1 id="hero-h1">Memuat...</h1>
+        <h1 id="hero-h1">Kumpulan snippet kode untuk developer.</h1>
       </div>
       <div style="display:flex;flex-direction:column;gap:14px">
         <p>A collection of code, ideas, and little discoveries. Shared by developers, ready for your next project.</p>
@@ -1163,6 +1163,11 @@ function leaveUser(){
   if(!UH)return;LASTU=UH;UH=null;document.title='NeyhraSnippet';
   if(UROUTE.test(location.pathname)&&!SROUTE.test(location.pathname)){try{history.replaceState(null,'','/')}catch(_){}}
 }
+function syncCanonical(path){
+  let el=document.querySelector('link[rel="canonical"]');
+  if(!el){el=document.createElement('link');el.rel='canonical';document.head.appendChild(el)}
+  el.href=location.origin+path;
+}
 function show(p){
   if(p!=='new'&&editing!=null)exitEdit();
   if(p!=='profile')leaveUser();
@@ -1171,7 +1176,9 @@ function show(p){
   window.scrollTo(0,0);
   document.title=titleFor(p);
   if(ROUTE_PUSH&&p!=='profile'){
-    try{history.pushState({p},'',pathFor(p))}catch(_){}
+    const np=pathFor(p);
+    try{history.pushState({p},'',np)}catch(_){}
+    syncCanonical(np);
   }
 }
 function openById(id){
