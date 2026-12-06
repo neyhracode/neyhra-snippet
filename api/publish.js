@@ -20,9 +20,9 @@ const LIMITS = {
   desc: 500,
   tags: 8,
   tag: 30,
-  code: 100 * 1024, // 100 KB (single file)
+  code: 200 * 1024, // 200 KB (single file)
   files: 60,
-  fileSize: 100 * 1024, // per file
+  fileSize: 200 * 1024, // per file
   total: 500 * 1024, // total project
   path: 200,
 };
@@ -99,7 +99,7 @@ function validate(body) {
     if (typeof body.code !== 'string' || !body.code.trim()) return { error: 'Code is required' };
     if (body.code.indexOf('\u0000') > -1) return { error: 'Binary content not allowed' };
     const size = Buffer.byteLength(body.code);
-    if (size > LIMITS.code) return { error: 'Code too large (max 100 KB)' };
+    if (size > LIMITS.code) return { error: 'Code too large (max 200 KB)' };
     out.code = body.code;
     out.bytes = size;
   }
