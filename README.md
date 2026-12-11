@@ -144,3 +144,7 @@ Hasil di-cache CDN 1 hari. Karakter di luar ASCII (emoji, dll) tampil sebagai `?
 5. Snippet yang tidak ada mengembalikan status 404 + noindex; `/api/*` dan `/embed/*` tidak diindeks.
 
 Catatan: indeks Google butuh beberapa hari. Konten snippet dimuat via JavaScript (`/snippets.json`); Googlebot menjalankan JS, tapi title/description/canonical per snippet sudah dikirim server-side supaya aman.
+
+## Halaman legal
+
+`/privacy` (Kebijakan Privasi) dan `/terms` (Ketentuan Layanan) adalah section di `api/_lib/index.html`, dilayani lewat rewrite `vercel.json` → `api/page.js` (meta sendiri) dan masuk sitemap. Isinya singkat: tanggung jawab konten sepenuhnya di pengguna, situs hanya menyediakan alat dan tempat berbagi. Teks ini draf umum, bukan nasihat hukum; sesuaikan dengan kondisimu.

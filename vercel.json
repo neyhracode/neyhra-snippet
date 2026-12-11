@@ -35,6 +35,14 @@
       "destination": "/api/page?r=contact"
     },
     {
+      "source": "/privacy",
+      "destination": "/api/page?r=privacy"
+    },
+    {
+      "source": "/terms",
+      "destination": "/api/page?r=terms"
+    },
+    {
       "source": "/u/:username",
       "destination": "/api/page?r=user&u=:username"
     },

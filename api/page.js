@@ -113,6 +113,10 @@ module.exports = async function handler(req, res) {
     block = meta.page(site, '/snippets/new', 'Bagikan Snippet', 'Bagikan potongan kodemu ke developer lain di NeyhraSnippet.');
   } else if (r === 'contact') {
     block = meta.page(site, '/contact', 'Kontak', 'Hubungi tim NeyhraSnippet lewat email, WhatsApp, atau GitHub.');
+  } else if (r === 'privacy') {
+    block = meta.page(site, '/privacy', 'Kebijakan Privasi', 'Data apa yang dipakai NeyhraSnippet dan untuk apa.');
+  } else if (r === 'terms') {
+    block = meta.page(site, '/terms', 'Ketentuan Layanan', 'Ketentuan penggunaan NeyhraSnippet: tanggung jawab konten ada di pengguna.');
   } else {
     block = meta.home(site);
     noscript = ssrNoscript('home', { snippets });

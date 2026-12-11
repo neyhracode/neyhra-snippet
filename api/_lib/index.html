@@ -158,6 +158,17 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-co
 footer>*{pointer-events:auto}
 .ft-br{display:flex;align-items:center;white-space:nowrap}
 .ft-ln{display:flex;gap:6px}
+.ft-br{flex-wrap:wrap;row-gap:1px}
+.ft-lg{display:inline-flex;gap:10px;margin-left:12px}
+.ft-lg button{border:0;background:none;padding:0;font:inherit;color:var(--mu);cursor:pointer}
+.ft-lg button:hover{color:var(--tx);text-decoration:underline}
+.legal{max-width:760px;gap:6px;padding:26px 26px 22px}
+.legal h3{margin:18px 0 4px;font-size:15px}
+.legal h3:first-of-type{margin-top:4px}
+.legal p,.legal li{color:var(--tx);opacity:.82;font-size:14px;line-height:1.7;margin:0}
+.legal ul{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:3px}
+.legal .upd{color:var(--mu);font-size:12px;margin-top:16px;opacity:1}
+.legal .lnk{border:0;background:none;padding:0;font:inherit;color:var(--tx);text-decoration:underline;cursor:pointer}
 .ft-ln a,.ft-ln button{width:34px;height:34px;border:1px solid var(--ln);background:var(--s);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--mu);cursor:pointer;padding:0;margin:0;text-decoration:none;transition:.15s}
 .ft-ln a:hover,.ft-ln button:hover{border-color:var(--tx);color:var(--tx)}
 .ft-ln svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -716,6 +727,7 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
   </div>
   <div class="sec"><span class="lbl">Latest snippets</span><a data-go="explore">View all →</a></div>
   <div class="bento" id="latest"></div>
+  <div class="pager" id="more-wrap" style="display:none"><button class="pill" id="more" type="button"></button></div>
 </section>
 
 <!-- EXPLORE -->
@@ -844,6 +856,57 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
   </div>
 </section>
 
+<!-- PRIVACY -->
+<section class="page" id="privacy">
+  <h2 class="t">Kebijakan Privasi</h2>
+  <p class="sub">Singkat dan apa adanya: data apa yang kami pakai dan untuk apa.</p>
+  <div class="tile legal">
+    <h3>Data yang kami terima</h3>
+    <ul>
+      <li>Saat login lewat Google atau GitHub, kami menerima nama, foto profil, dan ID akunmu. Data ini disimpan di cookie sesi bertanda tangan (berlaku 30 hari), bukan di database akun.</li>
+      <li>Snippet yang kamu publikasikan tampil bersama nama, foto, dan username-mu, dan disimpan sebagai file di repositori proyek.</li>
+      <li>Penghitung tampilan memakai kode hash satu arah dari IP dan browser, bukan IP mentah, dan kedaluwarsa otomatis.</li>
+      <li>Tema, pengaturan tampilan, dan draf snippet disimpan di perangkatmu sendiri.</li>
+    </ul>
+    <h3>Fitur AI</h3>
+    <p>Saat kamu memakai “Jelaskan dengan AI”, kode snippet yang dipilih dikirim ke penyedia layanan AI pihak ketiga untuk dibuatkan penjelasan. Jangan gunakan fitur ini untuk kode yang rahasia.</p>
+    <h3>Apa yang tidak kami lakukan</h3>
+    <p>Kami tidak menjual data pribadimu. Data hanya dipakai agar layanan ini berjalan: login, tampilan snippet, dan statistik sederhana.</p>
+    <h3>Yang perlu kamu ingat</h3>
+    <p>Apa pun yang kamu publikasikan bisa dilihat dan disalin orang lain. Jangan menaruh kata sandi, API key, token, atau data pribadi di dalam snippet. Untuk menghapus snippet atau datamu, hubungi kami lewat <button class="lnk" type="button" data-go="contact">halaman Kontak</button>.</p>
+    <p class="upd">Terakhir diperbarui: 11 Desember 2026 · Baca juga <button class="lnk" type="button" data-go="terms">Ketentuan Layanan</button>.</p>
+  </div>
+</section>
+
+<!-- TERMS -->
+<section class="page" id="terms">
+  <h2 class="t">Ketentuan Layanan</h2>
+  <p class="sub">Dengan memakai NeyhraSnippet, kamu menyetujui ketentuan di bawah ini.</p>
+  <div class="tile legal">
+    <h3>Peran kami</h3>
+    <p>NeyhraSnippet hanya menyediakan alat dan tempat untuk berbagi snippet kode. Kami tidak membuat, memeriksa, atau menjamin isi yang dibagikan pengguna.</p>
+    <h3>Tanggung jawab ada di pengguna</h3>
+    <ul>
+      <li>Semua konten yang dipublikasikan sepenuhnya menjadi tanggung jawab penggunanya, termasuk hak cipta, lisensi, legalitas, dan keamanannya.</li>
+      <li>Siapa pun yang menyalin, menjalankan, atau memakai kode dari sini melakukannya atas risiko sendiri. Periksa dulu sebelum dipakai.</li>
+      <li>Segala akibat dari penggunaan layanan dan konten, termasuk kerugian, kerusakan, atau masalah hukum, ditanggung pengguna, bukan NeyhraSnippet.</li>
+    </ul>
+    <h3>Tanpa jaminan</h3>
+    <p>Layanan disediakan “apa adanya”, tanpa jaminan tersedia terus-menerus, bebas error, atau bebas kode berbahaya. Kami tidak bertanggung jawab atas kehilangan data atau kerugian dalam bentuk apa pun.</p>
+    <h3>Konten dewasa (NSFW)</h3>
+    <p>Konten 18+ wajib diberi tanda NSFW oleh penggunanya dan hanya bisa dilihat setelah login. Dengan membukanya, kamu menyatakan sudah berusia 18 tahun ke atas dan bertanggung jawab atas pilihanmu sendiri.</p>
+    <h3>Yang dilarang</h3>
+    <ul>
+      <li>Konten yang melanggar hukum, termasuk yang mengeksploitasi anak.</li>
+      <li>Kode yang dibuat untuk menyerang, mencuri data, atau merugikan pihak lain.</li>
+      <li>Konten yang melanggar hak pihak ketiga, spam, dan penyalahgunaan layanan.</li>
+    </ul>
+    <h3>Moderasi dan perubahan</h3>
+    <p>Kami berhak menghapus konten atau membatasi akun kapan saja, dan mengubah ketentuan ini sewaktu-waktu. Memakai layanan setelah perubahan berarti kamu menerimanya.</p>
+    <p class="upd">Terakhir diperbarui: 11 Desember 2026 · Baca juga <button class="lnk" type="button" data-go="privacy">Kebijakan Privasi</button>.</p>
+  </div>
+</section>
+
 <!-- DETAIL -->
 <section class="page" id="detail">
   <button class="back" id="back">← Back to explore</button>
@@ -928,7 +991,7 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
 </main>
 
 <footer>
-  <span class="ft-br"><img class="ft-ic" src="/favicon.svg" alt="" width="18" height="18"><b style="color:var(--tx)">NeyhraSnippets</b>&nbsp;© 2026</span>
+  <span class="ft-br"><img class="ft-ic" src="/favicon.svg" alt="" width="18" height="18"><b style="color:var(--tx)">NeyhraSnippets</b>&nbsp;© 2026<span class="ft-lg"><button type="button" data-go="privacy">Privasi</button><button type="button" data-go="terms">Ketentuan</button></span></span>
   <span class="ft-ln">
     <button type="button" data-go="contact" aria-label="Contact" title="Contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10.5" r="2"/><path d="M5.8 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 9.5h4M14.5 12.5h3"/></svg></button>
     <a href="#" id="ft-email" aria-label="Email" title="Email" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></a>
@@ -1214,13 +1277,13 @@ let UH=null,LASTU=null,BACKTO='explore',LOADED=false;const UROUTE=/^\/u\/([^\/?#
 // ===== ROUTER: URL nyata per halaman =====
 // beranda -> /            explore -> /snippets         new -> /snippets/new
 // detail  -> /snippets/<id>  contact -> /contact      profil -> /u/<handle> (sudah ada)
-const PATHS={home:'/',explore:'/snippets',new:'/snippets/new',contact:'/contact'};
+const PATHS={home:'/',explore:'/snippets',new:'/snippets/new',contact:'/contact',privacy:'/privacy',terms:'/terms'};
 const SROUTE=/^\/snippets\/(\d+)\/?$/;
 let ROUTE_PUSH=true; // false saat popstate/initial load: hanya render, jangan pushState lagi
 function pathFor(p){return PATHS[p]||'/'}
 function titleFor(p){
   if(p==='detail'&&cur)return cur.t+' · NeyhraSnippet';
-  return(p==='explore'?'Explore':p==='new'?'New snippet':p==='contact'?'Contact':'NeyhraSnippet');
+  return(p==='explore'?'Explore':p==='new'?'New snippet':p==='contact'?'Contact':p==='privacy'?'Kebijakan Privasi · NeyhraSnippet':p==='terms'?'Ketentuan Layanan · NeyhraSnippet':'NeyhraSnippet');
 }
 function leaveUser(){
   if(!UH)return;LASTU=UH;UH=null;document.title='NeyhraSnippet';
@@ -1297,6 +1360,8 @@ function route(){
   if(location.pathname==='/snippets')return 'explore';
   if(location.pathname==='/snippets/new')return 'new';
   if(location.pathname==='/contact')return 'contact';
+  if(location.pathname==='/privacy')return 'privacy';
+  if(location.pathname==='/terms')return 'terms';
   return 'home';
 }
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
@@ -1335,11 +1400,16 @@ const card=(s,i,big)=>`<div class="tile card${big?' c2':''}" data-id="${s.id}" t
 ${s.desc?'<p class="cd">'+esc(s.desc)+'</p>':''}
 <div class="row"><span>${s.files?s.files.length+' files · ':''}${esc(s.d)}</span><span>${viewsLabel(s)}</span></div></div>`;
 const byNew=()=>D.slice().sort((a,b)=>b.id-a.id); // terbaru di kiri/atas
+let HN=6;const HSTEP=6; // beranda: tampil bertahap, bukan semuanya sekaligus
 const renderLatest=()=>{
-  $('latest').innerHTML=D.length?byNew().map((s,i)=>card(s,i,i===0)).join(''):'<div class="empty">Belum ada snippet. Jadilah yang pertama publish!</div>';
+  const all=byNew(),left=all.length-HN;
+  $('latest').innerHTML=all.length?all.slice(0,HN).map((s,i)=>card(s,i,i===0)).join(''):'<div class="empty">Belum ada snippet. Jadilah yang pertama publish!</div>';
+  $('more-wrap').style.display=left>0?'':'none';
+  if(left>0)$('more').textContent='Tampilkan lebih banyak ('+left+' lagi)';
   $('stat-snip').textContent=D.length;
   $('stat-dev').textContent=new Set(D.map(x=>x.by)).size;
 };renderLatest();
+$('more').onclick=()=>{HN+=HSTEP;renderLatest()};
 const PER=12; // snippet per halaman di Explore
 let EP=Math.max(1,parseInt(new URLSearchParams(location.search).get('page'),10)||1);
 function pageList(n,c){ // [1,'…',4,5,6,'…',20]

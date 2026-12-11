@@ -51,6 +51,8 @@ module.exports = async function handler(req, res) {
     { loc: '/', pr: '1.0', freq: 'daily', d: latestDate },
     { loc: '/snippets', pr: '0.8', freq: 'daily', d: latestDate },
     { loc: '/contact', pr: '0.3', freq: 'monthly', d: '' },
+    { loc: '/privacy', pr: '0.2', freq: 'yearly', d: '' },
+    { loc: '/terms', pr: '0.2', freq: 'yearly', d: '' },
   ];
 
   const userDates = new Map();
