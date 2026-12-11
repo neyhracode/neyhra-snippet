@@ -475,6 +475,9 @@ html{scrollbar-width:thin;scrollbar-color:var(--ln) transparent}
 pre.cd{padding:0 18px 0 0;counter-reset:ln}
 .cl{display:flex}
 .cl .n{cursor:pointer}.cl.hl,.cl.hl .n{background:rgba(250,204,21,.25)}
+.actbar{position:relative;z-index:20}.more{position:relative}
+.more-menu{display:none;position:absolute;top:calc(100% + 6px);right:0;min-width:170px;padding:6px;flex-direction:column;gap:2px;background:var(--s);border:1px solid var(--ln);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.more-menu.on{display:flex}.more-menu .pill{border-color:transparent;text-align:left;border-radius:9px}.more-menu .pill:hover{border-color:var(--ln)}
 .cmt{padding:10px 0;border-top:1px solid var(--ln)}.cmt p{white-space:pre-wrap;overflow-wrap:anywhere}
 .vlist{display:flex;gap:6px;flex-wrap:wrap}.vpre{max-height:360px;overflow:auto;font-size:12px;white-space:pre}
 .cl .n{position:sticky;left:0;z-index:1;flex:none;min-width:52px;padding:0 12px 0 14px;text-align:right;color:var(--mu);user-select:none;-webkit-user-select:none;background:var(--s);border-right:1px solid var(--ln)}
@@ -2121,6 +2124,15 @@ ROUTE_PUSH=true;
   });
   [bm,star,raw,fork,report,del].forEach(b=>bar.insertBefore(b,ai));
 
+  // ---- menu titik tiga: tampilkan Copy, Share, Star; sisanya di menu ----
+  const wrap=el('span','more'),menu=el('div','more-menu'),dots=btn('⋯',()=>setMenu(!menu.classList.contains('on')));
+  const setMenu=on=>{menu.classList.toggle('on',on);dots.setAttribute('aria-expanded',on)};
+  dots.setAttribute('aria-label','Menu lainnya');setMenu(false);
+  menu.append($('edit-btn'),$('dl-btn'),bm,raw,fork,report,del);
+  wrap.append(dots,menu);bar.insertBefore(wrap,ai);bar.classList.add('actbar');
+  document.addEventListener('click',e=>{if(!wrap.contains(e.target)||(menu.contains(e.target)&&e.target!==bm&&e.target!==$('dl-btn')))setMenu(false)});
+  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('on')){e.stopPropagation();setMenu(false)}},true);
+
   // ---- catatan fork di halaman New ----
   const note=el('p','sub'),noteText=el('span');note.style.display='none';
   const off=()=>{window.FK=null;note.style.display='none'};
@@ -2198,6 +2210,7 @@ ROUTE_PUSH=true;
     baseOpen(id);
     if(keep)history.replaceState(history.state,'','/snippets/'+id+keep);
     if(!cur||cur.id!==id)return;
+    setMenu(false);
     del.style.display=ME&&(isMine(cur)||ME.admin)?'':'none';
     paintMark();star.textContent='☆ Star';list.replaceChildren();inp.value='';vlist.replaceChildren();vpre.style.display='none';
     let from=$('dforked');if(from)from.remove();
