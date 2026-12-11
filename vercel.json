@@ -51,6 +51,10 @@
       "destination": "/api/page?r=explore"
     },
     {
+      "source": "/raw/:id",
+      "destination": "/api/snippets?id=:id&raw=1"
+    },
+    {
       "source": "/embed/:id",
       "destination": "/embed.html"
     },
@@ -74,6 +78,9 @@
   "functions": {
     "api/page.js": {
       "includeFiles": "{api/_lib/index.html,public/snippets.json,api/_lib/nsfw.json}"
+    },
+    "api/social.js": {
+      "includeFiles": "{public/snippets.json,api/_lib/nsfw.json}"
     },
     "api/snippets.js": {
       "includeFiles": "{public/snippets.json,api/_lib/nsfw.json}"

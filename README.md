@@ -148,3 +148,10 @@ Catatan: indeks Google butuh beberapa hari. Konten snippet dimuat via JavaScript
 ## Halaman legal
 
 `/privacy` (Kebijakan Privasi) dan `/terms` (Ketentuan Layanan) adalah section di `api/_lib/index.html`, dilayani lewat rewrite `vercel.json` → `api/page.js` (meta sendiri) dan masuk sitemap. Isinya singkat: tanggung jawab konten sepenuhnya di pengguna, situs hanya menyediakan alat dan tempat berbagi. Teks ini draf umum, bukan nasihat hukum; sesuaikan dengan kondisimu.
+
+## Fitur tambahan
+
+- `ADMIN_USERS` (env Vercel): username GitHub admin, dipisah koma. Admin bisa menghapus snippet & komentar siapa pun.
+- Star & komentar memakai Upstash Redis yang sama dengan views. Tanpa Redis, keduanya disembunyikan.
+- Bookmark disimpan di browser masing-masing.
+- Raw: `/raw/<id>` (project: `?file=path`). Link baris: klik nomor baris.

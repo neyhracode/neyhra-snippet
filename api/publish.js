@@ -4,7 +4,7 @@
 // Wajib login (Google/GitHub) -> lihat api/auth.js
 
 const { getSession } = require('./_lib/session');
-const { handleFor } = require('./_lib/handle');
+const { handleFor, isAdmin } = require('./_lib/handle');
 const { isNsfwTag } = require('./_lib/nsfw');
 
 const LANGS = {
@@ -79,6 +79,7 @@ function validate(body) {
   if (nsfw && !tg.some(isNsfwTag)) tg = tg.length >= LIMITS.tags ? tg.slice(0, LIMITS.tags - 1).concat('NSFW') : tg.concat('NSFW');
 
   const out = { t, l, tg, desc, nsfw };
+  if (/^\d{1,16}$/.test(String(body.fk || ''))) out.fk = Number(body.fk);
 
   if (Array.isArray(body.files)) {
     if (!body.files.length || body.files.length > LIMITS.files) return { error: 'Project must have 1-' + LIMITS.files + ' files' };
@@ -136,6 +137,7 @@ function buildSnippet(v, user) {
   };
   if (user.av) s.av = user.av;
   if (v.desc) s.desc = v.desc;
+  if (v.fk) s.fk = v.fk;
   if (v.nsfw) s.nsfw = true;
   if (v.files) {
     s.files = v.files;
@@ -264,8 +266,10 @@ async function commitToGitHub({ path, content, message }) {
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
+  if (req.method === 'DELETE') return remove(req, res);
+
   if (req.method !== 'POST' && req.method !== 'PUT') {
-    res.setHeader('Allow', 'POST, PUT');
+    res.setHeader('Allow', 'POST, PUT, DELETE');
     return res.status(405).json({ error: 'Method not allowed' });
   }
   const isEdit = req.method === 'PUT';
@@ -328,3 +332,30 @@ module.exports = async function handler(req, res) {
 
   return res.status(200).json({ ok: true, snippet });
 };
+
+// Hapus snippet: hanya pemilik atau admin (env ADMIN_USERS).
+async function remove(req, res) {
+  const user = getSession(req);
+  if (!user) return res.status(401).json({ error: 'Please sign in.' });
+  const id = String((req.body && req.body.id) || '');
+  if (!/^\d{1,16}$/.test(id)) return res.status(400).json({ error: 'Invalid snippet id' });
+  try {
+    const found = await loadSnippetFile(id);
+    if (!found) return res.status(404).json({ error: 'Snippet not found' });
+    if (found.data.uid !== user.uid && !isAdmin(user)) return res.status(403).json({ error: 'Not allowed.' });
+    const c = ghConf();
+    const r = await fetch(`${c.base}/${found.path}`, {
+      method: 'DELETE',
+      headers: c.headers,
+      body: JSON.stringify({ message: `chore: delete snippet ${id} by ${user.name}`, sha: found.sha, branch: c.branch }),
+    });
+    if (!r.ok) throw new Error('GitHub ' + r.status);
+    return res.status(200).json({ ok: true });
+  } catch (err) {
+    console.error('[publish] delete failed:', err.message);
+    return res.status(502).json({ error: 'Could not delete. Please try again.' });
+  }
+}
+
+module.exports.ghConf = ghConf;
+module.exports.loadSnippetFile = loadSnippetFile;

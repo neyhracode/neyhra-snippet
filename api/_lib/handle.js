@@ -22,4 +22,10 @@ function handleFor(prov, name, uid) {
   return (slug(name, 30) || 'user') + '_' + String(uid || '').slice(0, 4);
 }
 
-module.exports = { handleFor };
+// ADMIN_USERS="loginGithub,lainnya" -> boleh menghapus snippet & komentar siapa pun.
+function isAdmin(user) {
+  const list = String(process.env.ADMIN_USERS || '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean);
+  return !!user && list.includes(handleFor(user.prov, user.name, user.uid));
+}
+
+module.exports = { handleFor, isAdmin };

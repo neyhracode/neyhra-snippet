@@ -19,14 +19,23 @@ module.exports = async function handler(req, res) {
   const user = getSession(req);
   const id = req.query && req.query.id != null ? String(req.query.id) : '';
 
+  const send = (s) => {
+    if (!req.query.raw) return res.status(200).json(s);
+    const f = s.files && (req.query.file ? s.files.find((x) => x.p === req.query.file) : s.files[0]);
+    if (s.files && !f) return res.status(404).json({ error: 'File not found' });
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    return res.status(200).send(f ? f.c : s.code);
+  };
+
   if (id) {
     if (!/^\d{1,16}$/.test(id)) return res.status(400).json({ error: 'Invalid id' });
     const open = pub.find((x) => String(x.id) === id);
-    if (open) return res.status(200).json(open);
+    if (open) return send(open);
     const locked = hidden.find((x) => String(x.id) === id);
     if (locked) {
       if (!user) return res.status(401).json({ error: 'login_required', nsfw: true });
-      return res.status(200).json(locked);
+      return send(locked);
     }
     return res.status(404).json({ error: 'Not found' });
   }

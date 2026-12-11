@@ -474,6 +474,9 @@ html{scrollbar-width:thin;scrollbar-color:var(--ln) transparent}
 #ln,#ide-ln{display:none!important}
 pre.cd{padding:0 18px 0 0;counter-reset:ln}
 .cl{display:flex}
+.cl .n{cursor:pointer}.cl.hl,.cl.hl .n{background:rgba(250,204,21,.25)}
+.cmt{padding:10px 0;border-top:1px solid var(--ln)}.cmt p{white-space:pre-wrap;overflow-wrap:anywhere}
+.vlist{display:flex;gap:6px;flex-wrap:wrap}.vpre{max-height:360px;overflow:auto;font-size:12px;white-space:pre}
 .cl .n{position:sticky;left:0;z-index:1;flex:none;min-width:52px;padding:0 12px 0 14px;text-align:right;color:var(--mu);user-select:none;-webkit-user-select:none;background:var(--s);border-right:1px solid var(--ln)}
 .cl .n::before{counter-increment:ln;content:counter(ln)}
 .cl .lc{flex:1;min-width:0;padding-left:16px}
@@ -752,7 +755,7 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
   <h2 class="t">Explore</h2>
   <p class="sub">Discover what the community is building, learning, and sharing.</p>
   <div class="tools">
-    <input class="in" id="q" placeholder="Search by title, description, or tag  (press / to search)">
+    <input class="in" id="q" placeholder="Search title, description, tag, or code  (press / to search)">
     <select class="in" id="lf">
       <option value="all">All languages</option>
       <option value="javascript">JavaScript</option>
@@ -882,6 +885,7 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
     <ul>
       <li>When you sign in with Google or GitHub, we receive your name, profile picture, and account ID. This is stored in a signed session cookie (valid for 30 days), not in an account database.</li>
       <li>Snippets you publish are shown together with your name, picture, and username, and are stored as files in the project repository.</li>
+      <li>Comments (with your name and username) and stars (with your account ID hash) are stored in the project database.</li>
       <li>The view counter uses a one-way hash of your IP and browser, not the raw IP, and it expires automatically.</li>
       <li>Your theme, display settings, and snippet drafts are stored on your own device.</li>
     </ul>
@@ -1441,7 +1445,7 @@ function gotoPage(n,scroll){
 }
 function renderGrid(){
   const q=$('q').value.trim().toLowerCase(),lf=$('lf').value;
-  const r=byNew().filter(s=>(s.t.toLowerCase().includes(q)||(s.desc||'').toLowerCase().includes(q)||(s.tg||[]).some(t=>String(t).toLowerCase().includes(q)))&&(lf==='all'||(lf==='project'?!!s.files:s.k===lf)));
+  const r=byNew().filter(s=>(s.t.toLowerCase().includes(q)||(s.desc||'').toLowerCase().includes(q)||(s.tg||[]).some(t=>String(t).toLowerCase().includes(q))||(s.files?s.files.some(f=>(f.p+'\n'+f.c).toLowerCase().includes(q)):(s.code||'').toLowerCase().includes(q)))&&(lf==='all'||(lf==='marked'?!!(window.isMarked&&isMarked(s.id)):lf==='project'?!!s.files:s.k===lf)));
   const pages=Math.max(1,Math.ceil(r.length/PER));
   if(EP>pages)EP=pages;
   const start=(EP-1)*PER;
@@ -1691,7 +1695,7 @@ $('pub').onclick=async function(){
   const btn=this,t=$('nt').value.trim(),L=$('nl').value;
   const tg=$('ng').value.split(',').map(x=>x.trim().replace(/^#/,'')).filter(Boolean);
   const body={t:t,l:L,tg:tg,desc:$('nd').value.trim(),nsfw:$('nn').checked,website:$('hp').value};
-  if(editing!=null)body.id=editing;
+  if(editing!=null)body.id=editing;else if(window.FK)body.fk=window.FK;
   if(mode==='project'){
     const files=pf.map(f=>({p:f.p.trim().replace(/^\/+/,''),c:f.c})).filter(f=>f.p&&f.c.trim());
     if(!t||!files.length)return alert('Please fill in the Title and add at least one file with a path and content.');
@@ -2083,6 +2087,129 @@ ROUTE_PUSH=true;
     openLogin(M[err]||'Login failed.');
   }
   if(err||gate||location.hash==='#new')history.replaceState(null,'',location.pathname);
+})();
+// Fitur tambahan halaman snippet: report, raw, link baris, delete, fork, bookmark, star, komentar, versi.
+(function(){
+  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+  const btn=(text,fn,cls)=>{const b=el('button',cls||'pill',text);b.type='button';b.onclick=()=>fn(b);return b};
+  const api=async(url,opt)=>{const r=await fetch(url,Object.assign({cache:'no-store'},opt));const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Request failed');return j};
+  const send=(url,method,data)=>api(url,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+
+  // ---- tombol di baris aksi ----
+  const bar=$('copy').parentElement,ai=$('ai-btn');
+  const marks=()=>{try{return JSON.parse(localStorage.getItem('nh-marks'))||[]}catch(_){return[]}};
+  const bm=btn('Bookmark',()=>{const m=marks(),i=m.indexOf(cur.id);i<0?m.push(cur.id):m.splice(i,1);try{localStorage.setItem('nh-marks',JSON.stringify(m))}catch(_){}paintMark()});
+  const paintMark=()=>bm.textContent=marks().includes(cur.id)?'Bookmarked ✓':'Bookmark';
+  const star=btn('☆ Star',()=>ME?social({act:'star'}):openLogin());
+  const raw=btn('Raw',()=>{const f=cur.files?ideFile():null;window.open('/raw/'+cur.id+(f?'?file='+encodeURIComponent(f.p):''),'_blank','noopener')});
+  const fork=btn('Fork',()=>{
+    const s=cur;if(!ME)return openLogin();
+    show('new');
+    applyForm({mode:s.files?'project':'single',pf:s.files?s.files.map(f=>({p:f.p,c:f.c})):null,t:(s.t+' (fork)').slice(0,100),l:s.l,d:s.desc||'',g:(s.tg||[]).join(', '),c:s.files?'':s.code,n:isNsfw(s)});
+    window.FK=s.id;note.style.display='';noteText.textContent='Fork dari “'+s.t+'” ';
+  });
+  const report=btn('Report',()=>{
+    const s=cur;window.RP='Report snippet #'+s.id+' ('+s.t+')\n'+location.origin+'/snippets/'+s.id+'\nAlasan: ';
+    show('contact');rp.value=window.RP;box.style.display='';
+  });
+  const del=btn('Delete',async b=>{
+    const s=cur;if(!confirm('Hapus “'+s.t+'”? Tidak bisa dibatalkan dari web.'))return;
+    b.disabled=true;
+    try{await send('/api/publish','DELETE',{id:s.id});D.splice(D.indexOf(s),1);renderLatest();renderGrid();show('explore');alert('Terhapus. Hilang untuk semua orang setelah deploy selesai (±1 menit).')}
+    catch(e){alert(e.message)}
+    b.disabled=false;
+  });
+  [bm,star,raw,fork,report,del].forEach(b=>bar.insertBefore(b,ai));
+
+  // ---- catatan fork di halaman New ----
+  const note=el('p','sub'),noteText=el('span');note.style.display='none';
+  const off=()=>{window.FK=null;note.style.display='none'};
+  note.append(noteText,btn('Batalkan status fork',off,'lnk'));$('new-sub').after(note);
+
+  // ---- kotak report di Contact ----
+  const box=el('div','tile'),rp=el('textarea','in mono');box.style.cssText='display:none;margin-bottom:12px';rp.rows=4;
+  rp.oninput=()=>window.RP=rp.value;
+  box.append(el('span','lbl','Laporan: tulis alasannya, lalu pilih Email/WhatsApp (atau salin)'),rp,btn('Copy laporan',b=>navigator.clipboard.writeText(rp.value).then(()=>flash(b,'Copied ✓'))));
+  document.querySelector('#contact .ct').before(box);
+  ['ct-email','ct-wa'].forEach(i=>$(i).addEventListener('click',function(e){
+    if(!window.RP)return;e.preventDefault();
+    const t=encodeURIComponent(window.RP),base=this.href.split('?')[0];
+    window.open(base+(i==='ct-wa'?'?text='+t:'?subject='+encodeURIComponent('Report snippet')+'&body='+t),'_blank','noopener');
+  }));
+
+  // ---- komentar + versi ----
+  const grid=document.querySelector('#detail .bento');
+  const cm=el('div','tile c4'),list=el('div'),inp=el('textarea','in');inp.placeholder='Tulis komentar…';inp.maxLength=1000;
+  const post=btn('Kirim',async()=>{if(!ME)return openLogin();if(inp.value.trim()&&await social({act:'comment',text:inp.value}))inp.value=''},'pill solid');
+  post.style.alignSelf='flex-start';cm.append(el('span','lbl','Komentar'),inp,post,list);
+  const vs=el('div','tile c4'),vlist=el('div','vlist'),vpre=el('pre','mono vpre');vpre.style.display='none';
+  vs.append(el('span','lbl','Riwayat versi'),btn('Tampilkan riwayat',async b=>{
+    const id=cur.id;b.disabled=true;
+    try{
+      const {versions}=await api('/api/social?history=1&id='+id);if(cur.id!==id)return;
+      vlist.replaceChildren(...versions.map((v,i)=>btn(new Date(v.date).toLocaleString()+(i?'':' (terbaru)'),async()=>{
+        try{const {snippet:o}=await api('/api/social?history=1&id='+id+'&sha='+v.sha);if(cur.id!==id)return;
+          vpre.textContent=o.files?o.files.map(f=>'===== '+f.p+' =====\n'+f.c).join('\n\n'):o.code;vpre.style.display=''}catch(e){alert(e.message)}
+      })));
+    }catch(e){vlist.textContent=e.message}
+    b.disabled=false;
+  }),vlist,vpre);
+  grid.append(cm,vs);
+
+  async function social(action){
+    const id=cur.id;
+    try{
+      const j=action?await send('/api/social','POST',Object.assign({id},action)):await api('/api/social?id='+id);
+      if(!cur||cur.id!==id)return;
+      cm.style.display=star.style.display=j.enabled?'':'none';
+      if(!j.enabled)return;
+      star.textContent=(j.starred?'★ ':'☆ ')+j.stars;
+      list.replaceChildren(...j.comments.map(c=>{
+        const row=el('div','cmt');row.append(el('b',null,'@'+c.by+' · '+c.d),el('p',null,c.text));
+        if(c.canDelete)row.append(btn('Hapus',()=>social({act:'uncomment',cid:c.cid}),'lnk'));
+        return row;
+      }));
+      return true;
+    }catch(e){if(action)alert(e.message)}
+  }
+
+  // ---- link ke baris: #L12 (single) atau #L12:path (project) ----
+  function mark(){
+    const m=/^#L(\d+)(?::(.+))?$/.exec(location.hash);if(!m||!cur)return;
+    let pre=$('pre');
+    if(cur.files){const p=decodeURIComponent(m[2]||'');if(!cur.files.some(f=>f.p===p))return;openFile(p);pre=$('ide-pre')}
+    const rows=pre.querySelectorAll('.cl'),row=rows[m[1]-1];
+    rows.forEach(r=>r.classList.remove('hl'));
+    if(row){row.classList.add('hl');setTimeout(()=>row.scrollIntoView({block:'center'}),80)}
+  }
+  ['pre','ide-pre'].forEach(i=>$(i).addEventListener('click',e=>{
+    const n=e.target.closest('.n');if(!n)return;
+    const row=n.parentElement,no=Array.prototype.indexOf.call(row.parentElement.children,row)+1;
+    const h='#L'+no+(cur.files?':'+encodeURIComponent(ideFile().p):'');
+    history.replaceState(history.state,'','/snippets/'+cur.id+h);mark();
+    navigator.clipboard.writeText(location.href).catch(()=>{});
+  }));
+  window.addEventListener('hashchange',mark);
+
+  const baseOpen=open;
+  open=function(id){
+    if($('new').classList.contains('on'))off(); // selesai publish
+    const keep=location.pathname==='/snippets/'+id?location.hash:'';
+    baseOpen(id);
+    if(keep)history.replaceState(history.state,'','/snippets/'+id+keep);
+    if(!cur||cur.id!==id)return;
+    del.style.display=ME&&(isMine(cur)||ME.admin)?'':'none';
+    paintMark();star.textContent='☆ Star';list.replaceChildren();inp.value='';vlist.replaceChildren();vpre.style.display='none';
+    let from=$('dforked');if(from)from.remove();
+    if(cur.fk){from=el('a','by-ln','⑂ fork dari snippet #'+cur.fk);from.id='dforked';from.href='/snippets/'+cur.fk;$('dtitle').after(from)}
+    social();mark();
+  };
+  const baseShow=show;
+  show=function(p){if(p!=='contact'){window.RP='';box.style.display='none'}baseShow(p)};
+
+  // ---- filter "Bookmarked" di Explore ----
+  const o=el('option',null,'Bookmarked');o.value='marked';$('lf').append(o);
+  window.isMarked=id=>marks().includes(id);
 })();
 })();
 </script>

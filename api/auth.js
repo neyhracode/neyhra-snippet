@@ -7,7 +7,7 @@
 //   POST /api/auth/logout
 const crypto = require('crypto');
 const S = require('./_lib/session');
-const { handleFor } = require('./_lib/handle');
+const { handleFor, isAdmin } = require('./_lib/handle');
 const { safeNext } = require('./_lib/nsfw');
 
 const PROVIDERS = {
@@ -131,7 +131,7 @@ module.exports = async function handler(req, res) {
   try {
     if (action === 'me') {
       const u = S.getSession(req);
-      return res.status(200).json({ user: u ? { name: u.name, av: u.av, prov: u.prov, uid: u.uid, u: handleFor(u.prov, u.name, u.uid) } : null });
+      return res.status(200).json({ user: u ? { name: u.name, av: u.av, prov: u.prov, uid: u.uid, u: handleFor(u.prov, u.name, u.uid), admin: isAdmin(u) } : null });
     }
     if (action === 'logout') {
       if (req.method !== 'POST') {
