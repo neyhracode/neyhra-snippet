@@ -968,11 +968,13 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <button class="pill ic act" id="tl" type="button" data-tip="Lines" aria-label="Toggle line numbers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
           <button class="pill ic" id="tw" type="button" data-tip="Wrap" aria-label="Toggle word wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M3 12h15a3 3 0 1 1 0 6h-4"/><path d="M16 16l-2 2 2 2"/><path d="M3 18h7"/></svg></button>
+          <button class="pill" id="sp-prev" type="button" style="display:none">Preview</button>
           <button class="pill" id="fm">A−</button>
           <button class="pill" id="fp">A+</button>
         </div>
       </div>
       <div class="cc mono" id="cc"><div class="ln" id="ln"></div><pre id="pre"></pre></div>
+      <iframe id="sp-frame" sandbox="allow-scripts" referrerpolicy="no-referrer" title="HTML preview" style="display:none;width:100%;height:480px;border:0;background:#fff"></iframe>
     </div>
     <div class="tile ide c4" id="ide" style="display:none">
       <div class="ide-top">
@@ -981,6 +983,7 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
         <div class="ide-act">
           <button class="pill ide-tog" id="ide-tog">Files</button>
           <button class="pill" id="ide-prev" style="display:none">Preview</button>
+          <select class="pill" id="ide-page" style="display:none;max-width:150px;font:inherit" aria-label="Halaman preview"></select>
           <button class="pill ic" id="ide-wrap" type="button" data-tip="Wrap" aria-label="Toggle word wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M3 12h15a3 3 0 1 1 0 6h-4"/><path d="M16 16l-2 2 2 2"/><path d="M3 18h7"/></svg></button>
           <button class="pill" id="ide-fm">A−</button>
           <button class="pill" id="ide-fp">A+</button>
@@ -1150,15 +1153,30 @@ function makeZip(files,root){
 
 // --- live preview for web projects ---
 function resolvePath(dir,ref){const parts=dir?dir.split('/'):[];ref.split('/').forEach(s=>{if(s===''||s==='.')return;if(s==='..')parts.pop();else parts.push(s)});return parts.join('/')}
-function buildPreview(s){
-  const h=s.files.find(f=>f.p==='index.html')||s.files.find(f=>/\.html?$/i.test(f.p));
+const isHtmlP=p=>/\.html?$/i.test(p);
+function pickPage(s,pref){return(pref&&s.files.find(f=>f.p===pref&&isHtmlP(f.p)))||s.files.find(f=>f.p==='index.html')||s.files.find(f=>isHtmlP(f.p))||null}
+// klik link ke halaman lain di preview -> dikirim ke parent (iframe ber-sandbox tidak bisa pindah halaman sendiri)
+const NAV_JS='<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");if(!h||h.charAt(0)==="#"||/^[a-z][a-z0-9+.-]*:/i.test(h)||h.slice(0,2)==="//")return;e.preventDefault();parent.postMessage({nsnav:h},"*")},true)<\/script>';
+function buildPreview(s,pref){
+  const h=pickPage(s,pref);
   if(!h)return null;
   const dir=h.p.includes('/')?h.p.slice(0,h.p.lastIndexOf('/')):'';
   const get=r=>{const f=s.files.find(x=>x.p===resolvePath(dir,r));return f?f.c:null};
   let html=h.c.replace(/<link[^>]*href=["']([^"']+)["'][^>]*>/gi,(m,r)=>{const c=get(r);return c!=null&&/stylesheet/i.test(m)?'<style>'+c+'</style>':m});
   html=html.replace(/<script([^>]*?)src=["']([^"']+)["']([^>]*)>\s*<\/script>/gi,(m,a,r,b)=>{const c=get(r);return c!=null?'<script'+a+b+'>'+c.replace(/<\/script/gi,'<\\/script')+'<\/script>':m});
-  return html;
+  html=html.replace(/(<img[^>]*?src=["'])([^"':]+\.svg)(["'])/gi,(m,a,r,b)=>{const c=get(r);return c!=null?a+'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(c)+b:m});
+  return /<\/body>/i.test(html)?html.replace(/<\/body>/i,()=>NAV_JS+'</body>'):html+NAV_JS;
 }
+
+// --- preview untuk snippet single-file berbahasa HTML ---
+const SP={on:false};
+const spHas=s=>!!s&&!s.files&&snipLang(s)==='html';
+function spSync(){
+  const has=spHas(cur),on=has&&SP.on,fr=$('sp-frame');
+  $('sp-prev').style.display=has?'':'none';$('sp-prev').textContent=on?'Code':'Preview';
+  $('cc').style.display=on?'none':'';fr.style.display=on?'block':'none';fr.srcdoc=on?cur.code:'';
+}
+$('sp-prev').onclick=()=>{SP.on=!SP.on;spSync()};
 
 // --- IDE view ---
 const IDE={s:null,tabs:[],act:null,dirs:new Set(),wrap:false,fs:13,prev:false};
@@ -1185,12 +1203,14 @@ function renderTabs(){
   $('ide-tabs').innerHTML=IDE.tabs.map(p=>'<div class="itab'+(p===IDE.act?' on':'')+'" data-t="'+escA(p)+'">'+badge(p)+'<span>'+esc(base(p))+'</span><button class="x" data-x="'+escA(p)+'" aria-label="Close">×</button></div>').join('');
 }
 function renderEditor(){
-  const f=ideFile(),code=$('ide-code'),emp=$('ide-empty'),fr=$('ide-frame'),pv=$('ide-prev'),has=!!buildPreview(IDE.s);
-  pv.style.display=has?'':'none';pv.textContent=IDE.prev?'Code':'Preview';
+  const f=ideFile(),code=$('ide-code'),emp=$('ide-empty'),fr=$('ide-frame'),pv=$('ide-prev'),has=!!pickPage(IDE.s,null),sel=$('ide-page');
+  pv.style.display=has?'':'none';pv.textContent=IDE.prev?'Code':'Preview';sel.style.display='none';
   $('ide-name').textContent=(f?base(f.p)+' — ':'')+IDE.s.g.split('/').pop();
   if(IDE.prev&&has){
-    code.style.display='none';emp.style.display='none';fr.style.display='block';fr.srcdoc=buildPreview(IDE.s);
-    $('ide-crumb').textContent='Preview › '+IDE.s.t;$('st-a').textContent='Live preview (sandboxed)';$('st-b').textContent='';return;
+    code.style.display='none';emp.style.display='none';fr.style.display='block';const pg=pickPage(IDE.s,IDE.pvPage||(f&&isHtmlP(f.p)?f.p:null));IDE.pvShown=pg.p;fr.srcdoc=buildPreview(IDE.s,pg.p);
+    const hs=IDE.s.files.filter(x=>isHtmlP(x.p));
+    if(hs.length>1){sel.innerHTML=hs.map(x=>'<option value="'+escA(x.p)+'">'+esc(x.p)+'</option>').join('');sel.value=pg.p;sel.style.display=''}
+    $('ide-crumb').textContent='Preview › '+IDE.s.t;$('st-a').textContent='Live preview (sandboxed) · '+pg.p;$('st-b').textContent='';return;
   }
   fr.style.display='none';fr.srcdoc='';
   if(!f){code.style.display='none';emp.style.display='flex';$('ide-crumb').textContent='';$('st-a').textContent=IDE.s.files.length+' files';$('st-b').textContent=IDE.s.s;return}
@@ -1205,11 +1225,11 @@ function renderEditor(){
 function renderIDE(){renderTree();renderTabs();renderEditor()}
 function setIdeFs(){$('ide-pre').style.fontSize=$('ide-ln').style.fontSize=IDE.fs+'px'}
 function initIDE(s){
-  IDE.s=s;IDE.tabs=(s.open||[s.files[0].p]).filter(p=>s.files.some(f=>f.p===p));IDE.act=IDE.tabs[0]||null;IDE.prev=false;IDE.wrap=false;IDE.fs=13;
+  IDE.s=s;IDE.tabs=(s.open||[s.files[0].p]).filter(p=>s.files.some(f=>f.p===p));IDE.act=IDE.tabs[0]||null;IDE.prev=false;IDE.pvPage=null;IDE.wrap=false;IDE.fs=13;
   IDE.dirs=new Set();s.files.forEach(f=>{const seg=f.p.split('/');seg.slice(0,-1).forEach((_,i)=>IDE.dirs.add(seg.slice(0,i+1).join('/')))});
   $('ide-pre').classList.remove('w');$('ide-wrap').classList.remove('act');$('ide-side').classList.remove('open');setIdeFs();renderIDE();
 }
-function openFile(p){if(!IDE.tabs.includes(p))IDE.tabs.push(p);IDE.act=p;IDE.prev=false;$('ide-side').classList.remove('open');renderIDE()}
+function openFile(p){if(!IDE.tabs.includes(p))IDE.tabs.push(p);IDE.act=p;IDE.prev=false;IDE.pvPage=null;$('ide-side').classList.remove('open');renderIDE()}
 function closeTab(p){const i=IDE.tabs.indexOf(p);if(i<0)return;IDE.tabs.splice(i,1);if(IDE.act===p)IDE.act=IDE.tabs[Math.min(i,IDE.tabs.length-1)]||null;renderIDE()}
 $('ide-tree').addEventListener('click',e=>{
   const d=e.target.closest('[data-dir]');
@@ -1225,6 +1245,15 @@ $('ide-wrap').onclick=()=>{IDE.wrap=!IDE.wrap;$('ide-pre').classList.toggle('w',
 $('ide-fp').onclick=()=>{IDE.fs=Math.min(IDE.fs+1,24);setIdeFs()};
 $('ide-fm').onclick=()=>{IDE.fs=Math.max(IDE.fs-1,9);setIdeFs()};
 $('ide-prev').onclick=()=>{IDE.prev=!IDE.prev;renderEditor()};
+$('ide-page').onchange=function(){IDE.pvPage=this.value;renderEditor()};
+window.addEventListener('message',e=>{
+  if(!IDE.s||!IDE.prev||e.source!==$('ide-frame').contentWindow)return;
+  const h=e.data&&e.data.nsnav;if(typeof h!=='string')return;
+  const from=IDE.pvShown||'',dir=h.charAt(0)==='/'?'':(from.includes('/')?from.slice(0,from.lastIndexOf('/')):'');
+  const t=resolvePath(dir,h.split('#')[0].split('?')[0]);
+  const f=IDE.s.files.find(x=>x.p===t&&isHtmlP(x.p));
+  if(f){IDE.pvPage=f.p;renderEditor()}
+});
 $('ide-tog').onclick=()=>$('ide-side').classList.toggle('open');
 
 // --- create form: single / project ---
@@ -1494,7 +1523,7 @@ function open(id){
   $('mE').textContent=s.files?'Folder':s.e;$('mN').textContent=n;$('mS').textContent=s.s;$('mC').textContent=s.d;$('mG').textContent=s.g;
   $('emb').textContent=embedCode(s);
   syncEditBtn();
-  $('ln').classList.remove('h');$('pre').classList.remove('w','nonum');syncTog();fs=13;setFs();
+  $('ln').classList.remove('h');$('pre').classList.remove('w','nonum');syncTog();fs=13;setFs();SP.on=false;spSync();
   $('single').style.display=s.files?'none':'';$('ide').style.display=s.files?'':'none';
   $('copy').textContent=s.files?'Copy file':'Copy code';$('dl-btn').textContent=s.files?'Download .zip':'Download';
   $('mFr').style.display=s.files?'':'none';if(s.files){$('mFn').textContent=s.files.length;initIDE(s)}
