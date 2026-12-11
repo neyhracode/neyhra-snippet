@@ -977,6 +977,7 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
           <button class="pill ic act" id="tl" type="button" data-tip="Lines" aria-label="Toggle line numbers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
           <button class="pill ic" id="tw" type="button" data-tip="Wrap" aria-label="Toggle word wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M3 12h15a3 3 0 1 1 0 6h-4"/><path d="M16 16l-2 2 2 2"/><path d="M3 18h7"/></svg></button>
           <button class="pill" id="sp-prev" type="button" style="display:none">Preview</button>
+          <button class="pill" id="sp-glass" type="button" style="display:none" aria-label="Mode kaca">Glass: Lite</button>
           <button class="pill" id="sp-full" type="button" style="display:none" aria-label="Preview layar penuh">⤢ Full</button>
           <button class="pill" id="fm">A−</button>
           <button class="pill" id="fp">A+</button>
@@ -992,6 +993,7 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
         <div class="ide-act">
           <button class="pill ide-tog" id="ide-tog">Files</button>
           <button class="pill" id="ide-prev" style="display:none">Preview</button>
+          <button class="pill" id="ide-glass" type="button" style="display:none" aria-label="Mode kaca">Glass: Lite</button>
           <button class="pill" id="ide-full" type="button" style="display:none" aria-label="Preview layar penuh">⤢ Full</button>
           <select class="pill" id="ide-page" style="display:none;max-width:150px;font:inherit" aria-label="Halaman preview"></select>
           <button class="pill ic" id="ide-wrap" type="button" data-tip="Wrap" aria-label="Toggle word wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M3 12h15a3 3 0 1 1 0 6h-4"/><path d="M16 16l-2 2 2 2"/><path d="M3 18h7"/></svg></button>
@@ -1085,6 +1087,7 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
   <iframe id="fs-frame" sandbox="allow-scripts" title="Full page preview"></iframe>
   <div id="fs-bar">
     <button type="button" id="fs-back">← Kembali</button>
+    <button type="button" id="fs-glass">Glass: Full</button>
     <select id="fs-page" style="display:none" aria-label="Halaman preview"></select>
   </div>
 </div>
@@ -1174,7 +1177,10 @@ const isHtmlP=p=>/\.html?$/i.test(p);
 function pickPage(s,pref){return(pref&&s.files.find(f=>f.p===pref&&isHtmlP(f.p)))||s.files.find(f=>f.p==='index.html')||s.files.find(f=>isHtmlP(f.p))||null}
 // klik link ke halaman lain di preview -> dikirim ke parent (iframe ber-sandbox tidak bisa pindah halaman sendiri)
 const NAV_JS='<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");if(!h||h.charAt(0)==="#"||/^[a-z][a-z0-9+.-]*:/i.test(h)||h.slice(0,2)==="//")return;e.preventDefault();parent.postMessage({nsnav:h},"*")},true)<\/script>';
-function buildPreview(s,pref){
+// mode "lite": kaca pakai blur biasa (bukan filter SVG refraksi) -> aman di preview kecil; HTML snippet tidak disentuh
+const LITE_CSS='<style id="ns-lite">[style*="backdrop-filter"]{-webkit-backdrop-filter:blur(14px) saturate(1.4)!important;backdrop-filter:blur(14px) saturate(1.4)!important}</style>';
+const PV={lite:true};
+function buildPreview(s,pref,lite){
   const h=pickPage(s,pref);
   if(!h)return null;
   const dir=h.p.includes('/')?h.p.slice(0,h.p.lastIndexOf('/')):'';
@@ -1182,6 +1188,7 @@ function buildPreview(s,pref){
   let html=h.c.replace(/<link[^>]*href=["']([^"']+)["'][^>]*>/gi,(m,r)=>{const c=get(r);return c!=null&&/stylesheet/i.test(m)?'<style>'+c+'</style>':m});
   html=html.replace(/<script([^>]*?)src=["']([^"']+)["']([^>]*)>\s*<\/script>/gi,(m,a,r,b)=>{const c=get(r);return c!=null?'<script'+a+b+'>'+c.replace(/<\/script/gi,'<\\/script')+'<\/script>':m});
   html=html.replace(/(<img[^>]*?src=["'])([^"':]+\.svg)(["'])/gi,(m,a,r,b)=>{const c=get(r);return c!=null?a+'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(c)+b:m});
+  if(lite)html=/<\/head>/i.test(html)?html.replace(/<\/head>/i,()=>LITE_CSS+'</head>'):LITE_CSS+html;
   return /<\/body>/i.test(html)?html.replace(/<\/body>/i,()=>NAV_JS+'</body>'):html+NAV_JS;
 }
 
@@ -1190,8 +1197,8 @@ const SP={on:false};
 const spHas=s=>!!s&&!s.files&&snipLang(s)==='html';
 function spSync(){
   const has=spHas(cur),on=has&&SP.on,fr=$('sp-frame');
-  $('sp-prev').style.display=has?'':'none';$('sp-full').style.display=has?'':'none';$('sp-prev').textContent=on?'Code':'Preview';
-  $('cc').style.display=on?'none':'';fr.style.display=on?'block':'none';fr.srcdoc=on?cur.code:'';
+  $('sp-prev').style.display=has?'':'none';$('sp-full').style.display=has?'':'none';$('sp-glass').style.display=on?'':'none';$('sp-glass').textContent='Glass: '+(PV.lite?'Lite':'Full');$('sp-prev').textContent=on?'Code':'Preview';
+  $('cc').style.display=on?'none':'';fr.style.display=on?'block':'none';fr.srcdoc=on?buildPreview({files:[{p:'index.html',c:cur.code}]},'index.html',PV.lite):'';
 }
 $('sp-prev').onclick=()=>{SP.on=!SP.on;spSync()};
 
@@ -1221,10 +1228,10 @@ function renderTabs(){
 }
 function renderEditor(){
   const f=ideFile(),code=$('ide-code'),emp=$('ide-empty'),fr=$('ide-frame'),pv=$('ide-prev'),has=!!pickPage(IDE.s,null),sel=$('ide-page');
-  pv.style.display=has?'':'none';$('ide-full').style.display=has?'':'none';pv.textContent=IDE.prev?'Code':'Preview';sel.style.display='none';
+  pv.style.display=has?'':'none';$('ide-full').style.display=has?'':'none';$('ide-glass').style.display=has&&IDE.prev?'':'none';$('ide-glass').textContent='Glass: '+(PV.lite?'Lite':'Full');pv.textContent=IDE.prev?'Code':'Preview';sel.style.display='none';
   $('ide-name').textContent=(f?base(f.p)+' — ':'')+IDE.s.g.split('/').pop();
   if(IDE.prev&&has){
-    code.style.display='none';emp.style.display='none';fr.style.display='block';const pg=pickPage(IDE.s,IDE.pvPage||(f&&isHtmlP(f.p)?f.p:null));IDE.pvShown=pg.p;fr.srcdoc=buildPreview(IDE.s,pg.p);
+    code.style.display='none';emp.style.display='none';fr.style.display='block';const pg=pickPage(IDE.s,IDE.pvPage||(f&&isHtmlP(f.p)?f.p:null));IDE.pvShown=pg.p;fr.srcdoc=buildPreview(IDE.s,pg.p,PV.lite);
     const hs=IDE.s.files.filter(x=>isHtmlP(x.p));
     if(hs.length>1){sel.innerHTML=hs.map(x=>'<option value="'+escA(x.p)+'">'+esc(x.p)+'</option>').join('');sel.value=pg.p;sel.style.display=''}
     $('ide-crumb').textContent='Preview › '+IDE.s.t;$('st-a').textContent='Live preview (sandboxed) · '+pg.p;$('st-b').textContent='';return;
@@ -1264,10 +1271,10 @@ $('ide-fm').onclick=()=>{IDE.fs=Math.max(IDE.fs-1,9);setIdeFs()};
 $('ide-prev').onclick=()=>{IDE.prev=!IDE.prev;renderEditor()};
 $('ide-page').onchange=function(){IDE.pvPage=this.value;renderEditor()};
 // --- preview layar penuh (overlay) ---
-const FS={on:false,s:null,pg:null,shown:'',t:0,last:null};
+const FS={lite:false,on:false,s:null,pg:null,shown:'',t:0,last:null};
 function fsRender(){
   const pg=pickPage(FS.s,FS.pg);if(!pg)return;
-  FS.shown=pg.p;$('fs-frame').srcdoc=buildPreview(FS.s,pg.p);
+  FS.shown=pg.p;$('fs-frame').srcdoc=buildPreview(FS.s,pg.p,FS.lite);$('fs-glass').textContent='Glass: '+(FS.lite?'Lite':'Full');
   const hs=FS.s.files.filter(x=>isHtmlP(x.p)),sel=$('fs-page');
   if(hs.length>1){sel.innerHTML=hs.map(x=>'<option value="'+escA(x.p)+'">'+esc(x.p)+'</option>').join('');sel.value=pg.p;sel.style.display=''}else sel.style.display='none';
 }
@@ -1285,6 +1292,9 @@ function fsClose(){
   if(FS.last&&FS.last.focus)try{FS.last.focus()}catch(_){}
 }
 $('fs-back').onclick=fsClose;
+$('fs-glass').onclick=()=>{FS.lite=!FS.lite;fsRender()};
+$('ide-glass').onclick=()=>{PV.lite=!PV.lite;renderEditor()};
+$('sp-glass').onclick=()=>{PV.lite=!PV.lite;spSync()};
 $('fs-page').onchange=function(){FS.pg=this.value;fsRender()};
 $('fs-bar').addEventListener('pointerenter',fsDim);$('fs-bar').addEventListener('touchstart',fsDim,{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FS.on){e.preventDefault();e.stopPropagation();fsClose()}},true);
