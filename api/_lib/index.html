@@ -732,19 +732,19 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
   </div>
   <div class="sec"><span class="lbl">Latest snippets</span><a data-go="explore">View all →</a></div>
   <div class="bento" id="latest"></div>
-  <div class="sec"><span class="lbl">Cara kerja</span></div>
+  <div class="sec"><span class="lbl">How it works</span></div>
   <div class="bento how">
-    <div class="tile"><span class="lbl">01</span><h3>Cari</h3><p>Telusuri snippet berdasarkan judul, bahasa, atau tag, dari potongan kecil sampai project lengkap.</p></div>
-    <div class="tile"><span class="lbl">02</span><h3>Salin &amp; pakai</h3><p>Salin kodenya, unduh sebagai file, atau minta AI menjelaskan cara kerjanya.</p></div>
-    <div class="tile"><span class="lbl">03</span><h3>Bagikan</h3><p>Sign in lalu publikasikan kodemu supaya developer lain bisa memakainya juga.</p></div>
-    <div class="tile"><span class="lbl">04</span><h3>Tetap rapi</h3><p>Konten 18+ ditandai NSFW dan hanya bisa dilihat setelah login.</p></div>
+    <div class="tile"><span class="lbl">01</span><h3>Find</h3><p>Browse snippets by title, language, or tag, from tiny helpers to full projects.</p></div>
+    <div class="tile"><span class="lbl">02</span><h3>Copy &amp; use</h3><p>Copy the code, download it as a file, or ask the AI to explain how it works.</p></div>
+    <div class="tile"><span class="lbl">03</span><h3>Share</h3><p>Sign in and publish your code so other developers can use it too.</p></div>
+    <div class="tile"><span class="lbl">04</span><h3>Stay tidy</h3><p>18+ content is marked NSFW and can only be viewed after signing in.</p></div>
     <div class="tile c4 cta">
-      <span class="lbl">Mulai</span>
-      <h3>Punya kode yang berguna? Bagikan ke developer lain.</h3>
-      <div class="btns"><button class="pill solid" data-go="new">+ Create snippet</button><button class="pill" data-go="explore">Jelajahi snippet →</button></div>
+      <span class="lbl">Get started</span>
+      <h3>Got useful code? Share it with other developers.</h3>
+      <div class="btns"><button class="pill solid" data-go="new">+ Create snippet</button><button class="pill" data-go="explore">Explore snippets →</button></div>
     </div>
   </div>
-  <p class="home-note">NeyhraSnippet hanya menyediakan alat dan tempat untuk berbagi kode. Isi snippet menjadi tanggung jawab penggunanya.<br>Dengan memakai situs ini, kamu menyetujui <button class="lnk" type="button" data-go="terms">Ketentuan Layanan</button> dan <button class="lnk" type="button" data-go="privacy">Kebijakan Privasi</button> kami.</p>
+  <p class="home-note">NeyhraSnippet only provides the tools and a place to share code. Snippet content is the responsibility of the people who publish it.<br>By using this site, you agree to our <button class="lnk" type="button" data-go="terms">Terms of Service</button> and <button class="lnk" type="button" data-go="privacy">Privacy Policy</button>.</p>
 </section>
 
 <!-- EXPLORE -->
@@ -752,7 +752,7 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
   <h2 class="t">Explore</h2>
   <p class="sub">Discover what the community is building, learning, and sharing.</p>
   <div class="tools">
-    <input class="in" id="q" placeholder="Search by title, description, or tag  (tekan / untuk cari)">
+    <input class="in" id="q" placeholder="Search by title, description, or tag  (press / to search)">
     <select class="in" id="lf">
       <option value="all">All languages</option>
       <option value="javascript">JavaScript</option>
@@ -858,69 +858,71 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
       <div class="gate-prev" aria-hidden="true"><i style="width:92%"></i><i style="width:70%"></i><i style="width:84%"></i><i style="width:48%"></i><i style="width:96%"></i><i style="width:62%"></i><i style="width:78%"></i><i style="width:40%"></i><i style="width:88%"></i><i style="width:66%"></i></div>
       <div class="gate-lock">
         <div class="g18" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><b>18+</b></div>
-        <span class="lbl">Konten dewasa (NSFW)</span>
-        <h2>Sign in dulu untuk melihat snippet ini</h2>
-        <p>Snippet ini berisi konten 18+ dan hanya tersedia untuk pengguna yang sudah login. Setelah sign in, kamu langsung dibawa kembali ke halaman ini.</p>
+        <span class="lbl">Adult content (NSFW)</span>
+        <h2>Sign in to view this snippet</h2>
+        <p>This snippet contains 18+ content and is only available to signed-in users. After signing in, you'll be taken straight back to this page.</p>
         <div class="gate-btns">
           <a class="oauth" id="gate-g" href="/api/auth/google" rel="nofollow"></a>
           <a class="oauth gh" id="gate-gh" href="/api/auth/github" rel="nofollow"></a>
         </div>
-        <button class="mdl-x" type="button" data-go="explore">← Kembali ke explore</button>
-        <span class="gate-note">Dengan melanjutkan, kamu menyatakan sudah berusia 18 tahun ke atas.</span>
+        <button class="mdl-x" type="button" data-go="explore">← Back to explore</button>
+        <span class="gate-note">By continuing, you confirm that you are 18 years of age or older.</span>
       </div>
-      <div class="gate-chk">Memeriksa akses…</div>
+      <div class="gate-chk">Checking access…</div>
     </div>
   </div>
 </section>
 
 <!-- PRIVACY -->
 <section class="page" id="privacy">
-  <h2 class="t">Kebijakan Privasi</h2>
-  <p class="sub">Singkat dan apa adanya: data apa yang kami pakai dan untuk apa.</p>
+  <h2 class="t">Privacy Policy</h2>
+  <p class="sub">Short and plain: what data we use and why.</p>
   <div class="tile legal">
-    <h3>Data yang kami terima</h3>
+    <h3>Data we receive</h3>
     <ul>
-      <li>Saat login lewat Google atau GitHub, kami menerima nama, foto profil, dan ID akunmu. Data ini disimpan di cookie sesi bertanda tangan (berlaku 30 hari), bukan di database akun.</li>
-      <li>Snippet yang kamu publikasikan tampil bersama nama, foto, dan username-mu, dan disimpan sebagai file di repositori proyek.</li>
-      <li>Penghitung tampilan memakai kode hash satu arah dari IP dan browser, bukan IP mentah, dan kedaluwarsa otomatis.</li>
-      <li>Tema, pengaturan tampilan, dan draf snippet disimpan di perangkatmu sendiri.</li>
+      <li>When you sign in with Google or GitHub, we receive your name, profile picture, and account ID. This is stored in a signed session cookie (valid for 30 days), not in an account database.</li>
+      <li>Snippets you publish are shown together with your name, picture, and username, and are stored as files in the project repository.</li>
+      <li>The view counter uses a one-way hash of your IP and browser, not the raw IP, and it expires automatically.</li>
+      <li>Your theme, display settings, and snippet drafts are stored on your own device.</li>
     </ul>
-    <h3>Fitur AI</h3>
-    <p>Saat kamu memakai “Jelaskan dengan AI”, kode snippet yang dipilih dikirim ke penyedia layanan AI pihak ketiga untuk dibuatkan penjelasan. Jangan gunakan fitur ini untuk kode yang rahasia.</p>
-    <h3>Apa yang tidak kami lakukan</h3>
-    <p>Kami tidak menjual data pribadimu. Data hanya dipakai agar layanan ini berjalan: login, tampilan snippet, dan statistik sederhana.</p>
-    <h3>Yang perlu kamu ingat</h3>
-    <p>Apa pun yang kamu publikasikan bisa dilihat dan disalin orang lain. Jangan menaruh kata sandi, API key, token, atau data pribadi di dalam snippet. Untuk menghapus snippet atau datamu, hubungi kami lewat <button class="lnk" type="button" data-go="contact">halaman Kontak</button>.</p>
-    <p class="upd">Terakhir diperbarui: 11 Desember 2026 · Baca juga <button class="lnk" type="button" data-go="terms">Ketentuan Layanan</button>.</p>
+    <h3>AI feature</h3>
+    <p>When you use the “Jelaskan dengan AI” (explain with AI) feature, the code of the selected snippet is sent to a third-party AI provider to generate the explanation. Don't use it on confidential code.</p>
+    <h3>What we don't do</h3>
+    <p>We don't sell your personal data. Data is only used to run the service: sign-in, showing snippets, and simple statistics.</p>
+    <h3>Keep in mind</h3>
+    <p>Anything you publish can be seen and copied by others. Don't put passwords, API keys, tokens, or personal data inside a snippet. To remove a snippet or your data, reach out through the <button class="lnk" type="button" data-go="contact">Contact page</button>.</p>
+    <p class="upd">Last updated: December 11, 2026 · See also the <button class="lnk" type="button" data-go="terms">Terms of Service</button>.</p>
   </div>
 </section>
 
 <!-- TERMS -->
 <section class="page" id="terms">
-  <h2 class="t">Ketentuan Layanan</h2>
-  <p class="sub">Dengan memakai NeyhraSnippet, kamu menyetujui ketentuan di bawah ini.</p>
+  <h2 class="t">Terms of Service</h2>
+  <p class="sub">By using NeyhraSnippet, you agree to the terms below.</p>
   <div class="tile legal">
-    <h3>Peran kami</h3>
-    <p>NeyhraSnippet hanya menyediakan alat dan tempat untuk berbagi snippet kode. Kami tidak membuat, memeriksa, atau menjamin isi yang dibagikan pengguna.</p>
-    <h3>Tanggung jawab ada di pengguna</h3>
+    <h3>Our role</h3>
+    <p>NeyhraSnippet only provides tools and a place to share code snippets. We do not create, review, or guarantee anything that users share.</p>
+    <h3>Responsibility lies with users</h3>
     <ul>
-      <li>Semua konten yang dipublikasikan sepenuhnya menjadi tanggung jawab penggunanya, termasuk hak cipta, lisensi, legalitas, dan keamanannya.</li>
-      <li>Siapa pun yang menyalin, menjalankan, atau memakai kode dari sini melakukannya atas risiko sendiri. Periksa dulu sebelum dipakai.</li>
-      <li>Segala akibat dari penggunaan layanan dan konten, termasuk kerugian, kerusakan, atau masalah hukum, ditanggung pengguna, bukan NeyhraSnippet.</li>
+      <li>All published content is entirely the responsibility of the user who publishes it, including copyright, licensing, legality, and safety.</li>
+      <li>Anyone who copies, runs, or uses code from this site does so at their own risk. Review it before you use it.</li>
+      <li>Any consequences of using the service or its content, including loss, damage, or legal issues, are borne by the user, not NeyhraSnippet.</li>
     </ul>
-    <h3>Tanpa jaminan</h3>
-    <p>Layanan disediakan “apa adanya”, tanpa jaminan tersedia terus-menerus, bebas error, atau bebas kode berbahaya. Kami tidak bertanggung jawab atas kehilangan data atau kerugian dalam bentuk apa pun.</p>
-    <h3>Konten dewasa (NSFW)</h3>
-    <p>Konten 18+ wajib diberi tanda NSFW oleh penggunanya dan hanya bisa dilihat setelah login. Dengan membukanya, kamu menyatakan sudah berusia 18 tahun ke atas dan bertanggung jawab atas pilihanmu sendiri.</p>
-    <h3>Yang dilarang</h3>
+    <h3>No warranty</h3>
+    <p>The service is provided “as is”, with no guarantee that it will be always available, error-free, or free of harmful code. We are not liable for data loss or any other damage.</p>
+    <h3>Adult content (NSFW)</h3>
+    <p>18+ content must be marked NSFW by the user who publishes it and can only be viewed after signing in. By opening it, you confirm that you are 18 or older and take responsibility for your own choices.</p>
+    <h3>Prohibited</h3>
     <ul>
-      <li>Konten yang melanggar hukum, termasuk yang mengeksploitasi anak.</li>
-      <li>Kode yang dibuat untuk menyerang, mencuri data, atau merugikan pihak lain.</li>
-      <li>Konten yang melanggar hak pihak ketiga, spam, dan penyalahgunaan layanan.</li>
+      <li>Content that violates the law, including anything that exploits children.</li>
+      <li>Code built to attack or harm others.</li>
+      <li>Content that infringes third-party rights, spam, and abuse of the service.</li>
     </ul>
-    <h3>Moderasi dan perubahan</h3>
-    <p>Kami berhak menghapus konten atau membatasi akun kapan saja, dan mengubah ketentuan ini sewaktu-waktu. Memakai layanan setelah perubahan berarti kamu menerimanya.</p>
-    <p class="upd">Terakhir diperbarui: 11 Desember 2026 · Baca juga <button class="lnk" type="button" data-go="privacy">Kebijakan Privasi</button>.</p>
+    <h3>Complaints</h3>
+    <p>If you believe content on this site has harmed you or infringes your rights, contact the site owner through the <button class="lnk" type="button" data-go="contact">Contact page</button>. Reports are reviewed, and the content may be removed at the owner's discretion.</p>
+    <h3>Moderation and changes</h3>
+    <p>We may remove content or restrict accounts at any time, and may change these terms at any time. Continuing to use the service after a change means you accept it.</p>
+    <p class="upd">Last updated: December 11, 2026 · See also the <button class="lnk" type="button" data-go="privacy">Privacy Policy</button>.</p>
   </div>
 </section>
 
@@ -1008,7 +1010,7 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
 </main>
 
 <footer>
-  <span class="ft-br"><img class="ft-ic" src="/favicon.svg" alt="" width="18" height="18"><b style="color:var(--tx)">NeyhraSnippets</b>&nbsp;© 2026<span class="ft-lg"><button type="button" data-go="privacy">Privasi</button><button type="button" data-go="terms">Ketentuan</button></span></span>
+  <span class="ft-br"><img class="ft-ic" src="/favicon.svg" alt="" width="18" height="18"><b style="color:var(--tx)">NeyhraSnippets</b>&nbsp;© 2026<span class="ft-lg"><button type="button" data-go="privacy">Privacy</button><button type="button" data-go="terms">Terms</button></span></span>
   <span class="ft-ln">
     <button type="button" data-go="contact" aria-label="Contact" title="Contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10.5" r="2"/><path d="M5.8 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 9.5h4M14.5 12.5h3"/></svg></button>
     <a href="#" id="ft-email" aria-label="Email" title="Email" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></a>
@@ -1300,7 +1302,7 @@ let ROUTE_PUSH=true; // false saat popstate/initial load: hanya render, jangan p
 function pathFor(p){return PATHS[p]||'/'}
 function titleFor(p){
   if(p==='detail'&&cur)return cur.t+' · NeyhraSnippet';
-  return(p==='explore'?'Explore':p==='new'?'New snippet':p==='contact'?'Contact':p==='privacy'?'Kebijakan Privasi · NeyhraSnippet':p==='terms'?'Ketentuan Layanan · NeyhraSnippet':'NeyhraSnippet');
+  return(p==='explore'?'Explore':p==='new'?'New snippet':p==='contact'?'Contact':p==='privacy'?'Privacy Policy · NeyhraSnippet':p==='terms'?'Terms of Service · NeyhraSnippet':'NeyhraSnippet');
 }
 function leaveUser(){
   if(!UH)return;LASTU=UH;UH=null;document.title='NeyhraSnippet';
@@ -1345,7 +1347,7 @@ function showGate(id){
   ['google','github'].forEach(p=>{const a=$(p==='google'?'gate-g':'gate-gh');a.innerHTML=$('lg-'+p).innerHTML;a.href='/api/auth/'+p+'?next='+nx});
   setNext('/snippets/'+id);
   gateShow(false);
-  document.title='Konten 18+ · NeyhraSnippet';
+  document.title='18+ content · NeyhraSnippet';
   try{$('gate-g').focus({preventScroll:true})}catch(_){}
 }
 async function gateCheck(id){
@@ -1446,7 +1448,7 @@ function renderGrid(){
   const filtered=!!(q||lf!=='all');
   $('grid').innerHTML=r.length?r.slice(start,start+PER).map((s,i)=>card(s,start+i,false)).join(''):
     !LOADED&&!D.length?'<div class="tile sk"></div>'.repeat(6):
-    '<div class="empty">'+(D.length?'Tidak ada snippet yang cocok.'+(filtered?'<br><button class="pill" id="rf" type="button">Reset pencarian &amp; filter</button>':''):'Belum ada snippet.')+'</div>';
+    '<div class="empty">'+(D.length?'No snippets found.'+(filtered?'<br><button class="pill" id="rf" type="button">Reset search &amp; filters</button>':''):'Belum ada snippet.')+'</div>';
   const rb=$('rf');if(rb)rb.onclick=()=>{$('q').value='';$('lf').value='all';EP=1;renderGrid()};
   const pg=$('pager');
   if(pages<2){pg.innerHTML='';return}

@@ -114,9 +114,9 @@ module.exports = async function handler(req, res) {
   } else if (r === 'contact') {
     block = meta.page(site, '/contact', 'Kontak', 'Hubungi tim NeyhraSnippet lewat email, WhatsApp, atau GitHub.');
   } else if (r === 'privacy') {
-    block = meta.page(site, '/privacy', 'Kebijakan Privasi', 'Data apa yang dipakai NeyhraSnippet dan untuk apa.');
+    block = meta.page(site, '/privacy', 'Privacy Policy', 'What data NeyhraSnippet uses and why.');
   } else if (r === 'terms') {
-    block = meta.page(site, '/terms', 'Ketentuan Layanan', 'Ketentuan penggunaan NeyhraSnippet: tanggung jawab konten ada di pengguna.');
+    block = meta.page(site, '/terms', 'Terms of Service', 'Terms for using NeyhraSnippet: responsibility for content lies with its users.');
   } else {
     block = meta.home(site);
     noscript = ssrNoscript('home', { snippets });
