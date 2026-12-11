@@ -261,11 +261,27 @@ body.dark{--sy-k:#c792ea;--sy-s:#a5d6a7;--sy-n:#f2a05f;--sy-c:#6b6b6b;--sy-f:#82
 .pager button:disabled{opacity:.35;cursor:default}
 .pager .gap{color:var(--mu);padding:0 4px}
 .pager-i{width:100%;text-align:center;color:var(--mu);font-size:12px;margin-top:4px}
-.gate{align-items:center;text-align:center;gap:12px;padding:44px 22px;max-width:560px;margin:8vh auto 0;border-color:#c0392b}
-.gate .g18{width:64px;height:64px;border-radius:50%;border:2px solid #c0392b;color:#c0392b;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;letter-spacing:.02em}
-.gate h2{margin:4px 0 0;font-size:22px}
-.gate p{margin:0;color:var(--mu);font-size:14.5px;line-height:1.6;max-width:44ch}
-.gate .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.gate-wrap{max-width:520px;margin:7vh auto 0}
+.gate{position:relative;overflow:hidden;padding:0;gap:0;min-height:380px;border-color:color-mix(in srgb,#c0392b 45%,var(--ln))}
+.gate-prev{position:absolute;inset:0;padding:26px 24px;display:flex;flex-direction:column;gap:11px;filter:blur(5px);opacity:.55;pointer-events:none;user-select:none}
+.gate-prev i{display:block;height:9px;border-radius:99px;background:var(--s2)}
+.gate-prev i:nth-child(3n){background:color-mix(in srgb,var(--ac) 22%,var(--s2))}
+.gate::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent,var(--s) 78%);pointer-events:none;opacity:.85}
+.gate-lock,.gate-chk{position:relative;z-index:1}
+.gate-lock{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:40px 26px 28px;animation:gIn .5s cubic-bezier(.2,.7,.2,1) backwards}
+@keyframes gIn{from{opacity:0;transform:translateY(10px) scale(.98)}}
+.g18{position:relative;width:68px;height:68px;border-radius:50%;border:2px solid #c0392b;color:#c0392b;background:color-mix(in srgb,#c0392b 9%,var(--s));display:flex;align-items:center;justify-content:center}
+.g18 svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.g18 b{position:absolute;right:-8px;bottom:-4px;background:#c0392b;color:#fff;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:.04em;padding:2px 7px;line-height:14px}
+.gate h2{margin:2px 0 0;font-size:21px;line-height:1.25;max-width:22ch}
+.gate p{margin:0;color:var(--mu);font-size:14px;line-height:1.65;max-width:40ch}
+.gate-btns{display:flex;flex-direction:column;gap:8px;width:min(300px,100%);margin-top:8px}
+.gate-note{font-size:11.5px;color:var(--mu);margin-top:2px}
+.gate-chk{display:none;align-items:center;justify-content:center;gap:10px;min-height:380px;color:var(--mu);font-size:13px}
+.gate-chk::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid var(--ln);border-top-color:var(--tx);animation:gSp .7s linear infinite}
+@keyframes gSp{to{transform:rotate(360deg)}}
+.gate.chk .gate-lock,.gate.chk .gate-prev{display:none}.gate.chk .gate-chk{display:flex}
+@media(prefers-reduced-motion:reduce){.gate-lock,.gate-chk::before{animation:none!important}}
 .nsfw-b{display:inline-block;border:1px solid #c0392b;color:#c0392b;border-radius:99px;padding:0 7px;font-size:10px;font-weight:700;letter-spacing:.06em;line-height:16px;margin-left:6px;vertical-align:middle}
 .mdl-x{align-self:center;border:0;background:none;color:var(--mu);cursor:pointer;font-size:13px;padding:4px}
 .ai-body{font-size:13.5px;line-height:1.7;max-height:520px;overflow:auto;overflow-wrap:anywhere}
@@ -803,13 +819,22 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
 
 <!-- GATE: snippet NSFW dibuka lewat URL tanpa login -->
 <section class="page" id="gate">
-  <div class="tile gate" role="alert">
-    <div class="g18" aria-hidden="true">18+</div>
-    <h2>Konten dewasa (NSFW)</h2>
-    <p>Snippet ini berisi konten 18+ dan hanya bisa dilihat oleh pengguna yang sudah login. Sign in dulu untuk membukanya.</p>
-    <div class="acts">
-      <button class="pill solid" id="gate-login" type="button">Sign in untuk melihat</button>
-      <button class="pill" type="button" data-go="explore">Kembali ke explore</button>
+  <div class="gate-wrap">
+    <div class="tile gate chk" id="gate-box" role="alert">
+      <div class="gate-prev" aria-hidden="true"><i style="width:92%"></i><i style="width:70%"></i><i style="width:84%"></i><i style="width:48%"></i><i style="width:96%"></i><i style="width:62%"></i><i style="width:78%"></i><i style="width:40%"></i><i style="width:88%"></i><i style="width:66%"></i></div>
+      <div class="gate-lock">
+        <div class="g18" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><b>18+</b></div>
+        <span class="lbl">Konten dewasa (NSFW)</span>
+        <h2>Sign in dulu untuk melihat snippet ini</h2>
+        <p>Snippet ini berisi konten 18+ dan hanya tersedia untuk pengguna yang sudah login. Setelah sign in, kamu langsung dibawa kembali ke halaman ini.</p>
+        <div class="gate-btns">
+          <a class="oauth" id="gate-g" href="/api/auth/google" rel="nofollow"></a>
+          <a class="oauth gh" id="gate-gh" href="/api/auth/github" rel="nofollow"></a>
+        </div>
+        <button class="mdl-x" type="button" data-go="explore">← Kembali ke explore</button>
+        <span class="gate-note">Dengan melanjutkan, kamu menyatakan sudah berusia 18 tahun ke atas.</span>
+      </div>
+      <div class="gate-chk">Memeriksa akses…</div>
     </div>
   </div>
 </section>
@@ -1225,12 +1250,21 @@ function openById(id){
 // Snippet tidak ada di daftar: bisa NSFW yang butuh login (API balas 401) atau memang tidak ada.
 // NSFW tanpa login tetap dibuka lewat URL-nya, tapi isinya diganti peringatan untuk login (tanpa judul/kode).
 let GATE_ID=null;
+function gateShow(chk){
+  $('gate-box').classList.toggle('chk',!!chk);
+  const rp=ROUTE_PUSH;ROUTE_PUSH=false;show('gate');ROUTE_PUSH=rp;
+}
 function showGate(id){
   GATE_ID=id;
-  const rp=ROUTE_PUSH;ROUTE_PUSH=false;show('gate');ROUTE_PUSH=rp;
+  const nx=encodeURIComponent('/snippets/'+id);
+  ['google','github'].forEach(p=>{const a=$(p==='google'?'gate-g':'gate-gh');a.innerHTML=$('lg-'+p).innerHTML;a.href='/api/auth/'+p+'?next='+nx});
+  setNext('/snippets/'+id);
+  gateShow(false);
   document.title='Konten 18+ · NeyhraSnippet';
+  try{$('gate-g').focus({preventScroll:true})}catch(_){}
 }
 async function gateCheck(id){
+  gateShow(true); // tampilkan status "memeriksa" supaya tidak berkedip ke halaman lain
   try{
     const r=await fetch('/api/snippets?id='+id,{cache:'no-store',credentials:'same-origin'});
     if(r.status===401){showGate(id);return}
@@ -1330,7 +1364,7 @@ function renderGrid(){
 }
 $('pager').addEventListener('click',e=>{const b=e.target.closest('button[data-pg]');if(b&&!b.disabled)gotoPage(+b.dataset.pg,true)});
 $('q').oninput=()=>{EP=1;gotoPage(1,false)};$('lf').onchange=()=>{EP=1;gotoPage(1,false)};renderGrid();
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('card'))e.target.click();if(e.key==='Escape'&&$('detail').classList.contains('on'))goBack()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('card'))e.target.click();if(e.key==='Escape'&&($('detail').classList.contains('on')||$('gate').classList.contains('on')))goBack()});
 document.addEventListener('click',e=>{
   const c=e.target.closest('.card');if(c)open(+c.dataset.id);
 });
@@ -1697,7 +1731,6 @@ async function loadMe(){
   try{const r=await fetch('/api/auth/me',{cache:'no-store'});if(r.ok){const j=await r.json();ME=j.user||null}}catch(_){}
   renderAuth();renderUser();paintHero();
 }
-$('gate-login').onclick=()=>{if(GATE_ID!=null)setNext('/snippets/'+GATE_ID);openLogin('','Snippet ini berisi konten dewasa (NSFW). Sign in dulu untuk melihatnya.')};
 ['lg-google','lg-github'].forEach(id=>$(id).addEventListener('click',()=>{if(!NEXT)saveDraft()}));
 $('mdl-close').onclick=()=>{closeLogin();setNext('')};
 $('mdl').addEventListener('click',e=>{if(e.target===$('mdl'))closeLogin()});
