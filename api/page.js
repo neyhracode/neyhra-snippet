@@ -6,7 +6,6 @@ const fs = require('fs');
 const path = require('path');
 const meta = require('./_lib/meta');
 const { siteOf, handleOf } = require('./_lib/site');
-const { getSession } = require('./_lib/session');
 const nsfw = require('./_lib/nsfw');
 
 const TEMPLATE = path.join(__dirname, '_lib', 'index.html');
@@ -90,16 +89,10 @@ module.exports = async function handler(req, res) {
     const s = snippets.find((x) => String(x.id) === String(q.id));
     const locked = !s && hidden.find((x) => String(x.id) === String(q.id));
     if (locked) {
-      // Snippet NSFW: belum login -> lempar ke login, setelah login balik ke URL ini.
+      // Snippet NSFW: halaman tetap dibuka (tidak di-redirect). Isinya tidak pernah ikut di HTML ini;
+      // frontend cek /api/snippets?id= -> kalau belum login (401) tampil peringatan 18+ + tombol Sign in,
+      // kalau sudah login langsung tampil snippet-nya. Meta generik (tanpa judul/kode) dan tidak diindeks.
       priv = true;
-      if (!getSession(req)) {
-        res.statusCode = 302;
-        res.setHeader('Location', '/?login_required=1&next=' + encodeURIComponent('/snippets/' + locked.id));
-        res.setHeader('Cache-Control', 'private, no-store');
-        res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-        return res.end();
-      }
-      // Sudah login: tampilkan aplikasi dengan meta generik (tanpa judul/kode, tidak diindeks).
       block = meta.page(site, '/snippets/' + locked.id, 'Snippet 18+', 'Konten ini hanya untuk pengguna yang sudah login.').replace('index, follow', 'noindex, nofollow');
     } else if (s) {
       block = meta.snippet(site, s);

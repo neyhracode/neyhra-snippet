@@ -261,6 +261,11 @@ body.dark{--sy-k:#c792ea;--sy-s:#a5d6a7;--sy-n:#f2a05f;--sy-c:#6b6b6b;--sy-f:#82
 .pager button:disabled{opacity:.35;cursor:default}
 .pager .gap{color:var(--mu);padding:0 4px}
 .pager-i{width:100%;text-align:center;color:var(--mu);font-size:12px;margin-top:4px}
+.gate{align-items:center;text-align:center;gap:12px;padding:44px 22px;max-width:560px;margin:8vh auto 0;border-color:#c0392b}
+.gate .g18{width:64px;height:64px;border-radius:50%;border:2px solid #c0392b;color:#c0392b;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;letter-spacing:.02em}
+.gate h2{margin:4px 0 0;font-size:22px}
+.gate p{margin:0;color:var(--mu);font-size:14.5px;line-height:1.6;max-width:44ch}
+.gate .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}
 .nsfw-b{display:inline-block;border:1px solid #c0392b;color:#c0392b;border-radius:99px;padding:0 7px;font-size:10px;font-weight:700;letter-spacing:.06em;line-height:16px;margin-left:6px;vertical-align:middle}
 .mdl-x{align-self:center;border:0;background:none;color:var(--mu);cursor:pointer;font-size:13px;padding:4px}
 .ai-body{font-size:13.5px;line-height:1.7;max-height:520px;overflow:auto;overflow-wrap:anywhere}
@@ -723,7 +728,7 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
     <div class="f full"><label class="lbl" for="nd">Description · optional</label><textarea class="in" id="nd" placeholder="What does this snippet do?"></textarea></div>
     <div class="f"><label class="lbl" for="ng">Tags · comma separated</label><input class="in" id="ng" placeholder="react, hooks, performance"></div>
     <div class="f"><label class="lbl" for="ne">Email · optional</label><input class="in" id="ne" type="email" placeholder="you@example.com"></div>
-    <div class="f full"><label class="chk" for="nn"><input type="checkbox" id="nn"><span>Konten dewasa (NSFW)<small>Snippet ini hanya bisa dilihat user yang sudah login. Tidak tampil di beranda/explore untuk pengunjung biasa dan URL-nya diarahkan ke login.</small></span></label></div>
+    <div class="f full"><label class="chk" for="nn"><input type="checkbox" id="nn"><span>Konten dewasa (NSFW)<small>Snippet ini hanya bisa dilihat user yang sudah login. Tidak tampil di beranda/explore untuk pengunjung biasa. Kalau URL-nya dibuka tanpa login, muncul peringatan untuk sign in.</small></span></label></div>
     <div class="f full" id="wc"><label class="lbl" for="nc">Code</label><textarea class="in code mono" id="nc" placeholder="// paste your code here..."></textarea></div>
     <div class="f full" id="wp" style="display:none">
       <label class="lbl">Project files</label>
@@ -794,6 +799,19 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
   </div>
   <div class="sec"><span class="lbl">Snippets</span></div>
   <div class="bento" id="up-grid"></div>
+</section>
+
+<!-- GATE: snippet NSFW dibuka lewat URL tanpa login -->
+<section class="page" id="gate">
+  <div class="tile gate" role="alert">
+    <div class="g18" aria-hidden="true">18+</div>
+    <h2>Konten dewasa (NSFW)</h2>
+    <p>Snippet ini berisi konten 18+ dan hanya bisa dilihat oleh pengguna yang sudah login. Sign in dulu untuk membukanya.</p>
+    <div class="acts">
+      <button class="pill solid" id="gate-login" type="button">Sign in untuk melihat</button>
+      <button class="pill" type="button" data-go="explore">Kembali ke explore</button>
+    </div>
+  </div>
 </section>
 
 <!-- DETAIL -->
@@ -1200,9 +1218,32 @@ function openById(id){
   const s=D.find(x=>x.id===id);
   if(!s){ // data belum siap (deep link saat load) -> tunda sampai snippets.json selesai
     if(!LOADED)return void(PENDING_ID=id);
-    show('explore');return false;
+    gateCheck(id);return false;
   }
   open(id);return true;
+}
+// Snippet tidak ada di daftar: bisa NSFW yang butuh login (API balas 401) atau memang tidak ada.
+// NSFW tanpa login tetap dibuka lewat URL-nya, tapi isinya diganti peringatan untuk login (tanpa judul/kode).
+let GATE_ID=null;
+function showGate(id){
+  GATE_ID=id;
+  const rp=ROUTE_PUSH;ROUTE_PUSH=false;show('gate');ROUTE_PUSH=rp;
+  document.title='Konten 18+ · NeyhraSnippet';
+}
+async function gateCheck(id){
+  try{
+    const r=await fetch('/api/snippets?id='+id,{cache:'no-store',credentials:'same-origin'});
+    if(r.status===401){showGate(id);return}
+    if(r.ok){
+      const s=await r.json();
+      if(okSnip(s)){
+        if(s.files&&!s.s)s.s=fmtSize(new Blob([s.files.map(f=>f.c).join('')]).size);
+        if(!D.some(x=>x.id===s.id))D.push(s);
+        const rp=ROUTE_PUSH;ROUTE_PUSH=false;open(s.id);ROUTE_PUSH=rp;return;
+      }
+    }
+  }catch(_){}
+  const rp=ROUTE_PUSH;ROUTE_PUSH=false;show('explore');ROUTE_PUSH=rp;
 }
 let PENDING_ID=null;
 function resolvePending(){ // dipanggil setelah loadRemote selesai
@@ -1497,6 +1538,7 @@ async function loadRemote(){
     arr.forEach(s=>{if(okSnip(s)&&!D.some(x=>x.id===s.id)){if(s.files&&!s.s)s.s=fmtSize(new Blob([s.files.map(f=>f.c).join('')]).size);D.push(s)}});
     renderLatest();renderGrid();
   }catch(_){}
+  LOADED=true;
   resolvePending(); // deep link /snippets/:id yang sempat ditunda karena data belum siap
 }
 loadRemote().finally(()=>{LOADED=true;renderUser();loadViews()});
@@ -1655,6 +1697,7 @@ async function loadMe(){
   try{const r=await fetch('/api/auth/me',{cache:'no-store'});if(r.ok){const j=await r.json();ME=j.user||null}}catch(_){}
   renderAuth();renderUser();paintHero();
 }
+$('gate-login').onclick=()=>{if(GATE_ID!=null)setNext('/snippets/'+GATE_ID);openLogin('','Snippet ini berisi konten dewasa (NSFW). Sign in dulu untuk melihatnya.')};
 ['lg-google','lg-github'].forEach(id=>$(id).addEventListener('click',()=>{if(!NEXT)saveDraft()}));
 $('mdl-close').onclick=()=>{closeLogin();setNext('')};
 $('mdl').addEventListener('click',e=>{if(e.target===$('mdl'))closeLogin()});
