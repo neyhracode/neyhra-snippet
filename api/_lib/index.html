@@ -476,8 +476,12 @@ pre.cd{padding:0 18px 0 0;counter-reset:ln}
 .cl{display:flex}
 .cl .n{cursor:pointer}.cl.hl,.cl.hl .n{background:rgba(250,204,21,.25)}
 .actbar{position:relative;z-index:20}.more{position:relative}
-.more-menu{display:none;position:absolute;top:calc(100% + 6px);right:0;min-width:170px;padding:6px;flex-direction:column;gap:2px;background:var(--s);border:1px solid var(--ln);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
-.more-menu.on{display:flex}.more-menu .pill{border-color:transparent;text-align:left;border-radius:9px}.more-menu .pill:hover{border-color:var(--ln)}
+.more-menu{display:flex;visibility:hidden;opacity:0;transform:translateY(-8px) scale(.92);transform-origin:top right;transition:opacity .16s ease,transform .22s ease,visibility 0s .22s;position:absolute;top:calc(100% + 6px);right:0;min-width:170px;padding:6px;flex-direction:column;gap:2px;background:var(--s);border:1px solid var(--ln);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.more-menu.on{visibility:visible;opacity:1;transform:none;transition:opacity .18s ease,transform .38s cubic-bezier(.34,1.56,.64,1),visibility 0s}
+.more-menu.on>.pill{animation:moreIn .3s cubic-bezier(.2,.7,.2,1) backwards}
+.more-menu>:nth-child(2){animation-delay:.03s!important}.more-menu>:nth-child(3){animation-delay:.06s!important}.more-menu>:nth-child(4){animation-delay:.09s!important}.more-menu>:nth-child(5){animation-delay:.12s!important}.more-menu>:nth-child(6){animation-delay:.15s!important}.more-menu>:nth-child(7){animation-delay:.18s!important}
+@keyframes moreIn{from{opacity:0;transform:translateX(10px)}}
+@media(prefers-reduced-motion:reduce){.more-menu,.more-menu.on{transition:none;transform:none}.more-menu.on>.pill{animation:none}}.more-menu .pill{border-color:transparent;text-align:left;border-radius:9px}.more-menu .pill:hover{border-color:var(--ln)}
 .cmt{padding:10px 0;border-top:1px solid var(--ln)}.cmt p{white-space:pre-wrap;overflow-wrap:anywhere}
 .vlist{display:flex;gap:6px;flex-wrap:wrap}.vpre{max-height:360px;overflow:auto;font-size:12px;white-space:pre}
 .cl .n{position:sticky;left:0;z-index:1;flex:none;min-width:52px;padding:0 12px 0 14px;text-align:right;color:var(--mu);user-select:none;-webkit-user-select:none;background:var(--s);border-right:1px solid var(--ln)}
