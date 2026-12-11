@@ -254,7 +254,21 @@ body.dark{--sy-k:#c792ea;--sy-s:#a5d6a7;--sy-n:#f2a05f;--sy-c:#6b6b6b;--sy-f:#82
 #fs-bar.dim{opacity:.35}
 #fs-bar:hover,#fs-bar:focus-within{opacity:1}
 #fs-bar button,#fs-bar select{font:inherit;font-size:13px;font-weight:600;color:#fff;background:rgba(20,20,20,.72);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:8px 14px;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:170px}
-#fs-bar select option{color:#111}
+#fs-dd{position:relative}
+#fs-dbtn{display:flex;align-items:center;gap:8px}
+#fs-dbtn .chv{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .5s var(--spring)}
+#fs-dbtn[aria-expanded=true] .chv{transform:rotate(180deg)}
+#fs-dmenu{position:absolute;left:0;top:calc(100% + 8px);z-index:3;min-width:190px;padding:5px;background:rgba(20,20,20,.88);border:1px solid rgba(255,255,255,.22);border-radius:14px;box-shadow:0 18px 40px -14px rgba(0,0,0,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  transform-origin:top left;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-8px) scale(.9);filter:blur(5px);
+  transition:opacity .18s ease,transform .22s ease,filter .2s ease,visibility 0s linear .22s}
+#fs-dd.open #fs-dmenu{opacity:1;visibility:visible;pointer-events:auto;transform:none;filter:none;
+  transition:opacity .2s ease,transform .5s var(--spring),filter .25s ease,visibility 0s}
+#fs-bar .fs-ditem{display:block;width:100%;max-width:none;text-align:left;border:0;border-radius:10px;padding:10px 12px;font-weight:500;color:#fff;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;white-space:nowrap;
+  opacity:0;transform:translateX(-12px);transition:opacity .15s ease,transform .15s ease,background .15s}
+#fs-dd.open .fs-ditem{opacity:1;transform:none;transition:opacity .3s ease calc(var(--i)*50ms + 70ms),transform .5s var(--spring) calc(var(--i)*50ms + 70ms),background .15s}
+#fs-bar .fs-ditem:hover,#fs-bar .fs-ditem:focus-visible{background:rgba(255,255,255,.16);outline:none}
+#fs-bar .fs-ditem.on{font-weight:700;background:rgba(255,255,255,.1)}
+@media(prefers-reduced-motion:reduce){#fs-dmenu,.fs-ditem,#fs-dbtn .chv{transition:none!important}}
 #ide-frame{display:none;position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
 .ide-status{display:flex;justify-content:space-between;gap:10px;padding:4px 14px;font-size:11px;color:var(--mu);border-top:1px solid var(--ln);background:var(--s2)}
 @media(max-width:700px){
@@ -1083,8 +1097,10 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
   <iframe id="fs-frame" sandbox="allow-scripts" title="Full page preview"></iframe>
   <div id="fs-bar">
     <button type="button" id="fs-back">← Kembali</button>
-    <button type="button" id="fs-glass">Glass: Full</button>
-    <select id="fs-page" style="display:none" aria-label="Halaman preview"></select>
+    <div id="fs-dd" style="display:none">
+      <button type="button" id="fs-dbtn" aria-haspopup="menu" aria-expanded="false" aria-label="Halaman preview"><span id="fs-dcur"></span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div id="fs-dmenu" role="menu"></div>
+    </div>
   </div>
 </div>
 <script>
@@ -1268,11 +1284,15 @@ $('ide-page').onchange=function(){IDE.pvPage=this.value;renderEditor()};
 const FS={lite:false,on:false,s:null,pg:null,shown:'',t:0,last:null};
 function fsRender(){
   const pg=pickPage(FS.s,FS.pg);if(!pg)return;
-  FS.shown=pg.p;$('fs-frame').srcdoc=buildPreview(FS.s,pg.p,FS.lite);$('fs-glass').textContent='Glass: '+(FS.lite?'Lite':'Full');
-  const hs=FS.s.files.filter(x=>isHtmlP(x.p)),sel=$('fs-page');
-  if(hs.length>1){sel.innerHTML=hs.map(x=>'<option value="'+escA(x.p)+'">'+esc(x.p)+'</option>').join('');sel.value=pg.p;sel.style.display=''}else sel.style.display='none';
+  FS.shown=pg.p;$('fs-frame').srcdoc=buildPreview(FS.s,pg.p,FS.lite);
+  const hs=FS.s.files.filter(x=>isHtmlP(x.p)),dd=$('fs-dd');
+  fsDd(false);
+  if(hs.length>1){
+    $('fs-dmenu').innerHTML=hs.map((x,i)=>'<button type="button" class="fs-ditem'+(x.p===pg.p?' on':'')+'" role="menuitem" data-p="'+escA(x.p)+'" style="--i:'+i+'">'+esc(x.p)+'</button>').join('');
+    $('fs-dcur').textContent=pg.p;dd.style.display='';
+  }else dd.style.display='none';
 }
-function fsDim(){const b=$('fs-bar');b.classList.remove('dim');clearTimeout(FS.t);FS.t=setTimeout(()=>b.classList.add('dim'),2500)}
+function fsDim(){const b=$('fs-bar');b.classList.remove('dim');clearTimeout(FS.t);FS.t=setTimeout(()=>{if(!$('fs-dd').classList.contains('open'))b.classList.add('dim')},2500)}
 function fsOpen(s,pref){
   if(!s||!pickPage(s,pref))return;
   FS.s=s;FS.pg=pref||null;FS.on=true;FS.last=document.activeElement;
@@ -1286,10 +1306,19 @@ function fsClose(){
   if(FS.last&&FS.last.focus)try{FS.last.focus()}catch(_){}
 }
 $('fs-back').onclick=fsClose;
-$('fs-glass').onclick=()=>{FS.lite=!FS.lite;fsRender()};
-$('fs-page').onchange=function(){FS.pg=this.value;fsRender()};
+function fsDd(on){$('fs-dd').classList.toggle('open',on);$('fs-dbtn').setAttribute('aria-expanded',on);if(on)fsDim()}
+$('fs-dbtn').onclick=()=>fsDd(!$('fs-dd').classList.contains('open'));
+$('fs-dbtn').onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();fsDd(true);const it=$('fs-dmenu').querySelector('.fs-ditem');if(it)it.focus()}};
+$('fs-dmenu').onkeydown=e=>{
+  const it=[...$('fs-dmenu').querySelectorAll('.fs-ditem')],k=it.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){e.preventDefault();it[(k+1)%it.length].focus()}
+  else if(e.key==='ArrowUp'){e.preventDefault();it[(k-1+it.length)%it.length].focus()}
+};
+$('fs-dmenu').onclick=e=>{const b=e.target.closest('.fs-ditem');if(!b)return;fsDd(false);if(b.dataset.p!==FS.shown){FS.pg=b.dataset.p;fsRender()}};
+document.addEventListener('pointerdown',e=>{if(FS.on&&!$('fs-dd').contains(e.target))fsDd(false)});
+window.addEventListener('blur',()=>{if(FS.on)fsDd(false)});
 $('fs-bar').addEventListener('pointerenter',fsDim);$('fs-bar').addEventListener('touchstart',fsDim,{passive:true});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FS.on){e.preventDefault();e.stopPropagation();fsClose()}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FS.on){e.preventDefault();e.stopPropagation();if($('fs-dd').classList.contains('open')){fsDd(false);$('fs-dbtn').focus()}else fsClose()}},true);
 // tombol Preview = langsung buka halaman penuh (tidak ada preview kecil lagi)
 $('ide-prev').onclick=()=>{const f=ideFile();fsOpen(IDE.s,IDE.pvPage||(f&&isHtmlP(f.p)?f.p:null))};
 $('sp-prev').onclick=()=>{if(cur)fsOpen({files:[{p:'index.html',c:cur.code}]},'index.html')};
