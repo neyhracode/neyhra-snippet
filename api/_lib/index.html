@@ -126,6 +126,11 @@ h2.t{font-size:clamp(28px,4vw,44px);font-weight:800;letter-spacing:-.05em;line-h
 .in:focus{border-color:var(--tx)}
 select.in{appearance:none;cursor:pointer}
 .empty{grid-column:1/-1;text-align:center;color:var(--mu);padding:40px}
+.empty .pill{margin-top:12px}
+.sk{min-height:168px;background:linear-gradient(90deg,var(--s) 25%,var(--s2) 50%,var(--s) 75%);background-size:200% 100%;animation:skl 1.3s linear infinite}
+@keyframes skl{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.sk{animation:none}}
+kbd.kbh{font:inherit;font-size:11px;border:1px solid var(--ln);border-radius:6px;padding:0 5px;color:var(--mu)}
 
 /* form */
 .form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -718,7 +723,7 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
   <h2 class="t">Explore</h2>
   <p class="sub">Discover what the community is building, learning, and sharing.</p>
   <div class="tools">
-    <input class="in" id="q" placeholder="Search by title, description, or tag">
+    <input class="in" id="q" placeholder="Search by title, description, or tag  (tekan / untuk cari)">
     <select class="in" id="lf">
       <option value="all">All languages</option>
       <option value="javascript">JavaScript</option>
@@ -1354,7 +1359,11 @@ function renderGrid(){
   const pages=Math.max(1,Math.ceil(r.length/PER));
   if(EP>pages)EP=pages;
   const start=(EP-1)*PER;
-  $('grid').innerHTML=r.length?r.slice(start,start+PER).map((s,i)=>card(s,start+i,false)).join(''):'<div class="empty">'+(D.length?'No snippets found.':'Belum ada snippet.')+'</div>';
+  const filtered=!!(q||lf!=='all');
+  $('grid').innerHTML=r.length?r.slice(start,start+PER).map((s,i)=>card(s,start+i,false)).join(''):
+    !LOADED&&!D.length?'<div class="tile sk"></div>'.repeat(6):
+    '<div class="empty">'+(D.length?'Tidak ada snippet yang cocok.'+(filtered?'<br><button class="pill" id="rf" type="button">Reset pencarian &amp; filter</button>':''):'Belum ada snippet.')+'</div>';
+  const rb=$('rf');if(rb)rb.onclick=()=>{$('q').value='';$('lf').value='all';EP=1;renderGrid()};
   const pg=$('pager');
   if(pages<2){pg.innerHTML='';return}
   pg.innerHTML='<button type="button" data-pg="'+(EP-1)+'"'+(EP<2?' disabled':'')+' aria-label="Previous page">← Prev</button>'+
@@ -1575,7 +1584,15 @@ async function loadRemote(){
   LOADED=true;
   resolvePending(); // deep link /snippets/:id yang sempat ditunda karena data belum siap
 }
-loadRemote().finally(()=>{LOADED=true;renderUser();loadViews()});
+if(!LOADED)renderGrid(); // skeleton selama snippet dimuat
+loadRemote().finally(()=>{LOADED=true;renderGrid();renderUser();loadViews()});
+// Pintasan keyboard: tekan "/" di mana saja untuk langsung mencari
+document.addEventListener('keydown',e=>{
+  if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey)return;
+  const t=e.target,tag=t&&t.tagName;
+  if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(t&&t.isContentEditable)||$('mdl').classList.contains('on'))return;
+  e.preventDefault();show('explore');$('q').focus();$('q').select();
+});
 function localSnippet(b){
   const s={id:Date.now(),t:b.t,by:'you',d:new Date().toISOString().slice(0,10),v:'0',tg:b.tg,l:b.l,k:b.l.toLowerCase(),
     g:'/snippets/'+(b.t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'untitled')};
