@@ -247,6 +247,14 @@ body.dark{--sy-k:#c792ea;--sy-s:#a5d6a7;--sy-n:#f2a05f;--sy-c:#6b6b6b;--sy-f:#82
 .ide-view .cc{overflow:visible;padding:12px 0}
 .ide-view .ln{position:sticky;left:0;background:var(--s);z-index:1}
 .ide-empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:var(--mu)}
+#fs{position:fixed;inset:0;z-index:99999;background:#fff}
+#fs[hidden]{display:none}
+#fs-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+#fs-bar{position:absolute;left:max(12px,env(safe-area-inset-left,0px));top:max(12px,env(safe-area-inset-top,0px));display:flex;gap:8px;z-index:2;opacity:1;transition:opacity .3s}
+#fs-bar.dim{opacity:.35}
+#fs-bar:hover,#fs-bar:focus-within{opacity:1}
+#fs-bar button,#fs-bar select{font:inherit;font-size:13px;font-weight:600;color:#fff;background:rgba(20,20,20,.72);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:8px 14px;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:170px}
+#fs-bar select option{color:#111}
 #ide-frame{display:none;position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
 .ide-status{display:flex;justify-content:space-between;gap:10px;padding:4px 14px;font-size:11px;color:var(--mu);border-top:1px solid var(--ln);background:var(--s2)}
 @media(max-width:700px){
@@ -969,6 +977,7 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
           <button class="pill ic act" id="tl" type="button" data-tip="Lines" aria-label="Toggle line numbers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
           <button class="pill ic" id="tw" type="button" data-tip="Wrap" aria-label="Toggle word wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M3 12h15a3 3 0 1 1 0 6h-4"/><path d="M16 16l-2 2 2 2"/><path d="M3 18h7"/></svg></button>
           <button class="pill" id="sp-prev" type="button" style="display:none">Preview</button>
+          <button class="pill" id="sp-full" type="button" style="display:none" aria-label="Preview layar penuh">⤢ Full</button>
           <button class="pill" id="fm">A−</button>
           <button class="pill" id="fp">A+</button>
         </div>
@@ -983,6 +992,7 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
         <div class="ide-act">
           <button class="pill ide-tog" id="ide-tog">Files</button>
           <button class="pill" id="ide-prev" style="display:none">Preview</button>
+          <button class="pill" id="ide-full" type="button" style="display:none" aria-label="Preview layar penuh">⤢ Full</button>
           <select class="pill" id="ide-page" style="display:none;max-width:150px;font:inherit" aria-label="Halaman preview"></select>
           <button class="pill ic" id="ide-wrap" type="button" data-tip="Wrap" aria-label="Toggle word wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M3 12h15a3 3 0 1 1 0 6h-4"/><path d="M16 16l-2 2 2 2"/><path d="M3 18h7"/></svg></button>
           <button class="pill" id="ide-fm">A−</button>
@@ -1071,6 +1081,13 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
   </div>
 </div>
 <script src="/ai.js"></script>
+<div id="fs" hidden role="dialog" aria-modal="true" aria-label="Preview layar penuh">
+  <iframe id="fs-frame" sandbox="allow-scripts" title="Full page preview"></iframe>
+  <div id="fs-bar">
+    <button type="button" id="fs-back">← Kembali</button>
+    <select id="fs-page" style="display:none" aria-label="Halaman preview"></select>
+  </div>
+</div>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
@@ -1173,7 +1190,7 @@ const SP={on:false};
 const spHas=s=>!!s&&!s.files&&snipLang(s)==='html';
 function spSync(){
   const has=spHas(cur),on=has&&SP.on,fr=$('sp-frame');
-  $('sp-prev').style.display=has?'':'none';$('sp-prev').textContent=on?'Code':'Preview';
+  $('sp-prev').style.display=has?'':'none';$('sp-full').style.display=has?'':'none';$('sp-prev').textContent=on?'Code':'Preview';
   $('cc').style.display=on?'none':'';fr.style.display=on?'block':'none';fr.srcdoc=on?cur.code:'';
 }
 $('sp-prev').onclick=()=>{SP.on=!SP.on;spSync()};
@@ -1204,7 +1221,7 @@ function renderTabs(){
 }
 function renderEditor(){
   const f=ideFile(),code=$('ide-code'),emp=$('ide-empty'),fr=$('ide-frame'),pv=$('ide-prev'),has=!!pickPage(IDE.s,null),sel=$('ide-page');
-  pv.style.display=has?'':'none';pv.textContent=IDE.prev?'Code':'Preview';sel.style.display='none';
+  pv.style.display=has?'':'none';$('ide-full').style.display=has?'':'none';pv.textContent=IDE.prev?'Code':'Preview';sel.style.display='none';
   $('ide-name').textContent=(f?base(f.p)+' — ':'')+IDE.s.g.split('/').pop();
   if(IDE.prev&&has){
     code.style.display='none';emp.style.display='none';fr.style.display='block';const pg=pickPage(IDE.s,IDE.pvPage||(f&&isHtmlP(f.p)?f.p:null));IDE.pvShown=pg.p;fr.srcdoc=buildPreview(IDE.s,pg.p);
@@ -1246,7 +1263,42 @@ $('ide-fp').onclick=()=>{IDE.fs=Math.min(IDE.fs+1,24);setIdeFs()};
 $('ide-fm').onclick=()=>{IDE.fs=Math.max(IDE.fs-1,9);setIdeFs()};
 $('ide-prev').onclick=()=>{IDE.prev=!IDE.prev;renderEditor()};
 $('ide-page').onchange=function(){IDE.pvPage=this.value;renderEditor()};
+// --- preview layar penuh (overlay) ---
+const FS={on:false,s:null,pg:null,shown:'',t:0,last:null};
+function fsRender(){
+  const pg=pickPage(FS.s,FS.pg);if(!pg)return;
+  FS.shown=pg.p;$('fs-frame').srcdoc=buildPreview(FS.s,pg.p);
+  const hs=FS.s.files.filter(x=>isHtmlP(x.p)),sel=$('fs-page');
+  if(hs.length>1){sel.innerHTML=hs.map(x=>'<option value="'+escA(x.p)+'">'+esc(x.p)+'</option>').join('');sel.value=pg.p;sel.style.display=''}else sel.style.display='none';
+}
+function fsDim(){const b=$('fs-bar');b.classList.remove('dim');clearTimeout(FS.t);FS.t=setTimeout(()=>b.classList.add('dim'),2500)}
+function fsOpen(s,pref){
+  if(!s||!pickPage(s,pref))return;
+  FS.s=s;FS.pg=pref||null;FS.on=true;FS.last=document.activeElement;
+  $('fs').hidden=false;document.documentElement.style.overflow='hidden';
+  fsRender();fsDim();$('fs-back').focus();
+}
+function fsClose(){
+  if(!FS.on)return;
+  FS.on=false;clearTimeout(FS.t);$('fs').hidden=true;$('fs-frame').srcdoc='';
+  document.documentElement.style.overflow='';
+  if(FS.last&&FS.last.focus)try{FS.last.focus()}catch(_){}
+}
+$('fs-back').onclick=fsClose;
+$('fs-page').onchange=function(){FS.pg=this.value;fsRender()};
+$('fs-bar').addEventListener('pointerenter',fsDim);$('fs-bar').addEventListener('touchstart',fsDim,{passive:true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FS.on){e.preventDefault();e.stopPropagation();fsClose()}},true);
+$('ide-full').onclick=()=>{const f=ideFile();fsOpen(IDE.s,IDE.pvPage||(f&&isHtmlP(f.p)?f.p:null))};
+$('sp-full').onclick=()=>{if(cur)fsOpen({files:[{p:'index.html',c:cur.code}]},'index.html')};
 window.addEventListener('message',e=>{
+  if(FS.on&&e.source===$('fs-frame').contentWindow){
+    const h=e.data&&e.data.nsnav;if(typeof h!=='string')return;
+    const dir=h.charAt(0)==='/'?'':(FS.shown.includes('/')?FS.shown.slice(0,FS.shown.lastIndexOf('/')):'');
+    const t=resolvePath(dir,h.split('#')[0].split('?')[0]);
+    const f=FS.s.files.find(x=>x.p===t&&isHtmlP(x.p));
+    if(f){FS.pg=f.p;fsRender()}
+    return;
+  }
   if(!IDE.s||!IDE.prev||e.source!==$('ide-frame').contentWindow)return;
   const h=e.data&&e.data.nsnav;if(typeof h!=='string')return;
   const from=IDE.pvShown||'',dir=h.charAt(0)==='/'?'':(from.includes('/')?from.slice(0,from.lastIndexOf('/')):'');
