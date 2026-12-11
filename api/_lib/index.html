@@ -251,6 +251,16 @@ body.dark{--sy-k:#c792ea;--sy-s:#a5d6a7;--sy-n:#f2a05f;--sy-c:#6b6b6b;--sy-f:#82
 .oauth.gh svg{fill:var(--tx)}
 .mdl-err{color:#c0392b;font-size:12.5px;display:none}
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;cursor:pointer;color:var(--tx)}.chk input{margin-top:2px;width:16px;height:16px;flex:none;accent-color:var(--tx)}.chk small{display:block;color:var(--mu);font-size:11.5px}
+.card .cd{color:var(--mu);font-size:13px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:6px 0 10px}
+.card.c2 .cd{-webkit-line-clamp:3;font-size:14px}
+.ddesc{color:var(--tx);opacity:.8;font-size:15px;line-height:1.6;margin:10px 0 4px;max-width:70ch;white-space:pre-line;word-break:break-word}
+.pager{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin:22px 0 4px}
+.pager button{min-width:38px;height:38px;padding:0 12px;border:1px solid var(--ln);background:var(--s);color:var(--tx);border-radius:99px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:.15s}
+.pager button:hover:not(:disabled){border-color:var(--tx)}
+.pager button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.pager button:disabled{opacity:.35;cursor:default}
+.pager .gap{color:var(--mu);padding:0 4px}
+.pager-i{width:100%;text-align:center;color:var(--mu);font-size:12px;margin-top:4px}
 .nsfw-b{display:inline-block;border:1px solid #c0392b;color:#c0392b;border-radius:99px;padding:0 7px;font-size:10px;font-weight:700;letter-spacing:.06em;line-height:16px;margin-left:6px;vertical-align:middle}
 .mdl-x{align-self:center;border:0;background:none;color:var(--mu);cursor:pointer;font-size:13px;padding:4px}
 .ai-body{font-size:13.5px;line-height:1.7;max-height:520px;overflow:auto;overflow-wrap:anywhere}
@@ -687,7 +697,7 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
   <h2 class="t">Explore</h2>
   <p class="sub">Discover what the community is building, learning, and sharing.</p>
   <div class="tools">
-    <input class="in" id="q" placeholder="Search snippets by title">
+    <input class="in" id="q" placeholder="Search by title, description, or tag">
     <select class="in" id="lf">
       <option value="all">All languages</option>
       <option value="javascript">JavaScript</option>
@@ -697,6 +707,7 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
     </select>
   </div>
   <div class="bento" id="grid"></div>
+  <div class="pager" id="pager"></div>
 </section>
 
 <!-- NEW -->
@@ -792,6 +803,7 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
     <div class="tile c3" style="gap:14px">
       <div class="row"><span class="lbl" id="dl">JavaScript</span><span id="dby"></span></div>
       <div class="dt" id="dtitle"></div>
+      <p class="ddesc" id="ddesc" style="display:none"></p>
       <div class="row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap" id="dtags"></div>
     </div>
     <div class="tile dark-tile" style="justify-content:space-between">
@@ -1240,6 +1252,7 @@ const isNsfw=s=>!!s&&(s.nsfw===true||(Array.isArray(s.tg)&&s.tg.some(t=>/^#?\s*n
 const card=(s,i,big)=>`<div class="tile card${big?' c2':''}" data-id="${s.id}" tabindex="0" role="button">
 <div class="row"><span class="lbl">${esc(s.l)}${s.files?' · Project':''}${isNsfw(s)?'<span class="nsfw-b">NSFW</span>':''}</span><span class="mono">${String(i+1).padStart(2,'0')}</span></div>
 <h3>${esc(s.t)}</h3>
+${s.desc?'<p class="cd">'+esc(s.desc)+'</p>':''}
 <div class="row"><span>${s.files?s.files.length+' files · ':''}${esc(s.d)}</span><span>${viewsLabel(s)}</span></div></div>`;
 const byNew=()=>D.slice().sort((a,b)=>b.id-a.id); // terbaru di kiri/atas
 const renderLatest=()=>{
@@ -1247,12 +1260,35 @@ const renderLatest=()=>{
   $('stat-snip').textContent=D.length;
   $('stat-dev').textContent=new Set(D.map(x=>x.by)).size;
 };renderLatest();
+const PER=12; // snippet per halaman di Explore
+let EP=Math.max(1,parseInt(new URLSearchParams(location.search).get('page'),10)||1);
+function pageList(n,c){ // [1,'…',4,5,6,'…',20]
+  if(n<=7)return Array.from({length:n},(_,i)=>i+1);
+  const o=[1];if(c>3)o.push('…');
+  for(let i=Math.max(2,c-1);i<=Math.min(n-1,c+1);i++)o.push(i);
+  if(c<n-2)o.push('…');o.push(n);return o;
+}
+function gotoPage(n,scroll){
+  EP=n;renderGrid();
+  try{if(location.pathname==='/snippets')history.replaceState(history.state,'','/snippets'+(EP>1?'?page='+EP:''))}catch(_){}
+  if(scroll)$('grid').scrollIntoView({behavior:'smooth',block:'start'});
+}
 function renderGrid(){
   const q=$('q').value.trim().toLowerCase(),lf=$('lf').value;
-  const r=byNew().filter(s=>s.t.toLowerCase().includes(q)&&(lf==='all'||(lf==='project'?!!s.files:s.k===lf)));
-  $('grid').innerHTML=r.length?r.map((s,i)=>card(s,i,false)).join(''):'<div class="empty">'+(D.length?'No snippets found.':'Belum ada snippet.')+'</div>';
+  const r=byNew().filter(s=>(s.t.toLowerCase().includes(q)||(s.desc||'').toLowerCase().includes(q)||(s.tg||[]).some(t=>String(t).toLowerCase().includes(q)))&&(lf==='all'||(lf==='project'?!!s.files:s.k===lf)));
+  const pages=Math.max(1,Math.ceil(r.length/PER));
+  if(EP>pages)EP=pages;
+  const start=(EP-1)*PER;
+  $('grid').innerHTML=r.length?r.slice(start,start+PER).map((s,i)=>card(s,start+i,false)).join(''):'<div class="empty">'+(D.length?'No snippets found.':'Belum ada snippet.')+'</div>';
+  const pg=$('pager');
+  if(pages<2){pg.innerHTML='';return}
+  pg.innerHTML='<button type="button" data-pg="'+(EP-1)+'"'+(EP<2?' disabled':'')+' aria-label="Previous page">← Prev</button>'+
+    pageList(pages,EP).map(n=>n==='…'?'<span class="gap">…</span>':'<button type="button" data-pg="'+n+'"'+(n===EP?' class="on" aria-current="page"':'')+'>'+n+'</button>').join('')+
+    '<button type="button" data-pg="'+(EP+1)+'"'+(EP>=pages?' disabled':'')+' aria-label="Next page">Next →</button>'+
+    '<div class="pager-i">'+(start+1)+'–'+Math.min(start+PER,r.length)+' dari '+r.length+' snippet</div>';
 }
-$('q').oninput=renderGrid;$('lf').onchange=renderGrid;renderGrid();
+$('pager').addEventListener('click',e=>{const b=e.target.closest('button[data-pg]');if(b&&!b.disabled)gotoPage(+b.dataset.pg,true)});
+$('q').oninput=()=>{EP=1;gotoPage(1,false)};$('lf').onchange=()=>{EP=1;gotoPage(1,false)};renderGrid();
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('card'))e.target.click();if(e.key==='Escape'&&$('detail').classList.contains('on'))goBack()});
 document.addEventListener('click',e=>{
   const c=e.target.closest('.card');if(c)open(+c.dataset.id);
@@ -1269,6 +1305,7 @@ function open(id){
   const _h=s.uid?hOf(s):'';
   $('dby').innerHTML=_h?'<a class="by-ln" href="/u/'+encodeURIComponent(_h)+'" data-u="'+escA(_h)+'">@'+esc(s.by)+'</a>':esc('@'+s.by);
   $('dtitle').textContent=s.t;
+  {const dd=$('ddesc');dd.textContent=s.desc||'';dd.style.display=s.desc?'':'none'}
   $('dviews').textContent=VIEWS_ON?fmtN(VIEWS[s.id]||0):'—';
   bumpView(s);
   $('dtags').innerHTML=s.tg.map(t=>`<span class="tag">#${esc(t)}</span>`).join('');
