@@ -159,6 +159,11 @@ footer>*{pointer-events:auto}
 .ft-br{display:flex;align-items:center;white-space:nowrap}
 .ft-ln{display:flex;gap:6px}
 .ft-br{flex-wrap:wrap;row-gap:1px}
+.how h3{margin:18px 0 4px;font-size:17px}
+.how p{margin:0;color:var(--mu);font-size:13.5px;line-height:1.6}
+.how .cta{gap:14px;padding:26px 22px}
+.how .cta h3{margin:0;font-size:22px;line-height:1.3;max-width:30ch}
+.home-note{text-align:center;color:var(--mu);font-size:12.5px;line-height:1.8;max-width:640px;margin:26px auto 8px}
 .ft-lg{display:inline-flex;gap:10px;margin-left:12px}
 .ft-lg button{border:0;background:none;padding:0;font:inherit;color:var(--mu);cursor:pointer}
 .ft-lg button:hover{color:var(--tx);text-decoration:underline}
@@ -168,7 +173,7 @@ footer>*{pointer-events:auto}
 .legal p,.legal li{color:var(--tx);opacity:.82;font-size:14px;line-height:1.7;margin:0}
 .legal ul{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:3px}
 .legal .upd{color:var(--mu);font-size:12px;margin-top:16px;opacity:1}
-.legal .lnk{border:0;background:none;padding:0;font:inherit;color:var(--tx);text-decoration:underline;cursor:pointer}
+.lnk{border:0;background:none;padding:0;font:inherit;color:var(--tx);text-decoration:underline;cursor:pointer}
 .ft-ln a,.ft-ln button{width:34px;height:34px;border:1px solid var(--ln);background:var(--s);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--mu);cursor:pointer;padding:0;margin:0;text-decoration:none;transition:.15s}
 .ft-ln a:hover,.ft-ln button:hover{border-color:var(--tx);color:var(--tx)}
 .ft-ln svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -727,7 +732,19 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
   </div>
   <div class="sec"><span class="lbl">Latest snippets</span><a data-go="explore">View all →</a></div>
   <div class="bento" id="latest"></div>
-  <div class="pager" id="more-wrap" style="display:none"><button class="pill" id="more" type="button"></button></div>
+  <div class="sec"><span class="lbl">Cara kerja</span></div>
+  <div class="bento how">
+    <div class="tile"><span class="lbl">01</span><h3>Cari</h3><p>Telusuri snippet berdasarkan judul, bahasa, atau tag, dari potongan kecil sampai project lengkap.</p></div>
+    <div class="tile"><span class="lbl">02</span><h3>Salin &amp; pakai</h3><p>Salin kodenya, unduh sebagai file, atau minta AI menjelaskan cara kerjanya.</p></div>
+    <div class="tile"><span class="lbl">03</span><h3>Bagikan</h3><p>Sign in lalu publikasikan kodemu supaya developer lain bisa memakainya juga.</p></div>
+    <div class="tile"><span class="lbl">04</span><h3>Tetap rapi</h3><p>Konten 18+ ditandai NSFW dan hanya bisa dilihat setelah login.</p></div>
+    <div class="tile c4 cta">
+      <span class="lbl">Mulai</span>
+      <h3>Punya kode yang berguna? Bagikan ke developer lain.</h3>
+      <div class="btns"><button class="pill solid" data-go="new">+ Create snippet</button><button class="pill" data-go="explore">Jelajahi snippet →</button></div>
+    </div>
+  </div>
+  <p class="home-note">NeyhraSnippet hanya menyediakan alat dan tempat untuk berbagi kode. Isi snippet menjadi tanggung jawab penggunanya.<br>Dengan memakai situs ini, kamu menyetujui <button class="lnk" type="button" data-go="terms">Ketentuan Layanan</button> dan <button class="lnk" type="button" data-go="privacy">Kebijakan Privasi</button> kami.</p>
 </section>
 
 <!-- EXPLORE -->
@@ -1400,16 +1417,13 @@ const card=(s,i,big)=>`<div class="tile card${big?' c2':''}" data-id="${s.id}" t
 ${s.desc?'<p class="cd">'+esc(s.desc)+'</p>':''}
 <div class="row"><span>${s.files?s.files.length+' files · ':''}${esc(s.d)}</span><span>${viewsLabel(s)}</span></div></div>`;
 const byNew=()=>D.slice().sort((a,b)=>b.id-a.id); // terbaru di kiri/atas
-let HN=6;const HSTEP=6; // beranda: tampil bertahap, bukan semuanya sekaligus
+const HN=3; // beranda: cukup sedikit saja (satu baris); selebihnya di Explore
 const renderLatest=()=>{
-  const all=byNew(),left=all.length-HN;
+  const all=byNew();
   $('latest').innerHTML=all.length?all.slice(0,HN).map((s,i)=>card(s,i,i===0)).join(''):'<div class="empty">Belum ada snippet. Jadilah yang pertama publish!</div>';
-  $('more-wrap').style.display=left>0?'':'none';
-  if(left>0)$('more').textContent='Tampilkan lebih banyak ('+left+' lagi)';
   $('stat-snip').textContent=D.length;
   $('stat-dev').textContent=new Set(D.map(x=>x.by)).size;
 };renderLatest();
-$('more').onclick=()=>{HN+=HSTEP;renderLatest()};
 const PER=12; // snippet per halaman di Explore
 let EP=Math.max(1,parseInt(new URLSearchParams(location.search).get('page'),10)||1);
 function pageList(n,c){ // [1,'…',4,5,6,'…',20]
