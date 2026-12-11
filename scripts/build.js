@@ -2,9 +2,13 @@
 const fs = require('fs');
 const path = require('path');
 const meta = require('../api/_lib/meta');
+const { isNsfw } = require('../api/_lib/nsfw');
 
 const dir = path.join(__dirname, '..', 'data', 'snippets');
 const out = path.join(__dirname, '..', 'public', 'snippets.json');
+// Snippet NSFW sengaja TIDAK ditaruh di public/ (file statis bisa dibuka siapa saja).
+// Disimpan di api/_lib/nsfw.json dan hanya dilayani lewat /api/snippets setelah cek login.
+const outHidden = path.join(__dirname, '..', 'api', '_lib', 'nsfw.json');
 
 const list = [];
 for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
@@ -19,9 +23,19 @@ for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
 }
 list.sort((a, b) => b.id - a.id); // terbaru dulu
 
+const hidden = [];
+const visible = [];
+for (const s of list) {
+  if (isNsfw(s)) {
+    s.nsfw = true;
+    hidden.push(s);
+  } else visible.push(s);
+}
+
 fs.mkdirSync(path.dirname(out), { recursive: true });
-fs.writeFileSync(out, JSON.stringify(list));
-console.log('built public/snippets.json with ' + list.length + ' snippet(s)');
+fs.writeFileSync(out, JSON.stringify(visible));
+fs.writeFileSync(outHidden, JSON.stringify(hidden));
+console.log('built public/snippets.json with ' + visible.length + ' snippet(s), api/_lib/nsfw.json with ' + hidden.length + ' NSFW snippet(s)');
 
 // Meta/Open Graph default (template di api/_lib/index.html; per-request tetap diisi api/page.js).
 (function () {

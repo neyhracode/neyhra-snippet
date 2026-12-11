@@ -8,6 +8,7 @@
 const crypto = require('crypto');
 const S = require('./_lib/session');
 const { handleFor } = require('./_lib/handle');
+const { safeNext } = require('./_lib/nsfw');
 
 const PROVIDERS = {
   google: {
@@ -71,7 +72,7 @@ async function login(req, res, provider) {
   const P = PROVIDERS[provider];
   if (!P.id() || !P.secret()) return fail(res, 'not_configured');
   const state = crypto.randomBytes(16).toString('hex');
-  S.setState(res, { provider, state });
+  S.setState(res, { provider, state, next: safeNext(req.query && req.query.next) });
   const q = new URLSearchParams({
     client_id: P.id(),
     redirect_uri: `${baseUrl(req)}/api/auth/${provider}/callback`,
@@ -116,7 +117,7 @@ async function callback(req, res, provider) {
       name: String(p.name).slice(0, 60),
       av: p.av,
     });
-    return redirect(res, '/#new');
+    return redirect(res, safeNext(saved.next) || '/#new');
   } catch (e) {
     console.error('[auth] callback failed:', e.message);
     return fail(res, 'failed');

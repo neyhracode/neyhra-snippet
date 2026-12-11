@@ -65,7 +65,10 @@
   ],
   "functions": {
     "api/page.js": {
-      "includeFiles": "{api/_lib/index.html,public/snippets.json}"
+      "includeFiles": "{api/_lib/index.html,public/snippets.json,api/_lib/nsfw.json}"
+    },
+    "api/snippets.js": {
+      "includeFiles": "{public/snippets.json,api/_lib/nsfw.json}"
     },
     "api/sitemap.js": {
       "includeFiles": "public/snippets.json"

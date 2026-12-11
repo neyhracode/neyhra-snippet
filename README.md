@@ -95,6 +95,19 @@ Pemilik snippet melihat tombol **Edit** di halaman detail (user lain tidak). For
 - Tampilan langsung ter-update di tab yang sedang dibuka; user lain melihatnya setelah Vercel selesai redeploy (±30-60 detik).
 - Snippet lama yang tidak punya field `uid` tidak bisa diedit (tidak ada bukti kepemilikan).
 
+## Snippet NSFW (wajib login)
+
+Snippet NSFW hanya bisa dilihat user yang sudah login. Ditandai dengan checkbox **Konten dewasa (NSFW)** di form publish/edit
+(field `nsfw: true` + tag `NSFW` otomatis), atau cukup beri tag `nsfw` (huruf besar/kecil bebas). Snippet lama yang sudah bertag `Nsfw` otomatis ikut terkunci.
+
+- **Data dipisah saat build** (`scripts/build.js`): SFW → `public/snippets.json` (statis, publik); NSFW → `api/_lib/nsfw.json` (tidak dilayani statis, hanya dibaca fungsi server). Jadi tidak ada cara membaca kodenya tanpa lewat cek login.
+- `GET /api/snippets` → daftar snippet; NSFW hanya ikut kalau cookie sesi valid. Dipakai beranda, explore, profil, dan detail. `GET /api/snippets?id=` untuk satu snippet (NSFW tanpa login → 401).
+- Buka langsung `/snippets/<id>` milik snippet NSFW tanpa login → `api/page.js` membalas 302 ke `/?login_required=1&next=/snippets/<id>`; frontend membuka dialog Sign in, dan setelah login (`api/auth.js` menyimpan `next` di cookie state) user dikembalikan ke snippet tadi. Hanya path `/snippets/<angka>` yang diterima sebagai `next`.
+- Tidak muncul di `sitemap.xml`, `/og/<id>.png` (gambar default), meta/noscript crawler, maupun profil publik untuk pengunjung yang belum login. Respons yang bergantung login memakai `Cache-Control: private, no-store`.
+- Logout membersihkan snippet NSFW dari tab yang sedang terbuka.
+- `/embed/<id>` snippet NSFW menampilkan pesan "butuh login" (cookie sesi tidak ikut di iframe lintas-situs).
+- Catatan: file di `data/snippets/` tetap ada di repo. Kalau repo GitHub-nya **public**, kodenya bisa dibaca di GitHub; jadikan repo **private** kalau ingin benar-benar tertutup.
+
 ## Alur
 
 Login → Publish → `/api/publish` (cek cookie sesi) → commit `data/snippets/<id>-<slug>.json` → Vercel build (`scripts/build.js`) → snippet muncul untuk semua orang (±30-60 detik).

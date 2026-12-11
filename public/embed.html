@@ -76,11 +76,16 @@ pre{padding:12px 14px;white-space:pre;flex:1;min-width:0}
     navigator.clipboard.writeText(cur).then(function(){b.textContent='Copied ✓'}).catch(function(){b.textContent='Failed'});
     setTimeout(function(){b.textContent=o},1400)};
   if(!/^\d+$/.test(id))return fail('Invalid embed link.');
-  fetch('/snippets.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():Promise.reject()}).then(function(arr){
-    var s=Array.isArray(arr)&&arr.find(function(x){return String(x.id)===id});
-    if(!s)return fail('This snippet does not exist, or it was just published and is still deploying (wait ~1 minute).');
-    load(s);
-  }).catch(function(){fail('Could not load snippet.')});
+  // /api/snippets?id=: snippet NSFW butuh sesi login (cookie tidak ikut di iframe lintas-situs, jadi NSFW tidak bisa di-embed di situs lain)
+  fetch('/api/snippets?id='+id,{cache:'no-store',credentials:'same-origin'}).then(function(r){
+    if(r.status===401)return Promise.reject('nsfw');
+    if(r.status===404)return Promise.reject('404');
+    return r.ok?r.json():Promise.reject();
+  }).then(load).catch(function(e){
+    if(e==='nsfw')return fail('This snippet is 18+ and requires signing in. Open it on NeyhraSnippet to view.');
+    if(e==='404')return fail('This snippet does not exist, or it was just published and is still deploying (wait ~1 minute).');
+    fail('Could not load snippet.');
+  });
 })();
 </script>
 </body>

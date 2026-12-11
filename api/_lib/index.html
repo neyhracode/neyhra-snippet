@@ -250,6 +250,8 @@ body.dark{--sy-k:#c792ea;--sy-s:#a5d6a7;--sy-n:#f2a05f;--sy-c:#6b6b6b;--sy-f:#82
 .oauth svg{width:18px;height:18px;flex:none}
 .oauth.gh svg{fill:var(--tx)}
 .mdl-err{color:#c0392b;font-size:12.5px;display:none}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;cursor:pointer;color:var(--tx)}.chk input{margin-top:2px;width:16px;height:16px;flex:none;accent-color:var(--tx)}.chk small{display:block;color:var(--mu);font-size:11.5px}
+.nsfw-b{display:inline-block;border:1px solid #c0392b;color:#c0392b;border-radius:99px;padding:0 7px;font-size:10px;font-weight:700;letter-spacing:.06em;line-height:16px;margin-left:6px;vertical-align:middle}
 .mdl-x{align-self:center;border:0;background:none;color:var(--mu);cursor:pointer;font-size:13px;padding:4px}
 .ai-body{font-size:13.5px;line-height:1.7;max-height:520px;overflow:auto;overflow-wrap:anywhere}
 .ai-body.plain{white-space:pre-wrap}
@@ -710,6 +712,7 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
     <div class="f full"><label class="lbl" for="nd">Description · optional</label><textarea class="in" id="nd" placeholder="What does this snippet do?"></textarea></div>
     <div class="f"><label class="lbl" for="ng">Tags · comma separated</label><input class="in" id="ng" placeholder="react, hooks, performance"></div>
     <div class="f"><label class="lbl" for="ne">Email · optional</label><input class="in" id="ne" type="email" placeholder="you@example.com"></div>
+    <div class="f full"><label class="chk" for="nn"><input type="checkbox" id="nn"><span>Konten dewasa (NSFW)<small>Snippet ini hanya bisa dilihat user yang sudah login. Tidak tampil di beranda/explore untuk pengunjung biasa dan URL-nya diarahkan ke login.</small></span></label></div>
     <div class="f full" id="wc"><label class="lbl" for="nc">Code</label><textarea class="in code mono" id="nc" placeholder="// paste your code here..."></textarea></div>
     <div class="f full" id="wp" style="display:none">
       <label class="lbl">Project files</label>
@@ -1233,8 +1236,9 @@ async function bumpView(s){
   }catch(_){BUMPED.delete(s.id)}
 }
 // cards
+const isNsfw=s=>!!s&&(s.nsfw===true||(Array.isArray(s.tg)&&s.tg.some(t=>/^#?\s*nsfw$/i.test(String(t).trim()))));
 const card=(s,i,big)=>`<div class="tile card${big?' c2':''}" data-id="${s.id}" tabindex="0" role="button">
-<div class="row"><span class="lbl">${esc(s.l)}${s.files?' · Project':''}</span><span class="mono">${String(i+1).padStart(2,'0')}</span></div>
+<div class="row"><span class="lbl">${esc(s.l)}${s.files?' · Project':''}${isNsfw(s)?'<span class="nsfw-b">NSFW</span>':''}</span><span class="mono">${String(i+1).padStart(2,'0')}</span></div>
 <h3>${esc(s.t)}</h3>
 <div class="row"><span>${s.files?s.files.length+' files · ':''}${esc(s.d)}</span><span>${viewsLabel(s)}</span></div></div>`;
 const byNew=()=>D.slice().sort((a,b)=>b.id-a.id); // terbaru di kiri/atas
@@ -1448,7 +1452,10 @@ const EXT={JavaScript:'.js',Python:'.py',TypeScript:'.ts',CSS:'.css',HTML:'.html
 const okSnip=s=>s&&typeof s==='object'&&Number.isFinite(s.id)&&typeof s.t==='string'&&typeof s.l==='string'&&typeof s.k==='string'&&typeof s.g==='string'&&Array.isArray(s.tg)&&(typeof s.code==='string'||(Array.isArray(s.files)&&s.files.length&&s.files.every(f=>f&&typeof f.p==='string'&&typeof f.c==='string')));
 async function loadRemote(){
   try{
-    const r=await fetch('/snippets.json',{cache:'no-store'});if(!r.ok)return;
+    // /api/snippets: NSFW hanya ikut kalau cookie sesi valid. Fallback ke file statis (SFW saja).
+    let r=await fetch('/api/snippets',{cache:'no-store',credentials:'same-origin'}).catch(()=>null);
+    if(!r||!r.ok||!(r.headers.get('content-type')||'').includes('json'))r=await fetch('/snippets.json',{cache:'no-store'});
+    if(!r.ok)return;
     const arr=await r.json();if(!Array.isArray(arr))return;
     arr.forEach(s=>{if(okSnip(s)&&!D.some(x=>x.id===s.id)){if(s.files&&!s.s)s.s=fmtSize(new Blob([s.files.map(f=>f.c).join('')]).size);D.push(s)}});
     renderLatest();renderGrid();
@@ -1467,7 +1474,7 @@ $('pub').onclick=async function(){
   if(!ME){openLogin();return}
   const btn=this,t=$('nt').value.trim(),L=$('nl').value;
   const tg=$('ng').value.split(',').map(x=>x.trim().replace(/^#/,'')).filter(Boolean);
-  const body={t:t,l:L,tg:tg,desc:$('nd').value.trim(),website:$('hp').value};
+  const body={t:t,l:L,tg:tg,desc:$('nd').value.trim(),nsfw:$('nn').checked,website:$('hp').value};
   if(editing!=null)body.id=editing;
   if(mode==='project'){
     const files=pf.map(f=>({p:f.p.trim().replace(/^\/+/,''),c:f.c})).filter(f=>f.p&&f.c.trim());
@@ -1498,7 +1505,7 @@ $('pub').onclick=async function(){
     exitEdit();
   }else{
     D.push(s);
-    ['nt','nd','ng','ne','nc'].forEach(id=>$(id).value='');
+    ['nt','nd','ng','ne','nc'].forEach(id=>$(id).value='');$('nn').checked=false;
     pf=[{p:'index.js',c:''}];pfa=0;renderPF();
   }
   renderLatest();renderGrid();
@@ -1508,9 +1515,9 @@ $('pub').onclick=async function(){
 // ===== EDIT SNIPPET (hanya pemilik) =====
 const isMine=s=>!!(ME&&ME.uid&&s&&s.uid===ME.uid);
 function syncEditBtn(){try{const b=$('edit-btn');if(b)b.style.display=(cur&&isMine(cur))?'':'none'}catch(_){}}
-function formState(){return{mode:mode,pf:pf.map(f=>({p:f.p,c:f.c})),pfa:pfa,t:$('nt').value,l:$('nl').value,d:$('nd').value,g:$('ng').value,c:$('nc').value}}
+function formState(){return{mode:mode,pf:pf.map(f=>({p:f.p,c:f.c})),pfa:pfa,t:$('nt').value,l:$('nl').value,d:$('nd').value,g:$('ng').value,c:$('nc').value,n:$('nn').checked}}
 function applyForm(d){
-  $('nt').value=d.t||'';$('nl').value=d.l||'JavaScript';$('nd').value=d.d||'';$('ng').value=d.g||'';$('nc').value=d.c||'';$('ne').value='';
+  $('nt').value=d.t||'';$('nl').value=d.l||'JavaScript';$('nd').value=d.d||'';$('ng').value=d.g||'';$('nc').value=d.c||'';$('ne').value='';$('nn').checked=!!d.n;
   pf=Array.isArray(d.pf)&&d.pf.length?d.pf:[{p:'index.js',c:''}];pfa=Math.min(d.pfa||0,pf.length-1);renderPF();
   const b=document.querySelector('#mode button[data-mode="'+(d.mode==='project'?'project':'single')+'"]');if(b)b.click();
 }
@@ -1528,7 +1535,7 @@ function startEdit(sn){
   show('new');
   editing=sn.id;
   applyForm({mode:sn.files?'project':'single',pf:sn.files?sn.files.map(f=>({p:f.p,c:f.c})):null,pfa:0,
-    t:sn.t,l:sn.l,d:sn.desc||'',g:(sn.tg||[]).join(', '),c:sn.files?'':(sn.code||'')});
+    t:sn.t,l:sn.l,d:sn.desc||'',g:(sn.tg||[]).join(', '),c:sn.files?'':(sn.code||''),n:isNsfw(sn)});
   syncEditUI();
 }
 function exitEdit(){
@@ -1575,22 +1582,29 @@ try{paintHero()}catch(_){}
 let ME=null;
 const DRAFT_KEY='ns-draft';
 function saveDraft(){
-  try{sessionStorage.setItem(DRAFT_KEY,JSON.stringify({mode:mode,pf:pf,pfa:pfa,t:$('nt').value,l:$('nl').value,d:$('nd').value,g:$('ng').value,c:$('nc').value}))}catch(_){}
+  try{sessionStorage.setItem(DRAFT_KEY,JSON.stringify({mode:mode,pf:pf,pfa:pfa,t:$('nt').value,l:$('nl').value,d:$('nd').value,g:$('ng').value,c:$('nc').value,n:$('nn').checked}))}catch(_){}
 }
 function restoreDraft(){
   try{
     const raw=sessionStorage.getItem(DRAFT_KEY);if(!raw)return false;
     sessionStorage.removeItem(DRAFT_KEY);
     const d=JSON.parse(raw);
-    $('nt').value=d.t||'';$('nl').value=d.l||'JavaScript';$('nd').value=d.d||'';$('ng').value=d.g||'';$('nc').value=d.c||'';
+    $('nt').value=d.t||'';$('nl').value=d.l||'JavaScript';$('nd').value=d.d||'';$('ng').value=d.g||'';$('nc').value=d.c||'';$('nn').checked=!!d.n;
     if(Array.isArray(d.pf)&&d.pf.length){pf=d.pf;pfa=Math.min(d.pfa||0,pf.length-1);renderPF()}
     const b=document.querySelector('#mode button[data-mode="'+(d.mode==='project'?'project':'single')+'"]');if(b)b.click();
     return true;
   }catch(_){return false}
 }
-function openLogin(msg){
+const LOGIN_NOTE=document.querySelector('#mdl .mdl-box p'),LOGIN_NOTE_DEFAULT=LOGIN_NOTE.textContent;
+let NEXT=''; // halaman tujuan setelah login (dipakai gerbang NSFW), dikirim ke /api/auth/:provider?next=
+function openLogin(msg,note){
   const e=$('mdl-err');e.style.display=msg?'block':'none';e.textContent=msg||'';
+  LOGIN_NOTE.textContent=note||LOGIN_NOTE_DEFAULT;
   $('mdl').classList.add('on');
+}
+function setNext(n){
+  NEXT=/^\/snippets\/\d{1,16}$/.test(n||'')?n:'';
+  ['google','github'].forEach(p=>{$('lg-'+p).href='/api/auth/'+p+(NEXT?'?next='+encodeURIComponent(NEXT):'')});
 }
 function closeLogin(){$('mdl').classList.remove('on')}
 function renderAuth(){
@@ -1604,15 +1618,23 @@ async function loadMe(){
   try{const r=await fetch('/api/auth/me',{cache:'no-store'});if(r.ok){const j=await r.json();ME=j.user||null}}catch(_){}
   renderAuth();renderUser();paintHero();
 }
-['lg-google','lg-github'].forEach(id=>$(id).addEventListener('click',saveDraft));
-$('mdl-close').onclick=closeLogin;
+['lg-google','lg-github'].forEach(id=>$(id).addEventListener('click',()=>{if(!NEXT)saveDraft()}));
+$('mdl-close').onclick=()=>{closeLogin();setNext('')};
 $('mdl').addEventListener('click',e=>{if(e.target===$('mdl'))closeLogin()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLogin()});
 renderAuth();
 loadMe();
 
 // ===== ACCOUNT MENU / PROFILE / SETTINGS =====
-async function doLogout(){try{await fetch('/api/auth/logout',{method:'POST'})}catch(_){}ME=null;closeAcct();renderAuth();paintHero()}
+async function doLogout(){
+  try{await fetch('/api/auth/logout',{method:'POST'})}catch(_){}
+  ME=null;closeAcct();renderAuth();paintHero();
+  // buang semua snippet NSFW dari memori tab ini, lalu segarkan tampilan
+  for(let i=D.length-1;i>=0;i--)if(isNsfw(D[i]))D.splice(i,1);
+  const wasNsfw=cur&&isNsfw(cur);if(wasNsfw){cur=null;aiReset()}
+  renderLatest();renderGrid();renderUser();
+  if(wasNsfw||(document.querySelector('.page.on')||{}).id==='detail'&&!cur)show('home');
+}
 function menuOpen(on){const pm=$('pm');if(!pm)return;pm.classList.toggle('open',on);$('pbtn').setAttribute('aria-expanded',on)}
 function wireMenu(){
   const btn=$('pbtn'),menu=$('pmenu');
@@ -1832,17 +1854,19 @@ ROUTE_PUSH=true;
   }).catch(()=>{});
 })();
 (function(){
-  const q=new URLSearchParams(location.search),err=q.get('login_error');
+  const q=new URLSearchParams(location.search),err=q.get('login_error'),gate=q.get('login_required');
+  if(gate){setNext(q.get('next'))}
   const restored=restoreDraft();
   const um=UROUTE.exec(location.pathname);
   if(um){try{openUser(decodeURIComponent(um[1]),false)}catch(_){}}
   else if(location.hash==='#new'||restored)show('new');
   else{const p=route();if(p!=='profile'&&p!=='detail')show(p)} // route() sudah dipanggil di atas; jaga fallback hash lama
+  if(gate&&!err)openLogin('','Snippet ini berisi konten dewasa (NSFW). Sign in dulu untuk melihatnya.');
   if(err){
     const M={denied:'Login was cancelled.',bad_state:'Login session expired. Please try again.',not_configured:'This login method is not configured yet.',failed:'Login failed. Please try again.',no_secret:'Server is missing SESSION_SECRET (min 32 chars). Set it in Vercel env vars and redeploy.'};
     openLogin(M[err]||'Login failed.');
   }
-  if(err||location.hash==='#new')history.replaceState(null,'',location.pathname);
+  if(err||gate||location.hash==='#new')history.replaceState(null,'',location.pathname);
 })();
 })();
 </script>

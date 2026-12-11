@@ -5,6 +5,7 @@
 
 const { getSession } = require('./_lib/session');
 const { handleFor } = require('./_lib/handle');
+const { isNsfwTag } = require('./_lib/nsfw');
 
 const LANGS = {
   JavaScript: ['javascript', '.js'],
@@ -73,7 +74,11 @@ function validate(body) {
 
   const desc = typeof body.desc === 'string' ? clean(body.desc).slice(0, LIMITS.desc) : '';
 
-  const out = { t, l, tg, desc };
+  // NSFW: dicentang eksplisit ATAU diberi tag "nsfw". Selalu sinkron: kalau salah satu, keduanya.
+  const nsfw = body.nsfw === true || tg.some(isNsfwTag);
+  if (nsfw && !tg.some(isNsfwTag)) tg = tg.length >= LIMITS.tags ? tg.slice(0, LIMITS.tags - 1).concat('NSFW') : tg.concat('NSFW');
+
+  const out = { t, l, tg, desc, nsfw };
 
   if (Array.isArray(body.files)) {
     if (!body.files.length || body.files.length > LIMITS.files) return { error: 'Project must have 1-' + LIMITS.files + ' files' };
@@ -131,6 +136,7 @@ function buildSnippet(v, user) {
   };
   if (user.av) s.av = user.av;
   if (v.desc) s.desc = v.desc;
+  if (v.nsfw) s.nsfw = true;
   if (v.files) {
     s.files = v.files;
     s.open = [firstOpen(v.files)];
@@ -165,6 +171,8 @@ function applyEdit(old, v) {
   delete s.code;
   delete s.files;
   delete s.open;
+  delete s.nsfw;
+  if (v.nsfw) s.nsfw = true;
   if (v.desc) s.desc = v.desc;
   if (v.files) {
     s.files = v.files;

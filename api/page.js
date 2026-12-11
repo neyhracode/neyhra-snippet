@@ -6,20 +6,18 @@ const fs = require('fs');
 const path = require('path');
 const meta = require('./_lib/meta');
 const { siteOf, handleOf } = require('./_lib/site');
+const { getSession } = require('./_lib/session');
+const nsfw = require('./_lib/nsfw');
 
 const TEMPLATE = path.join(__dirname, '_lib', 'index.html');
-const SNIPPETS_FILE = path.join(__dirname, '..', 'public', 'snippets.json');
-let cache = null; // { html, snippets } — dibaca sekali per instance function
+let cache = null; // { html, snippets, hidden } — dibaca sekali per instance function
 
 function load() {
   if (cache) return cache;
   const html = fs.readFileSync(TEMPLATE, 'utf8');
-  let snippets = [];
-  try {
-    const j = JSON.parse(fs.readFileSync(SNIPPETS_FILE, 'utf8'));
-    if (Array.isArray(j)) snippets = j;
-  } catch (_) {}
-  cache = { html, snippets };
+  // snippets = hanya SFW (aman untuk meta/noscript/crawler); hidden = NSFW (wajib login)
+  const { pub, hidden } = nsfw.load();
+  cache = { html, snippets: pub, hidden };
   return cache;
 }
 
@@ -71,9 +69,9 @@ function ssrNoscript(r, data) {
 }
 
 module.exports = async function handler(req, res) {
-  let html, snippets;
+  let html, snippets, hidden;
   try {
-    ({ html, snippets } = load());
+    ({ html, snippets, hidden } = load());
   } catch (e) {
     res.statusCode = 500;
     return res.end('index.html tidak ditemukan');
@@ -86,9 +84,24 @@ module.exports = async function handler(req, res) {
   let status = 200;
   let noscript = '';
 
+  let priv = false; // true -> jangan di-cache bersama (halaman bergantung pada login)
+
   if (r === 'snippet') {
     const s = snippets.find((x) => String(x.id) === String(q.id));
-    if (s) {
+    const locked = !s && hidden.find((x) => String(x.id) === String(q.id));
+    if (locked) {
+      // Snippet NSFW: belum login -> lempar ke login, setelah login balik ke URL ini.
+      priv = true;
+      if (!getSession(req)) {
+        res.statusCode = 302;
+        res.setHeader('Location', '/?login_required=1&next=' + encodeURIComponent('/snippets/' + locked.id));
+        res.setHeader('Cache-Control', 'private, no-store');
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+        return res.end();
+      }
+      // Sudah login: tampilkan aplikasi dengan meta generik (tanpa judul/kode, tidak diindeks).
+      block = meta.page(site, '/snippets/' + locked.id, 'Snippet 18+', 'Konten ini hanya untuk pengguna yang sudah login.').replace('index, follow', 'noindex, nofollow');
+    } else if (s) {
       block = meta.snippet(site, s);
       noscript = ssrNoscript('snippet', { s });
     } else {
@@ -117,7 +130,12 @@ module.exports = async function handler(req, res) {
 
   res.statusCode = status;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  // Snippet baru muncul setelah redeploy; cache edge singkat cukup.
-  res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
+  if (priv) {
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  } else {
+    // Snippet baru muncul setelah redeploy; cache edge singkat cukup.
+    res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
+  }
   res.end(out);
 };
