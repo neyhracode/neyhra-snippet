@@ -1063,47 +1063,55 @@ body[data-pad="centered"] footer{
 /* IDE & Project Material Icon Theme file/folder icons */
 .fi-ic{width:16px;height:16px;flex:none;display:block;object-fit:contain}
 
-/* Supported Languages Showcase (Static Swiss 6x3 Index Matrix) */
+/* Supported Languages Showcase (Compact Swiss Spec-Bar + Interactive Keycap Rail) */
 .lang-wall{
-  margin-top:14px;padding:0;gap:0;overflow:hidden;
+  margin-top:12px;padding:12px 16px;
+  display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:16px;
+  overflow:visible;
 }
-.lang-head{
-  display:flex;justify-content:space-between;align-items:center;gap:10px;
-  padding:14px 18px;border-bottom:1px solid var(--ln);flex-wrap:wrap;
+.lang-spec{
+  display:flex;flex-direction:column;gap:2px;min-width:176px;flex:none;
+  padding-right:16px;border-right:1px solid var(--ln);
 }
-.lang-sub{font-size:11px;color:var(--mu)}
-.lang-matrix{
-  display:grid;
-  grid-template-columns:repeat(6,minmax(0,1fr));
-  gap:1px;
-  background:var(--ln);
-}
-.lang-cell{
-  display:flex;flex-direction:column;justify-content:space-between;gap:14px;
-  padding:14px 15px;border:0;background:var(--s);color:var(--tx);
-  text-align:left;cursor:pointer;min-width:0;
-  transition:background-color .18s;
-}
-.lang-cell:hover{background:var(--s2)}
-.lang-cell:active{background:var(--ln)}
-.lang-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.lang-cell img{width:22px;height:22px;display:block;object-fit:contain;flex:none;transition:transform .32s var(--spring)}
-.lang-cell:hover img{transform:scale(1.12) rotate(-4deg)}
-.lang-cell .lc-n{
-  font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:99px;
-  background:var(--ac);color:var(--ac-t);line-height:1.45;
-}
-.lang-cell .lc-dot{
-  width:5px;height:5px;border-radius:50%;background:var(--ln);flex:none;
-  transition:background-color .2s;
-}
-.lang-cell:hover .lc-dot{background:var(--mu)}
-.lang-cell .lc-nm{
-  font-size:13px;font-weight:600;letter-spacing:-.015em;
+.lang-spec-top{display:flex;align-items:center;gap:6px}
+.lang-spec-name{
+  font-size:14px;font-weight:700;letter-spacing:-.025em;color:var(--tx);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-@media(max-width:960px){.lang-matrix{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:520px){.lang-matrix{grid-template-columns:repeat(2,minmax(0,1fr))}.lang-cell{padding:12px}}
+.lang-spec-ext{
+  font-size:10px;padding:1px 6px;border-radius:5px;
+  background:var(--s2);border:1px solid var(--ln);color:var(--mu);line-height:1.4;
+}
+.lang-spec-sub{font-size:11px;color:var(--mu);white-space:nowrap}
+.lang-rail{
+  display:flex;align-items:center;flex-wrap:wrap;gap:6px;flex:1;justify-content:flex-end;
+}
+.lang-key{
+  position:relative;width:34px;height:34px;padding:0;border-radius:9px;
+  border:1px solid var(--ln);background:var(--bg);
+  display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;flex:none;
+  transition:transform .32s var(--spring),border-color .18s,background-color .18s,box-shadow .22s;
+}
+.lang-key img{width:19px;height:19px;display:block;object-fit:contain;pointer-events:none}
+.lang-key:hover,.lang-key:focus-visible{
+  transform:translateY(-4px) scale(1.16);z-index:2;
+  border-color:var(--tx);background:var(--s);
+  box-shadow:0 8px 18px -10px var(--shadow);
+}
+.lang-key:has(+.lang-key:hover),.lang-key:hover+.lang-key{
+  transform:translateY(-2px) scale(1.06);z-index:1;
+}
+.lang-key:active{transform:scale(.95)}
+.lang-key.has::after{
+  content:"";position:absolute;top:4px;right:4px;width:4px;height:4px;border-radius:50%;
+  background:var(--ac);box-shadow:0 0 0 1.5px var(--bg);
+}
+@media(max-width:860px){
+  .lang-wall{flex-direction:column;align-items:stretch;gap:10px}
+  .lang-spec{border-right:0;border-bottom:1px solid var(--ln);padding:0 0 8px;min-width:0;flex-direction:row;align-items:center;justify-content:space-between}
+  .lang-rail{justify-content:flex-start}
+}
 
 /* 9. Strict Reduced Motion Support */
 @media(prefers-reduced-motion:reduce){
@@ -1202,8 +1210,11 @@ body[data-pad="centered"] footer{
   <div class="sec"><span class="lbl">Latest snippets</span><a data-go="explore">View all →</a></div>
   <div class="bento" id="latest"></div>
   <div class="tile lang-wall" id="lang-wall">
-    <div class="lang-head"><span class="lbl">Bahasa &amp; format yang didukung</span><span class="lang-sub mono">18 format · Material Icon Theme</span></div>
-    <div class="lang-matrix" id="lang-showcase"></div>
+    <div class="lang-spec" id="lang-spec">
+      <div class="lang-spec-top"><span class="lang-spec-name" id="ls-name">18 Bahasa</span><span class="lang-spec-ext mono" id="ls-ext">VS Code</span></div>
+      <span class="lang-spec-sub mono" id="ls-sub">Arahkan atau klik ikon</span>
+    </div>
+    <div class="lang-rail" id="lang-showcase"></div>
   </div>
   <div class="sec"><span class="lbl">How it works</span></div>
   <div class="bento how">
@@ -2041,53 +2052,68 @@ const renderLatest=()=>{
   renderLangShowcase();
 };
 const SUPPORTED_LANGS=[
-  [
-    {key:'javascript',label:'JavaScript',icon:'javascript'},
-    {key:'typescript',label:'TypeScript',icon:'typescript'},
-    {key:'python',label:'Python',icon:'python'},
-    {key:'html',label:'HTML',icon:'html'},
-    {key:'css',label:'CSS',icon:'css'},
-    {key:'react',label:'React',icon:'react'},
-    {key:'vue',label:'Vue',icon:'vue'},
-    {key:'nodejs',label:'Node.js',icon:'nodejs'},
-    {key:'project',label:'Projects',icon:'folder-src'}
-  ],
-  [
-    {key:'json',label:'JSON',icon:'json'},
-    {key:'markdown',label:'Markdown',icon:'markdown'},
-    {key:'php',label:'PHP',icon:'php'},
-    {key:'go',label:'Go',icon:'go'},
-    {key:'rust',label:'Rust',icon:'rust'},
-    {key:'java',label:'Java',icon:'java'},
-    {key:'cpp',label:'C++',icon:'cpp'},
-    {key:'shell',label:'Shell',icon:'console'},
-    {key:'sql',label:'SQL',icon:'database'}
-  ]
+  {key:'javascript',label:'JavaScript',ext:'.js',icon:'javascript'},
+  {key:'typescript',label:'TypeScript',ext:'.ts',icon:'typescript'},
+  {key:'python',label:'Python',ext:'.py',icon:'python'},
+  {key:'html',label:'HTML',ext:'.html',icon:'html'},
+  {key:'css',label:'CSS',ext:'.css',icon:'css'},
+  {key:'react',label:'React',ext:'.jsx',icon:'react'},
+  {key:'vue',label:'Vue',ext:'.vue',icon:'vue'},
+  {key:'nodejs',label:'Node.js',ext:'pkg',icon:'nodejs'},
+  {key:'project',label:'Projects',ext:'dir/',icon:'folder-src'},
+  {key:'json',label:'JSON',ext:'.json',icon:'json'},
+  {key:'markdown',label:'Markdown',ext:'.md',icon:'markdown'},
+  {key:'php',label:'PHP',ext:'.php',icon:'php'},
+  {key:'go',label:'Go',ext:'.go',icon:'go'},
+  {key:'rust',label:'Rust',ext:'.rs',icon:'rust'},
+  {key:'java',label:'Java',ext:'.java',icon:'java'},
+  {key:'cpp',label:'C++',ext:'.cpp',icon:'cpp'},
+  {key:'shell',label:'Shell',ext:'.sh',icon:'console'},
+  {key:'sql',label:'SQL',ext:'.sql',icon:'database'}
 ];
+let LANG_COUNTS={};
+function setLangSpec(it){
+  const nm=$('ls-name'),ex=$('ls-ext'),sb=$('ls-sub');
+  if(!nm||!ex||!sb)return;
+  if(!it){
+    const act=Object.keys(LANG_COUNTS).length;
+    nm.textContent=SUPPORTED_LANGS.length+' Bahasa';
+    ex.textContent='VS Code';
+    sb.textContent=act?act+' aktif · klik untuk filter':'Arahkan atau klik ikon';
+    return;
+  }
+  const c=LANG_COUNTS[it.key]||0;
+  nm.textContent=it.label;
+  ex.textContent=it.ext;
+  sb.textContent=c?(c+(it.key==='project'?' project':' snippet')+' tersedia'):'Didukung · siap dipakai';
+}
 function renderLangShowcase(){
   const box=$('lang-showcase');if(!box)return;
-  const counts={};
+  LANG_COUNTS={};
   D.forEach(s=>{
     const k=String(s.k||s.l||'').trim().toLowerCase();
-    if(k)counts[k]=(counts[k]||0)+1;
-    if(s.files)counts.project=(counts.project||0)+1;
+    if(k)LANG_COUNTS[k]=(LANG_COUNTS[k]||0)+1;
+    if(s.files)LANG_COUNTS.project=(LANG_COUNTS.project||0)+1;
   });
-  const flat=SUPPORTED_LANGS[0].concat(SUPPORTED_LANGS[1]);
-  box.innerHTML=flat.map(it=>{
-    const c=counts[it.key]||0;
-    return '<button type="button" class="lang-cell" data-lang-key="'+escA(it.key)+'" data-lang-label="'+escA(it.label)+'">'
-      +'<span class="lang-top"><img src="'+MIT_CDN+it.icon+'.svg" alt="" width="22" height="22" loading="lazy">'
-      +(c?'<span class="lc-n mono">'+c+'</span>':'<i class="lc-dot" aria-hidden="true"></i>')+'</span>'
-      +'<span class="lc-nm">'+esc(it.label)+'</span></button>';
+  box.innerHTML=SUPPORTED_LANGS.map((it,idx)=>{
+    const c=LANG_COUNTS[it.key]||0;
+    return '<button type="button" class="lang-key'+(c?' has':'')+'" data-li="'+idx+'" aria-label="'+escA(it.label)+'">'
+      +'<img src="'+MIT_CDN+it.icon+'.svg" alt="" width="19" height="19" loading="lazy"></button>';
   }).join('');
+  setLangSpec(null);
 }
-$('lang-showcase').addEventListener('click',e=>{
-  const b=e.target.closest('.lang-cell');if(!b)return;
-  const k=b.dataset.langKey,lbl=b.dataset.langLabel;
+const _lsBox=$('lang-showcase');
+_lsBox.addEventListener('pointerover',e=>{const b=e.target.closest('.lang-key');if(b)setLangSpec(SUPPORTED_LANGS[+b.dataset.li])});
+_lsBox.addEventListener('focusin',e=>{const b=e.target.closest('.lang-key');if(b)setLangSpec(SUPPORTED_LANGS[+b.dataset.li])});
+_lsBox.addEventListener('pointerleave',()=>setLangSpec(null));
+_lsBox.addEventListener('focusout',e=>{if(!_lsBox.contains(e.relatedTarget))setLangSpec(null)});
+_lsBox.addEventListener('click',e=>{
+  const b=e.target.closest('.lang-key');if(!b)return;
+  const it=SUPPORTED_LANGS[+b.dataset.li];if(!it)return;
   const lf=$('lf');
-  const hasOpt=[...lf.options].some(o=>o.value===k);
-  if(hasOpt){lf.value=k;$('q').value=''}
-  else{lf.value='all';$('q').value=lbl}
+  const hasOpt=[...lf.options].some(o=>o.value===it.key);
+  if(hasOpt){lf.value=it.key;$('q').value=''}
+  else{lf.value='all';$('q').value=it.label}
   EP=1;renderGrid();show('explore');
 });
 renderLatest();
