@@ -1184,13 +1184,14 @@ body[data-pad="centered"] footer{
 .hx-tag:hover span,.hx-tag:focus-visible span{color:var(--bg);opacity:.75}
 
 /* 4. Quick Shortcuts: sleek minimal Swiss vertical command rail */
-.hx-keys{display:flex;flex-direction:column;gap:2px}
+.hx-keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .hx-key{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding:7px 8px;border-radius:8px;border:1px solid transparent;
-  background:transparent;color:var(--tx);cursor:pointer;text-align:left;font:inherit;
+  padding:8px 10px;border-radius:8px;border:1px solid transparent;
+  background:var(--bg);color:var(--tx);cursor:pointer;text-align:left;font:inherit;
   transition:background-color .16s,border-color .16s,transform .18s var(--ease-expo);
 }
+@media(max-width:520px){.hx-keys{grid-template-columns:1fr}}
 .hx-key:hover,.hx-key:focus-visible{background:var(--bg);border-color:var(--ln);transform:translateX(2px);outline:none}
 .hx-key span{font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hx-key kbd{
@@ -1374,11 +1375,11 @@ body[data-pad="centered"] footer{
         <button type="button" class="pill" id="hx-rand-shuf">Acak lagi ↻</button>
       </div>
     </div>
-    <div class="tile c3">
+    <div class="tile c2">
       <div class="hx-head"><span class="lbl" id="hx-tags-l">Tag populer</span><span class="hx-sub mono" id="hx-tags-s">KLIK FILTER</span></div>
       <div class="hx-tags" id="hx-tags"></div>
     </div>
-    <div class="tile">
+    <div class="tile c2">
       <div class="hx-head"><span class="lbl" id="hx-keys-l">Pintasan</span><span class="hx-sub mono" id="hx-keys-s">KEY</span></div>
       <div class="hx-keys" id="hx-keys">
         <button type="button" class="hx-key" data-hx="cmdk"><span id="hx-k1">Command Palette</span><kbd>⌘K</kbd></button>
@@ -2368,7 +2369,7 @@ function renderHomeExtras(){
       if(!k||k==='nsfw'||k==='r18'||k==='18+')return;
       map[k]=(map[k]||0)+1;
     }));
-    const topTags=Object.entries(map).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,10);
+    const topTags=Object.entries(map).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,18);
     tagBox.innerHTML=topTags.length?topTags.map(([k,c])=>
       '<button type="button" class="hx-tag" data-htag="'+escA(k)+'">#'+esc(k)+'<span class="mono">'+c+'</span></button>'
     ).join(''):'<div class="hx-sub">'+(isEn?'No tags yet':'Belum ada tag')+'</div>';
