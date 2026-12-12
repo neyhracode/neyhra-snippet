@@ -1060,45 +1060,56 @@ body[data-pad="centered"] footer{
 @media(max-width:520px){.stat-tile.stat-wide{grid-column:auto}}
 
 
-/* Language Showcase (Material Icon Theme - PKief) */
-.lang-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(190px,1fr));
-  gap:10px;
+/* IDE & Project Material Icon Theme file/folder icons */
+.fi-ic{width:16px;height:16px;flex:none;display:block;object-fit:contain}
+
+/* Supported Languages Showcase (2-row Swiss Marquee Tile) */
+.lang-wall{
+  margin-top:14px;padding:18px 0 18px;gap:14px;overflow:hidden;
 }
-.lang-card{
-  position:relative;overflow:hidden;
-  background:var(--s);border:1px solid var(--ln);border-radius:var(--r);
-  padding:14px 16px;display:flex;align-items:center;gap:12px;
-  cursor:pointer;text-align:left;color:inherit;
-  transition:border-color .2s,transform .32s var(--spring),box-shadow .28s ease;
+.lang-head{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:0 18px;flex-wrap:wrap;
 }
-.lang-card:hover{
-  border-color:var(--tx);transform:translateY(-2px);
-  box-shadow:0 12px 26px -18px var(--shadow);
+.lang-sub{font-size:11px;color:var(--mu)}
+.lang-marquee{
+  display:flex;flex-direction:column;gap:8px;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 7%,#000 93%,transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0%,#000 7%,#000 93%,transparent 100%);
 }
-.lang-card:active{transform:scale(.985)}
-.lang-ic{
-  width:42px;height:42px;border-radius:11px;flex:none;
-  background:var(--s2);border:1px solid var(--ln);
-  display:flex;align-items:center;justify-content:center;
-  transition:border-color .2s,transform .35s var(--spring);
+.lang-row{
+  display:flex;width:max-content;gap:8px;
+  will-change:transform;
 }
-.lang-card:hover .lang-ic{border-color:var(--tx);transform:scale(1.06) rotate(-4deg)}
-.lang-ic img{width:24px;height:24px;display:block;object-fit:contain}
-.lang-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.lang-name{font-weight:700;font-size:14.5px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lang-cnt{font-size:11.5px;color:var(--mu)}
-.lang-ar{color:var(--mu);font-size:13px;flex:none;opacity:.55;transition:transform .3s var(--spring),color .2s,opacity .2s}
-.lang-card:hover .lang-ar{color:var(--tx);opacity:1;transform:translateX(3px)}
-.lang-bar{
-  position:absolute;left:0;right:0;bottom:0;height:2px;
-  background:var(--ac);opacity:.35;
-  transform-origin:0 50%;transform:scaleX(var(--p,0));
-  transition:opacity .25s,transform .6s var(--ease-expo);
+.lang-row.r1{animation:langL 36s linear infinite}
+.lang-row.r2{animation:langR 42s linear infinite}
+.lang-wall:hover .lang-row{animation-play-state:paused}
+@keyframes langL{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+@keyframes langR{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
+
+.lang-chip{
+  display:inline-flex;align-items:center;gap:9px;
+  padding:8px 14px 8px 10px;border-radius:99px;
+  border:1px solid var(--ln);background:var(--bg);color:var(--tx);
+  font-size:13px;font-weight:600;letter-spacing:-.015em;white-space:nowrap;
+  cursor:pointer;flex:none;
+  transition:border-color .18s,background-color .18s,transform .3s var(--spring);
 }
-.lang-card:hover .lang-bar{opacity:.9}
-@media(max-width:520px){.lang-grid{grid-template-columns:repeat(2,1fr)}.lang-card{padding:12px}.lang-ic{width:36px;height:36px}.lang-ic img{width:20px;height:20px}}
+.lang-chip:hover{
+  border-color:var(--tx);background:var(--s2);transform:translateY(-2px);
+}
+.lang-chip:active{transform:scale(.96)}
+.lang-chip img{width:19px;height:19px;display:block;object-fit:contain;flex:none;transition:transform .3s var(--spring)}
+.lang-chip:hover img{transform:scale(1.12) rotate(-5deg)}
+.lang-chip .lc-n{
+  font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:99px;
+  background:var(--ac);color:var(--ac-t);line-height:1.45;
+}
+@media(prefers-reduced-motion:reduce){
+  .lang-marquee{-webkit-mask-image:none;mask-image:none;padding:0 18px}
+  .lang-row{animation:none!important;flex-wrap:wrap;width:auto}
+  .lang-chip[data-dup="1"]{display:none}
+}
 
 /* 9. Strict Reduced Motion Support */
 @media(prefers-reduced-motion:reduce){
@@ -1194,10 +1205,12 @@ body[data-pad="centered"] footer{
     <div class="tile stat-tile"><span class="lbl">Kategori aktif</span><div class="big" id="stat-cat" style="margin-top:auto">0</div></div>
     <div class="tile stat-tile stat-wide"><span class="lbl">Total views</span><div class="big" id="stat-views" style="margin-top:auto">—</div></div>
   </div>
-  <div class="sec"><span class="lbl">Bahasa &amp; kategori</span><a data-go="explore">Filter di Explore →</a></div>
-  <div class="lang-grid" id="lang-showcase"></div>
   <div class="sec"><span class="lbl">Latest snippets</span><a data-go="explore">View all →</a></div>
   <div class="bento" id="latest"></div>
+  <div class="tile lang-wall" id="lang-wall">
+    <div class="lang-head"><span class="lbl">Bahasa &amp; format yang didukung</span><span class="lang-sub mono">18 format · Material Icon Theme</span></div>
+    <div class="lang-marquee" id="lang-showcase"></div>
+  </div>
   <div class="sec"><span class="lbl">How it works</span></div>
   <div class="bento how">
     <div class="tile"><span class="lbl">01</span><h3>Find</h3><p>Browse snippets by title, language, or tag, from tiny helpers to full projects.</p></div>
@@ -1605,9 +1618,22 @@ const extn=p=>{const b=base(p),i=b.lastIndexOf('.');return i>0?b.slice(i+1).toLo
 const LANG={js:'js',mjs:'js',cjs:'js',jsx:'js',ts:'js',tsx:'js',py:'py',css:'css',html:'html',htm:'html',json:'json',md:'md'};
 const LNAME={js:'JavaScript',py:'Python',css:'CSS',html:'HTML',json:'JSON',md:'Markdown',txt:'Plain Text'};
 const langOf=p=>LANG[extn(p)]||'txt';
-const BADGE={js:['JS','#d4a017'],mjs:['JS','#d4a017'],cjs:['JS','#d4a017'],jsx:['JS','#d4a017'],ts:['TS','#3178c6'],tsx:['TS','#3178c6'],json:['{}','#c98a00'],html:['<>','#e44d26'],htm:['<>','#e44d26'],css:['#','#3b82f6'],md:['M','#7a7a76'],py:['PY','#3572a5']};
-const badge=p=>{const b=BADGE[extn(p)]||['≡','#858585'];return '<span class="fi" style="color:'+b[1]+'">'+esc(b[0])+'</span>'};
-const FOLDER='<svg viewBox="0 0 24 24"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>';
+const MIT_CDN='https://cdn.jsdelivr.net/npm/material-icon-theme@latest/icons/';
+const MIT_EXT={
+  js:'javascript',mjs:'javascript',cjs:'javascript',jsx:'react',
+  ts:'typescript',tsx:'react_ts',py:'python',
+  html:'html',htm:'html',css:'css',scss:'sass',sass:'sass',
+  json:'json',md:'markdown',svg:'svg',
+  png:'image',jpg:'image',jpeg:'image',webp:'image',gif:'image',ico:'image',
+  php:'php',go:'go',rs:'rust',java:'java',cpp:'cpp',cc:'cpp',hpp:'cpp',c:'c',h:'c',
+  cs:'csharp',rb:'ruby',swift:'swift',kt:'kotlin',
+  sh:'console',bash:'console',zsh:'console',sql:'database',yml:'yaml',yaml:'yaml',vue:'vue'
+};
+const MIT_FILE={'package.json':'nodejs','readme.md':'readme','.gitignore':'git','.env':'tune'};
+const MIT_DIR={src:'folder-src',public:'folder-public',api:'folder-api',components:'folder-components',css:'folder-css',styles:'folder-css',scripts:'folder-scripts',data:'folder-database',db:'folder-database',images:'folder-images',img:'folder-images',assets:'folder-images'};
+const mitFileSlug=p=>{const b=base(String(p||'')).toLowerCase();return MIT_FILE[b]||MIT_EXT[extn(b)]||'document'};
+const badge=p=>'<img class="fi-ic" src="'+MIT_CDN+mitFileSlug(p)+'.svg" alt="" width="16" height="16" loading="lazy">';
+const folderIcon=(name,open)=>{const s=MIT_DIR[String(name||'').toLowerCase()]||'folder-base';return '<img class="fi-ic" src="'+MIT_CDN+s+(open?'-open':'')+'.svg" alt="" width="16" height="16" loading="lazy">'};
 
 // --- zip (store only) ---
 const CRCT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -1673,7 +1699,7 @@ function treeHTML(n,depth){
   let h='';
   Object.keys(n.d).sort().forEach(k=>{
     const c=n.d[k],open=IDE.dirs.has(c.path);
-    h+='<div class="tr" tabindex="0" role="button" data-dir="'+escA(c.path)+'" style="padding-left:'+(8+depth*14)+'px"><span class="chev'+(open?' o':'')+'">▸</span>'+FOLDER+'<span>'+esc(k)+'</span></div>';
+    h+='<div class="tr" tabindex="0" role="button" data-dir="'+escA(c.path)+'" style="padding-left:'+(8+depth*14)+'px"><span class="chev'+(open?' o':'')+'">▸</span>'+folderIcon(k,open)+'<span>'+esc(k)+'</span></div>';
     if(open)h+=treeHTML(c,depth+1);
   });
   n.f.slice().sort((a,b)=>base(a.p).localeCompare(base(b.p))).forEach(f=>{
@@ -2020,55 +2046,54 @@ const renderLatest=()=>{
   if($('stat-views'))$('stat-views').textContent=VIEWS_ON?fmtN(D.reduce((a,x)=>a+(VIEWS[x.id]||0),0)):'—';
   renderLangShowcase();
 };
-const MIT_CDN='https://cdn.jsdelivr.net/npm/material-icon-theme@latest/icons/';
-const MIT_ICON={
-  javascript:'javascript',js:'javascript',
-  typescript:'typescript',ts:'typescript',
-  python:'python',py:'python',
-  html:'html',htm:'html',
-  css:'css',scss:'sass',sass:'sass',
-  json:'json',markdown:'markdown',md:'markdown',
-  php:'php',go:'go',rust:'rust',java:'java',
-  'c++':'cpp',cpp:'cpp',c:'c','c#':'csharp',csharp:'csharp',
-  ruby:'ruby',swift:'swift',kotlin:'kotlin',
-  bash:'console',shell:'console',sh:'console',
-  sql:'database',yaml:'yaml',yml:'yaml',
-  react:'react',jsx:'react',tsx:'react_ts',vue:'vue',
-  project:'folder-src',other:'document'
-};
-function mitIconUrl(key){
-  const slug=MIT_ICON[String(key||'').toLowerCase().trim()]||'document';
-  return MIT_CDN+slug+'.svg';
-}
+const SUPPORTED_LANGS=[
+  [
+    {key:'javascript',label:'JavaScript',icon:'javascript'},
+    {key:'typescript',label:'TypeScript',icon:'typescript'},
+    {key:'python',label:'Python',icon:'python'},
+    {key:'html',label:'HTML',icon:'html'},
+    {key:'css',label:'CSS',icon:'css'},
+    {key:'react',label:'React',icon:'react'},
+    {key:'vue',label:'Vue',icon:'vue'},
+    {key:'nodejs',label:'Node.js',icon:'nodejs'},
+    {key:'project',label:'Projects',icon:'folder-src'}
+  ],
+  [
+    {key:'json',label:'JSON',icon:'json'},
+    {key:'markdown',label:'Markdown',icon:'markdown'},
+    {key:'php',label:'PHP',icon:'php'},
+    {key:'go',label:'Go',icon:'go'},
+    {key:'rust',label:'Rust',icon:'rust'},
+    {key:'java',label:'Java',icon:'java'},
+    {key:'cpp',label:'C++',icon:'cpp'},
+    {key:'shell',label:'Shell',icon:'console'},
+    {key:'sql',label:'SQL',icon:'database'}
+  ]
+];
 function renderLangShowcase(){
   const box=$('lang-showcase');if(!box)return;
-  if(!D.length){box.innerHTML='';return}
-  const map=new Map();
-  let projCount=0;
+  const counts={};
   D.forEach(s=>{
-    const label=String(s.l||'Other').trim()||'Other';
-    const key=String(s.k||label).trim().toLowerCase();
-    const cur=map.get(key)||{key,label,count:0};
-    cur.count++;
-    map.set(key,cur);
-    if(s.files)projCount++;
+    const k=String(s.k||s.l||'').trim().toLowerCase();
+    if(k)counts[k]=(counts[k]||0)+1;
+    if(s.files)counts.project=(counts.project||0)+1;
   });
-  const items=[...map.values()].sort((a,b)=>b.count-a.count);
-  if(projCount>0)items.push({key:'project',label:'Projects',count:projCount});
-  const maxC=Math.max(1,...items.map(x=>x.count));
-  box.innerHTML=items.map(it=>{
-    const ratio=Math.max(0.12,it.count/maxC).toFixed(2);
-    const unit=it.key==='project'?(it.count===1?'project':'projects'):(it.count===1?'snippet':'snippets');
-    return '<button type="button" class="lang-card" data-lang-key="'+escA(it.key)+'" data-lang-label="'+escA(it.label)+'">'
-      +'<span class="lang-ic"><img src="'+escA(mitIconUrl(it.key))+'" alt="" width="24" height="24" loading="lazy" data-fb="1"></span>'
-      +'<span class="lang-meta"><span class="lang-name">'+esc(it.label)+'</span><span class="lang-cnt mono">'+it.count+' '+unit+'</span></span>'
-      +'<span class="lang-ar" aria-hidden="true">→</span>'
-      +'<i class="lang-bar" style="--p:'+ratio+'"></i></button>';
+  const chip=(it,dup)=>{
+    const c=counts[it.key]||0;
+    return '<button type="button" class="lang-chip" data-lang-key="'+escA(it.key)+'" data-lang-label="'+escA(it.label)+'"'+(dup?' data-dup="1" tabindex="-1" aria-hidden="true"':'')+'>'
+      +'<img src="'+MIT_CDN+it.icon+'.svg" alt="" width="19" height="19" loading="lazy">'
+      +'<span>'+esc(it.label)+'</span>'
+      +(c?'<span class="lc-n mono">'+c+'</span>':'')
+      +'</button>';
+  };
+  box.innerHTML=SUPPORTED_LANGS.map((row,idx)=>{
+    const baseHtml=row.map(it=>chip(it,false)).join('');
+    const dupHtml=row.map(it=>chip(it,true)).join('');
+    return '<div class="lang-row r'+(idx+1)+'">'+baseHtml+dupHtml+'</div>';
   }).join('');
-  box.querySelectorAll('img[data-fb]').forEach(im=>{im.onerror=()=>{im.onerror=null;im.src=MIT_CDN+'document.svg'}});
 }
 $('lang-showcase').addEventListener('click',e=>{
-  const b=e.target.closest('.lang-card');if(!b)return;
+  const b=e.target.closest('.lang-chip');if(!b)return;
   const k=b.dataset.langKey,lbl=b.dataset.langLabel;
   const lf=$('lf');
   const hasOpt=[...lf.options].some(o=>o.value===k);
