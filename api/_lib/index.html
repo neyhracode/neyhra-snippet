@@ -85,15 +85,13 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;ma
 .sec{display:flex;justify-content:space-between;align-items:baseline;margin:22px 2px 10px}
 .sec a{cursor:pointer;color:var(--mu);font-size:12px}
 .sec a:hover{color:var(--tx)}
-/* Hero tagline hanya muncul via animasi */
-#hero-h1 {
+/* Hero tagline: animasi hanya saat buka web pertama (body.boot-reveal), tanpa kedip saat pindah halaman */
+body.booting #hero-h1 {
   opacity: 0;
   transform: translateY(14px);
-  will-change: opacity, transform;
 }
-
-.page.on #hero-h1 {
-  animation: heroTaglineIn 650ms cubic-bezier(.2,.7,.2,1) 180ms forwards;
+body.boot-reveal .page.on #hero-h1 {
+  animation: heroTaglineIn 650ms cubic-bezier(.2,.7,.2,1) 120ms both;
 }
 
 @keyframes heroTaglineIn {
@@ -118,7 +116,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;ma
   }
 }
 /* pages */
-.page{display:none}.page.on{display:block;animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.page{display:none}.page.on{display:block}
 h2.t{font-size:clamp(28px,4vw,44px);font-weight:800;letter-spacing:-.05em;line-height:1;margin:14px 2px 6px}
 .sub{color:var(--mu);margin:0 2px 16px}
 .tools{display:grid;grid-template-columns:1fr 180px;gap:10px;margin-bottom:10px}
@@ -426,12 +424,12 @@ html{scrollbar-width:thin;scrollbar-color:var(--ln) transparent}
 @keyframes fxDrift{from{transform:translate(0,0) scale(1)}to{transform:translate(-50px,40px) scale(1.15)}}
 @keyframes fxSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:no-preference){
-  .page.on .bento>.tile{animation:fxUp .55s cubic-bezier(.2,.7,.2,1) backwards}
-  .page.on .bento>.tile:nth-child(2){animation-delay:.05s}.page.on .bento>.tile:nth-child(3){animation-delay:.1s}
-  .page.on .bento>.tile:nth-child(4){animation-delay:.15s}.page.on .bento>.tile:nth-child(5){animation-delay:.2s}
-  .page.on .bento>.tile:nth-child(6){animation-delay:.25s}.page.on .bento>.tile:nth-child(7){animation-delay:.3s}
-  .page.on .bento>.tile:nth-child(8){animation-delay:.35s}.page.on .bento>.tile:nth-child(n+9){animation-delay:.4s}
-  .page.on .sec,.page.on .t,.page.on .sub{animation:fxUp .5s cubic-bezier(.2,.7,.2,1) backwards}
+  body.boot-reveal .page.on .bento>.tile{animation:fxUp .55s cubic-bezier(.2,.7,.2,1) backwards}
+  body.boot-reveal .page.on .bento>.tile:nth-child(2){animation-delay:.05s}body.boot-reveal .page.on .bento>.tile:nth-child(3){animation-delay:.1s}
+  body.boot-reveal .page.on .bento>.tile:nth-child(4){animation-delay:.15s}body.boot-reveal .page.on .bento>.tile:nth-child(5){animation-delay:.2s}
+  body.boot-reveal .page.on .bento>.tile:nth-child(6){animation-delay:.25s}body.boot-reveal .page.on .bento>.tile:nth-child(7){animation-delay:.3s}
+  body.boot-reveal .page.on .bento>.tile:nth-child(8){animation-delay:.35s}body.boot-reveal .page.on .bento>.tile:nth-child(n+9){animation-delay:.4s}
+  body.boot-reveal .page.on .sec,body.boot-reveal .page.on .t,body.boot-reveal .page.on .sub{animation:fxUp .5s cubic-bezier(.2,.7,.2,1) backwards}
   .hero::before{animation:fxDrift 14s ease-in-out infinite alternate}
   #theme.fx-spin{animation:fxSpin .6s var(--spring)}
 }
@@ -726,6 +724,7 @@ a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
 }
 
 /* Prevent horizontal jitter during directional page transitions without breaking position:sticky */
+html{scrollbar-gutter:stable}
 .wrap{overflow-x:clip}
 main{position:relative}
 
@@ -744,10 +743,7 @@ body.boot-ready .dock{
   opacity:1;transform:none;
   transition:opacity .55s var(--ease-expo) .18s,transform .75s var(--spring) .18s;
 }
-body.boot-ready .page.on{
-  opacity:1;
-  transition:opacity .4s ease .04s;
-}
+body.boot-ready .page.on{opacity:1}
 
 #boot{
   position:fixed;inset:0;z-index:99990;
@@ -861,17 +857,7 @@ body.boot-ready .page.on{
   100%{opacity:0;transform:scaleX(1)}
 }
 
-/* Eliminasi kedip (opacity:0 flash) saat pindah halaman setelah boot selesai */
-body.boot-settled .page.on,
-body.boot-settled .page.on .bento>.tile,
-body.boot-settled .page.on .sec,
-body.boot-settled .page.on .t,
-body.boot-settled .page.on .sub,
-body.boot-settled .page.on #hero-h1{
-  animation:none!important;
-  opacity:1!important;
-  transform:none!important;
-}
+/* Pindah halaman instan tanpa opacity-0 flash; hanya bar progres atas (#pt-bar) yang berjalan */
 
 /* ---------- C. MINOR MICRO-INTERACTIONS & POLISH ---------- */
 
@@ -1762,31 +1748,35 @@ function syncCanonical(path){
   if(!el){el=document.createElement('link');el.rel='canonical';document.head.appendChild(el)}
   el.href=location.origin+path;
 }
-let PT_BAR_T=0;
+let PT_BAR_T=0,PT_RAF=0;
 function triggerPtBar(){
   const bar=$('pt-bar');
   if(!bar||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  clearTimeout(PT_BAR_T);
+  clearTimeout(PT_BAR_T);cancelAnimationFrame(PT_RAF);
   bar.classList.remove('run');
-  void bar.offsetWidth;
-  bar.classList.add('run');
-  PT_BAR_T=setTimeout(()=>bar.classList.remove('run'),520);
+  PT_RAF=requestAnimationFrame(()=>{
+    PT_RAF=requestAnimationFrame(()=>{
+      bar.classList.add('run');
+      PT_BAR_T=setTimeout(()=>bar.classList.remove('run'),520);
+    });
+  });
 }
 function show(p){
   if(p!=='new'&&editing!=null)exitEdit();
   if(p!=='profile')leaveUser();
   const prev=document.querySelector('.page.on');
   const changed=prev&&prev.id!==p;
+  if(changed)B.classList.remove('boot-reveal');
+  if(changed)window.scrollTo(0,0);
   document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id===p));
-  if(changed)triggerPtBar();
   const ti=TABS.indexOf(p==='detail'?'explore':p);if(ti>=0)setNav(ti);
-  window.scrollTo(0,0);
   document.title=titleFor(p);
   if(ROUTE_PUSH&&p!=='profile'){
     const np=pathFor(p);
     try{history.pushState({p},'',np)}catch(_){}
     syncCanonical(np);
   }
+  if(changed)triggerPtBar();
   if(p==='new'&&window.nsSyncSeg)requestAnimationFrame(window.nsSyncSeg);
 }
 function openById(id){
@@ -2856,7 +2846,7 @@ ROUTE_PUSH=true;
     if(reduce){
       boot.remove();
       B.classList.remove('booting');
-      B.classList.add('boot-ready','boot-settled');
+      B.classList.add('boot-ready');
     }else{
       const fill=document.getElementById('boot-fill');
       const pct=document.getElementById('boot-pct');
@@ -2869,11 +2859,8 @@ ROUTE_PUSH=true;
         if(pct)pct.textContent='100';
         boot.classList.add('exit');
         B.classList.remove('booting');
-        B.classList.add('boot-ready');
-        // Re-trigger hero tagline entrance cleanly right as curtain lifts
-        const h1=document.getElementById('hero-h1');
-        if(h1){h1.style.animation='none';void h1.offsetWidth;h1.style.removeProperty('animation')}
-        setTimeout(()=>{if(boot.parentNode)boot.remove();B.classList.add('boot-settled')},900);
+        B.classList.add('boot-ready','boot-reveal');
+        setTimeout(()=>{if(boot.parentNode)boot.remove();B.classList.remove('boot-reveal')},900);
       }
       function step(now){
         if(done)return;
