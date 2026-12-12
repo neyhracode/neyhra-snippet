@@ -717,8 +717,369 @@ body.dark .pal[data-p=kurogane]{--p1:#10131a;--p2:#1a1e27;--p3:#818cf8}
 a.pill{display:inline-block;text-decoration:none;color:var(--tx)}
 @media(prefers-reduced-motion:reduce){.pmenu,.pitem,.sx-thumb,.pal,.pal-bar i,.mdl.on,.mdl.on .mdl-box,.pr-av,.pr-item{transition:none!important;animation:none!important}}
 </style>
+<style id="motion-style">
+/* ===== MOTION SYSTEM: Swiss Editorial Opening, Page Transitions & Micro-Interactions ===== */
+:root{
+  --ease-expo:cubic-bezier(.16,1,.3,1);
+  --ease-curtain:cubic-bezier(.76,0,.24,1);
+  --ease-out-quint:cubic-bezier(.22,1,.36,1);
+}
+
+/* Prevent horizontal jitter during directional page transitions without breaking position:sticky */
+.wrap{overflow-x:clip}
+main{position:relative}
+
+/* ---------- A. WEB OPENING ANIMATION (#boot) ---------- */
+body.booting{overflow:hidden}
+body.booting header{opacity:0;transform:translateY(-10px)}
+body.booting .dock{opacity:0;transform:translateY(34px) scale(.94)}
+body.booting .page.on{opacity:0}
+body.booting .page.on #hero-h1,body.booting .page.on .bento>.tile,body.booting .page.on .ct>.tile,body.booting .page.on .sec,body.booting .page.on .t,body.booting .page.on .sub,body.booting .page.on .tools,body.booting .page.on .legal{animation:none!important;opacity:0;transform:translateY(16px)}
+
+body.boot-ready header{
+  opacity:1;transform:none;
+  transition:opacity .55s var(--ease-expo) .06s,transform .65s var(--ease-expo) .06s;
+}
+body.boot-ready .dock{
+  opacity:1;transform:none;
+  transition:opacity .55s var(--ease-expo) .18s,transform .75s var(--spring) .18s;
+}
+body.boot-ready .page.on{
+  opacity:1;
+  transition:opacity .4s ease .04s;
+}
+
+#boot{
+  position:fixed;inset:0;z-index:99990;
+  background:var(--bg);color:var(--tx);
+  display:flex;align-items:center;justify-content:center;
+  padding:24px;
+  clip-path:inset(0 0 0 0);
+  transition:clip-path .68s var(--ease-curtain);
+  will-change:clip-path;
+  user-select:none;-webkit-user-select:none;
+}
+#boot.exit{
+  clip-path:inset(0 0 100% 0);
+  pointer-events:none;
+}
+#boot.exit .boot-core{
+  transform:translateY(-26px) scale(.97);
+  opacity:0;
+  transition:transform .48s var(--ease-curtain),opacity .36s ease;
+}
+#boot.exit .boot-corners{
+  opacity:0;
+  transition:opacity .28s ease;
+}
+
+/* Subtle Swiss registration corners */
+.boot-corners{position:absolute;inset:20px;pointer-events:none}
+.boot-corners i{
+  position:absolute;width:14px;height:14px;
+  border-color:var(--ln);border-style:solid;border-width:0;
+  opacity:0;animation:bootCorner .45s var(--ease-expo) .08s forwards;
+}
+.boot-corners i:nth-child(1){top:0;left:0;border-top-width:1px;border-left-width:1px}
+.boot-corners i:nth-child(2){top:0;right:0;border-top-width:1px;border-right-width:1px}
+.boot-corners i:nth-child(3){bottom:0;left:0;border-bottom-width:1px;border-left-width:1px}
+.boot-corners i:nth-child(4){bottom:0;right:0;border-bottom-width:1px;border-right-width:1px}
+@keyframes bootCorner{from{opacity:0;transform:scale(.75)}to{opacity:1;transform:none}}
+
+.boot-core{
+  width:min(360px,100%);
+  display:flex;flex-direction:column;align-items:center;gap:18px;
+}
+.boot-brand{
+  display:flex;align-items:center;gap:14px;
+}
+.boot-mark{
+  width:46px;height:46px;border-radius:13px;
+  background:var(--ac);color:var(--ac-t);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 1px var(--ln),0 14px 32px -12px var(--shadow);
+  opacity:0;transform:scale(.68) rotate(-8deg);
+  animation:bootMark .6s var(--spring) .05s forwards;
+}
+.boot-mark svg{width:30px;height:30px;overflow:visible}
+.boot-mark .bm-doc{
+  opacity:0;transform-origin:center;transform:scale(.88);
+  animation:bootDoc .38s var(--ease-expo) .18s forwards;
+}
+.boot-mark .bm-code{
+  stroke-dasharray:60;stroke-dashoffset:60;
+  animation:bootDraw .52s var(--ease-expo) .26s forwards;
+}
+.boot-mark .bm-line{
+  stroke-dasharray:40;stroke-dashoffset:40;
+  animation:bootDraw .42s var(--ease-expo) .42s forwards;
+}
+@keyframes bootMark{to{opacity:1;transform:none}}
+@keyframes bootDoc{to{opacity:1;transform:none}}
+@keyframes bootDraw{to{stroke-dashoffset:0}}
+
+.boot-title-mask{overflow:hidden;padding:2px 0}
+.boot-title{
+  font-size:26px;font-weight:800;letter-spacing:-.045em;line-height:1.1;
+  transform:translateY(110%);opacity:0;
+  animation:bootText .62s var(--ease-expo) .16s forwards;
+}
+.boot-title b{font-weight:300;color:var(--mu)}
+@keyframes bootText{to{transform:none;opacity:1}}
+
+.boot-track{
+  width:100%;height:2px;background:var(--ln);border-radius:99px;overflow:hidden;
+  opacity:0;animation:bootFade .3s ease .15s forwards;
+}
+.boot-fill{
+  height:100%;width:100%;background:var(--ac);border-radius:99px;
+  transform-origin:0 50%;transform:scaleX(0);
+}
+.boot-meta{
+  width:100%;display:flex;justify-content:space-between;align-items:center;
+  font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);
+  opacity:0;animation:bootFade .35s ease .22s forwards;
+}
+.boot-pct{color:var(--tx);font-weight:600;font-variant-numeric:tabular-nums}
+@keyframes bootFade{to{opacity:1}}
+
+/* ---------- B. DIRECTIONAL PAGE TRANSITIONS ---------- */
+#pt-bar{
+  position:fixed;top:0;left:0;right:0;height:2px;z-index:350;
+  background:var(--ac);
+  transform-origin:0 50%;transform:scaleX(0);opacity:0;
+  pointer-events:none;
+}
+#pt-bar.run{
+  animation:ptSweep .52s var(--ease-expo) forwards;
+}
+@keyframes ptSweep{
+  0%{opacity:1;transform:scaleX(0);transform-origin:0 50%}
+  55%{opacity:1;transform:scaleX(1);transform-origin:0 50%}
+  56%{opacity:1;transform:scaleX(1);transform-origin:100% 50%}
+  100%{opacity:0;transform:scaleX(0);transform-origin:100% 50%}
+}
+
+.page.leaving{
+  display:block!important;
+  position:absolute;left:0;right:0;top:calc(var(--pt-sy,0px) * -1);
+  pointer-events:none;z-index:1;
+  will-change:opacity,transform;
+}
+.page.leaving.pt-fwd{animation:ptOutFwd .22s var(--ease-out-quint) forwards}
+.page.leaving.pt-bwd{animation:ptOutBwd .22s var(--ease-out-quint) forwards}
+.page.leaving.pt-in{animation:ptOutIn .22s var(--ease-out-quint) forwards}
+.page.leaving.pt-out{animation:ptOutBack .22s var(--ease-out-quint) forwards}
+
+.page.on{position:relative;z-index:2}
+.page.on.pt-fwd{animation:ptInFwd .44s var(--ease-expo) .05s both}
+.page.on.pt-bwd{animation:ptInBwd .44s var(--ease-expo) .05s both}
+.page.on.pt-in{animation:ptInZoom .46s var(--ease-expo) .05s both}
+.page.on.pt-out{animation:ptInBack .42s var(--ease-expo) .05s both}
+
+@keyframes ptOutFwd{to{opacity:0;transform:translateX(-18px) scale(.99)}}
+@keyframes ptOutBwd{to{opacity:0;transform:translateX(18px) scale(.99)}}
+@keyframes ptOutIn{to{opacity:0;transform:scale(.975);filter:blur(2px)}}
+@keyframes ptOutBack{to{opacity:0;transform:translateY(12px) scale(.985)}}
+
+@keyframes ptInFwd{from{opacity:0;transform:translateX(22px) scale(.992)}to{opacity:1;transform:none}}
+@keyframes ptInBwd{from{opacity:0;transform:translateX(-22px) scale(.992)}to{opacity:1;transform:none}}
+@keyframes ptInZoom{from{opacity:0;transform:translateY(16px) scale(.982)}to{opacity:1;transform:none}}
+@keyframes ptInBack{from{opacity:0;transform:scale(1.015)}to{opacity:1;transform:none}}
+
+/* Staggered content cascade on active pages (Contact, Legal, Tools, Grid) */
+@media(prefers-reduced-motion:no-preference){
+  .page.on .ct>.tile{animation:fxUp .52s var(--ease-expo) backwards}
+  .page.on .ct>.tile:nth-child(2){animation-delay:.06s}
+  .page.on .ct>.tile:nth-child(3){animation-delay:.12s}
+  .page.on .ct>.tile:nth-child(4){animation-delay:.18s}
+  .page.on .tools{animation:fxUp .45s var(--ease-expo) .04s backwards}
+  .page.on .legal{animation:fxUp .5s var(--ease-expo) .06s backwards}
+  .page.on .back{animation:fxBackIn .4s var(--ease-expo) backwards}
+  .page.on .ct-credit,.page.on .home-note{animation:fxUp .5s var(--ease-expo) .22s backwards}
+  @keyframes fxBackIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+
+  /* Explore pagination / filter grid refresh */
+  #grid.grid-swap>.tile{animation:fxUp .38s var(--ease-expo) backwards}
+  #grid.grid-swap>.tile:nth-child(2){animation-delay:.03s}
+  #grid.grid-swap>.tile:nth-child(3){animation-delay:.06s}
+  #grid.grid-swap>.tile:nth-child(4){animation-delay:.09s}
+  #grid.grid-swap>.tile:nth-child(5){animation-delay:.12s}
+  #grid.grid-swap>.tile:nth-child(6){animation-delay:.15s}
+  #grid.grid-swap>.tile:nth-child(n+7){animation-delay:.18s}
+}
+
+/* ---------- C. MINOR MICRO-INTERACTIONS & POLISH ---------- */
+
+/* 1. Floating Swiss Toast Notification */
+#ns-toast{
+  position:fixed;top:18px;left:50%;z-index:400;
+  transform:translate(-50%,-18px) scale(.92);
+  opacity:0;pointer-events:none;
+  display:inline-flex;align-items:center;gap:8px;
+  padding:8px 15px 8px 11px;border-radius:99px;
+  background:var(--ac);color:var(--ac-t);
+  border:1px solid color-mix(in srgb,var(--ac-t) 14%,transparent);
+  box-shadow:0 14px 34px -10px var(--shadow);
+  font-size:12.5px;font-weight:600;letter-spacing:-.01em;
+  white-space:nowrap;max-width:calc(100vw - 32px);
+  transition:opacity .22s ease,transform .42s var(--spring);
+}
+#ns-toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
+#ns-toast svg{
+  width:15px;height:15px;flex:none;fill:none;stroke:currentColor;
+  stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;
+}
+#ns-toast svg path{stroke-dasharray:26;stroke-dashoffset:26}
+#ns-toast.on svg path{animation:toastCk .42s var(--ease-expo) .08s forwards}
+@keyframes toastCk{to{stroke-dashoffset:0}}
+
+/* 2. Tactile Ripple & Pop Feedback */
+.pill,.oauth,.pager button{position:relative;overflow:hidden}
+.fx-rip{
+  position:absolute;border-radius:50%;
+  background:currentColor;opacity:.16;pointer-events:none;
+  transform:scale(0);animation:fxRip .52s ease-out forwards;
+}
+@keyframes fxRip{to{transform:scale(1);opacity:0}}
+
+.fx-pop{animation:fxPop .38s var(--spring)}
+@keyframes fxPop{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+
+/* 3. Directional Hover Nudges & Interactive Links */
+.back{display:inline-flex;align-items:center;gap:4px;transition:color .18s,transform .3s var(--spring)}
+.back:hover{transform:translateX(-4px)}
+.sec a{display:inline-flex;align-items:center;gap:4px;transition:color .18s,transform .3s var(--spring)}
+.sec a:hover{transform:translateX(3px)}
+.ft-ln a,.ft-ln button{transition:border-color .18s,color .18s,transform .32s var(--spring),background-color .18s}
+.ft-ln a:hover,.ft-ln button:hover{transform:translateY(-2px)}
+.ft-ln a:active,.ft-ln button:active{transform:scale(.92)}
+.ft-ln a svg,.ft-ln button svg{transition:transform .32s var(--spring)}
+.ft-ln a:hover svg,.ft-ln button:hover svg{transform:scale(1.1)}
+.me img,.me .av{transition:transform .35s var(--spring)}
+.pbtn:hover .me img,.pbtn:hover .me .av{transform:scale(1.08)}
+
+/* 4. Card, Stat Tile, Tag & Input Micro-Polish */
+.card{transition:border-color .2s,transform .32s var(--spring),box-shadow .28s ease}
+.card:hover{border-color:var(--tx);transform:translateY(-3px);box-shadow:0 12px 28px -18px var(--shadow)}
+.card:active{transform:translateY(-1px) scale(.992)}
+.card h3{transition:transform .3s var(--ease-expo)}
+.card:hover h3{transform:translateX(2px)}
+.card .row .mono{transition:color .2s,transform .3s var(--spring)}
+.card:hover .row .mono{color:var(--tx);transform:translateX(-2px)}
+
+.tile.dark-tile{position:relative;overflow:hidden}
+.tile.dark-tile::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(120deg,transparent 30%,color-mix(in srgb,var(--ac-t) 10%,transparent) 50%,transparent 70%);
+  transform:translateX(-120%);transition:transform .75s var(--ease-expo);
+}
+.tile.dark-tile:hover::before{transform:translateX(120%)}
+
+.tag{transition:color .18s,border-color .18s,transform .28s var(--spring)}
+.tag:hover{transform:translateY(-1px)}
+
+.in{transition:border-color .18s,box-shadow .28s var(--ease-expo),background-color .2s}
+.in:focus{border-color:var(--tx);box-shadow:0 0 0 3px color-mix(in srgb,var(--tx) 10%,transparent)}
+
+.oauth{transition:border-color .18s,transform .28s var(--spring),background-color .18s}
+.oauth:hover{transform:translateY(-1px);background:var(--s2)}
+.oauth:active{transform:scale(.98)}
+
+.pager button{transition:border-color .18s,background-color .18s,color .18s,transform .28s var(--spring)}
+.pager button:hover:not(:disabled){transform:translateY(-1px)}
+.pager button:active:not(:disabled){transform:scale(.94)}
+.pager button.on{animation:fxPop .32s var(--spring)}
+
+/* 5. Segmented Control (#mode) Sliding Thumb + Mode Switch Reveal */
+.seg{position:relative}
+.seg .seg-thumb{
+  position:absolute;top:3px;bottom:3px;left:3px;border-radius:99px;
+  background:var(--ac);pointer-events:none;z-index:0;
+  transition:transform .42s var(--spring),width .42s var(--spring);
+}
+.seg button{position:relative;z-index:1;transition:color .22s}
+.seg.has-thumb button.on{background:transparent;color:var(--ac-t)}
+.mode-in{animation:fxUp .34s var(--ease-expo) both}
+
+/* 6. Code Box & IDE Micro-Animations */
+pre.cd{transition:font-size .18s var(--ease-expo)}
+.cl{transition:background-color .2s}
+.cl .n{transition:color .15s}
+.cl .n:hover{color:var(--tx)}
+.cl.hl-pulse,.cl.hl-pulse .n{animation:linePulse .9s var(--ease-expo)}
+@keyframes linePulse{
+  0%{background:color-mix(in srgb,var(--ac) 30%,transparent)}
+  100%{background:rgba(250,204,21,.25)}
+}
+.itab{transition:background-color .18s,color .18s,border-color .18s;animation:itabIn .28s var(--ease-expo) backwards}
+@keyframes itabIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.tr{transition:background-color .15s,border-color .15s,padding-left .2s}
+.ide-fade{animation:ideFade .24s var(--ease-expo)}
+@keyframes ideFade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* 7. Scroll Reveal (Below-the-Fold) */
+@media(prefers-reduced-motion:no-preference){
+  .sr-wait{opacity:0;transform:translateY(16px)}
+  .sr-in{
+    opacity:1;transform:none;
+    transition:opacity .52s var(--ease-expo),transform .58s var(--ease-expo);
+    transition-delay:var(--sr-d,0ms);
+  }
+}
+
+/* 8. Smooth Theme & Palette Transition */
+body.theme-anim,body.theme-anim .tile,body.theme-anim .pill,body.theme-anim .in,body.theme-anim footer,body.theme-anim .dock .glass{
+  transition-property:background-color,border-color,color!important;
+  transition-duration:.34s!important;
+  transition-timing-function:ease!important;
+}
+
+/* 9. Strict Reduced Motion Support */
+@media(prefers-reduced-motion:reduce){
+  #boot,#pt-bar,.fx-rip{display:none!important}
+  body.booting{overflow:auto!important}
+  body.booting header,body.booting .dock,body.booting .page.on{opacity:1!important;transform:none!important}
+  .page.leaving{display:none!important}
+  .page.on,.page.on .ct>.tile,.page.on .tools,.page.on .legal,.page.on .back,#grid.grid-swap>.tile,
+  .fx-pop,.mode-in,.itab,.ide-fade,.cl.hl-pulse,#ns-toast svg path{animation:none!important}
+  .sr-wait{opacity:1!important;transform:none!important}
+  .card,.back,.sec a,.ft-ln a,.ft-ln button,.tag,.oauth,.pager button,.seg .seg-thumb,pre.cd,#ns-toast{transition:none!important}
+}
+</style>
 </head>
 <body>
+<script>
+(function(){
+  try{
+    var b=document.body,m=localStorage.getItem('nh-theme')||'system',p=localStorage.getItem('nh-pal');
+    var dk=m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme:dark)').matches);
+    if(dk)b.classList.add('dark');
+    if(p&&p!=='default')b.dataset.pal=p;
+    if(!matchMedia('(prefers-reduced-motion:reduce)').matches)b.classList.add('booting');
+  }catch(_){}
+})();
+</script>
+<div id="boot" aria-hidden="true">
+  <div class="boot-corners"><i></i><i></i><i></i><i></i></div>
+  <div class="boot-core">
+    <div class="boot-brand">
+      <div class="boot-mark">
+        <svg viewBox="0 0 64 64" fill="none">
+          <path class="bm-doc" d="M16 10H40L50 20V54H16Z" fill="currentColor"/>
+          <path class="bm-doc" d="M40 10V20H50Z" fill="var(--ac)" opacity=".2"/>
+          <path class="bm-code" d="M29 24L22 31L29 38M35 24L42 31L35 38" stroke="var(--ac)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="bm-line" d="M22 45H42M22 50H33" stroke="var(--ac)" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="boot-title-mask"><div class="boot-title">Neyhra<b>Snippet</b></div></div>
+    </div>
+    <div class="boot-track"><div class="boot-fill" id="boot-fill"></div></div>
+    <div class="boot-meta mono"><span>SNIPPET LIBRARY — 001</span><span class="boot-pct" id="boot-pct">000</span></div>
+  </div>
+</div>
+<div id="pt-bar" aria-hidden="true"></div>
+<div id="ns-toast" role="status" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="ns-toast-t"></span></div>
 <div class="mdl" id="mdl" role="dialog" aria-modal="true" aria-labelledby="mdl-t">
   <div class="mdl-box">
     <h3 id="mdl-t">Sign in</h3>
@@ -1437,10 +1798,39 @@ function syncCanonical(path){
   if(!el){el=document.createElement('link');el.rel='canonical';document.head.appendChild(el)}
   el.href=location.origin+path;
 }
+const PT_ORD={home:0,explore:1,new:2,contact:3,privacy:4,terms:5};
+let PT_TIMER=0,PT_IN_TIMER=0;
+function ptDir(from,to){
+  if(!from||from===to)return '';
+  if(to==='detail'||to==='profile'||to==='gate')return 'pt-in';
+  if(from==='detail'||from==='profile'||from==='gate')return 'pt-out';
+  const a=PT_ORD[from],b=PT_ORD[to];
+  if(a!=null&&b!=null)return b>a?'pt-fwd':'pt-bwd';
+  return 'pt-fwd';
+}
 function show(p){
   if(p!=='new'&&editing!=null)exitEdit();
   if(p!=='profile')leaveUser();
+  const prev=document.querySelector('.page.on');
+  const next=$(p);
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const dir=!reduce&&prev&&next&&prev!==next?ptDir(prev.id,p):'';
+  clearTimeout(PT_TIMER);clearTimeout(PT_IN_TIMER);
+  document.querySelectorAll('.page').forEach(x=>{
+    x.classList.remove('leaving','pt-fwd','pt-bwd','pt-in','pt-out');
+    x.style.removeProperty('--pt-sy');
+  });
+  const sy=window.scrollY||document.documentElement.scrollTop||0;
   document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id===p));
+  if(dir){
+    prev.style.setProperty('--pt-sy',sy+'px');
+    prev.classList.add('leaving',dir);
+    next.classList.add(dir);
+    const bar=$('pt-bar');
+    if(bar){bar.classList.remove('run');void bar.offsetWidth;bar.classList.add('run')}
+    PT_TIMER=setTimeout(()=>{prev.classList.remove('leaving',dir);prev.style.removeProperty('--pt-sy')},240);
+    PT_IN_TIMER=setTimeout(()=>{next.classList.remove(dir)},540);
+  }
   const ti=TABS.indexOf(p==='detail'?'explore':p);if(ti>=0)setNav(ti);
   window.scrollTo(0,0);
   document.title=titleFor(p);
@@ -1449,6 +1839,8 @@ function show(p){
     try{history.pushState({p},'',np)}catch(_){}
     syncCanonical(np);
   }
+  if(window.nsRefreshReveal)window.nsRefreshReveal(next);
+  if(p==='new'&&window.nsSyncSeg)requestAnimationFrame(window.nsSyncSeg);
 }
 function openById(id){
   const s=D.find(x=>x.id===id);
@@ -2503,6 +2895,229 @@ ROUTE_PUSH=true;
 
   const th=document.getElementById('theme');
   if(th)th.addEventListener('click',()=>{th.classList.remove('fx-spin');void th.offsetWidth;th.classList.add('fx-spin')});
+})();
+</script>
+<script id="motion-script">
+/* ===== MOTION CONTROLLER: Boot Intro, Toast, Ripple, Segmented Thumb, Scroll Reveal, Polish ===== */
+(function(){
+  const B=document.body;
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+  // --- 1. WEB OPENING ANIMATION (#boot) ---
+  const boot=document.getElementById('boot');
+  if(boot){
+    if(reduce){
+      boot.remove();
+      B.classList.remove('booting');
+      B.classList.add('boot-ready');
+    }else{
+      const fill=document.getElementById('boot-fill');
+      const pct=document.getElementById('boot-pct');
+      const DUR=780;
+      const t0=performance.now();
+      let done=false;
+      function finishBoot(){
+        if(done)return;done=true;
+        if(fill)fill.style.transform='scaleX(1)';
+        if(pct)pct.textContent='100';
+        boot.classList.add('exit');
+        B.classList.remove('booting');
+        B.classList.add('boot-ready');
+        // Re-trigger hero tagline entrance cleanly right as curtain lifts
+        const h1=document.getElementById('hero-h1');
+        if(h1){h1.style.animation='none';void h1.offsetWidth;h1.style.removeProperty('animation')}
+        setTimeout(()=>{if(boot.parentNode)boot.remove()},760);
+      }
+      function step(now){
+        if(done)return;
+        const k=Math.min(1,(now-t0)/DUR);
+        const eased=1-Math.pow(1-k,3);
+        if(fill)fill.style.transform='scaleX('+eased.toFixed(4)+')';
+        if(pct)pct.textContent=String(Math.round(eased*100)).padStart(3,'0');
+        if(k<1)requestAnimationFrame(step);
+        else setTimeout(finishBoot,90);
+      }
+      requestAnimationFrame(step);
+      // Allow instant skip on click or keypress, plus hard safety timeout
+      boot.addEventListener('pointerdown',finishBoot,{once:true});
+      addEventListener('keydown',finishBoot,{once:true});
+      setTimeout(finishBoot,2200);
+    }
+  }
+
+  // --- 2. FLOATING SWISS TOAST ---
+  const toastEl=document.getElementById('ns-toast');
+  const toastTxt=document.getElementById('ns-toast-t');
+  let toastT=0;
+  function showToast(msg){
+    if(!toastEl||!toastTxt||!msg)return;
+    clearTimeout(toastT);
+    toastTxt.textContent=msg;
+    toastEl.classList.remove('on');
+    void toastEl.offsetWidth;
+    toastEl.classList.add('on');
+    toastT=setTimeout(()=>toastEl.classList.remove('on'),1900);
+  }
+  window.nsToast=showToast;
+
+  // Hook into clipboard/action feedback buttons for automatic toast + pop
+  function popEl(el){
+    if(!el||reduce)return;
+    el.classList.remove('fx-pop');
+    void el.offsetWidth;
+    el.classList.add('fx-pop');
+  }
+  document.addEventListener('click',function(e){
+    const b=e.target.closest('button');
+    if(!b)return;
+    const id=b.id;
+    if(id==='copy'){popEl(b);showToast('Code copied to clipboard')}
+    else if(id==='ce'){popEl(b);showToast('Embed code copied')}
+    else if(id==='share-btn'){popEl(b);showToast('Snippet link copied')}
+    else if(id==='up-copy'){popEl(b);showToast('Profile link copied')}
+    else if(id==='ai-copy'){popEl(b);showToast('Explanation copied')}
+    else if(b.classList.contains('ai-cp')){popEl(b);showToast('Snippet copied')}
+    else if(b.textContent==='Bookmark'||b.textContent==='Bookmarked ✓'){
+      popEl(b);
+      setTimeout(()=>showToast(b.textContent.indexOf('✓')>-1?'Saved to bookmarks':'Removed from bookmarks'),10);
+    }else if(b.textContent==='Copy laporan'){popEl(b);showToast('Report copied')}
+    else if(b.id==='tl'||b.id==='tw'||b.id==='ide-wrap'){popEl(b)}
+  });
+
+  // Line number click -> pulse + toast
+  ['pre','ide-pre'].forEach(function(id){
+    const el=document.getElementById(id);
+    if(!el)return;
+    el.addEventListener('click',function(e){
+      const n=e.target.closest('.n');
+      if(!n)return;
+      const row=n.parentElement;
+      row.classList.remove('hl-pulse');
+      void row.offsetWidth;
+      row.classList.add('hl-pulse');
+      showToast('Line link copied');
+    });
+  });
+
+  // --- 3. TACTILE RIPPLE ON PILLS, OAUTH & PAGER BUTTONS ---
+  if(!reduce){
+    document.addEventListener('pointerdown',function(e){
+      if(e.button>0)return;
+      const b=e.target.closest('.pill:not(.ic),.oauth,.pager button:not(:disabled)');
+      if(!b||b.disabled)return;
+      const r=b.getBoundingClientRect();
+      const s=Math.max(r.width,r.height)*2.2;
+      const rip=document.createElement('span');
+      rip.className='fx-rip';
+      rip.style.cssText='width:'+s+'px;height:'+s+'px;left:'+(e.clientX-r.left-s/2)+'px;top:'+(e.clientY-r.top-s/2)+'px';
+      b.appendChild(rip);
+      setTimeout(()=>{if(rip.parentNode)rip.remove()},560);
+    },{passive:true});
+  }
+
+  // --- 4. SEGMENTED CONTROL (#mode) SLIDING THUMB + PANEL REVEAL ---
+  const seg=document.getElementById('mode');
+  if(seg){
+    const thumb=document.createElement('i');
+    thumb.className='seg-thumb';
+    seg.prepend(thumb);
+    seg.classList.add('has-thumb');
+    function syncSeg(){
+      const on=seg.querySelector('button.on')||seg.querySelector('button');
+      if(!on)return;
+      thumb.style.width=on.offsetWidth+'px';
+      thumb.style.transform='translateX('+(on.offsetLeft-3)+'px)';
+    }
+    seg.addEventListener('click',function(e){
+      const b=e.target.closest('button');
+      if(!b)return;
+      requestAnimationFrame(()=>{
+        syncSeg();
+        const target=document.getElementById(b.dataset.mode==='project'?'wp':'wc');
+        if(target&&!reduce){
+          target.classList.remove('mode-in');
+          void target.offsetWidth;
+          target.classList.add('mode-in');
+        }
+      });
+    });
+    if(window.ResizeObserver)new ResizeObserver(syncSeg).observe(seg);
+    window.nsSyncSeg=syncSeg;
+    syncSeg();
+  }
+
+  // --- 5. EXPLORE PAGINATION / FILTER GRID SWAP ANIMATION ---
+  const gridEl=document.getElementById('grid');
+  if(gridEl&&!reduce){
+    const pagerEl=document.getElementById('pager');
+    function animGrid(){
+      gridEl.classList.remove('grid-swap');
+      void gridEl.offsetWidth;
+      gridEl.classList.add('grid-swap');
+    }
+    if(pagerEl)pagerEl.addEventListener('click',function(e){
+      if(e.target.closest('button[data-pg]:not(:disabled)'))requestAnimationFrame(animGrid);
+    });
+    const lf=document.getElementById('lf');
+    if(lf)lf.addEventListener('change',()=>requestAnimationFrame(animGrid));
+  }
+
+  // --- 6. IDE FILE SWITCH FADE ---
+  const ideTree=document.getElementById('ide-tree');
+  const ideTabs=document.getElementById('ide-tabs');
+  const idePre=document.getElementById('ide-pre');
+  function fadeIde(){
+    if(!idePre||reduce)return;
+    idePre.classList.remove('ide-fade');
+    void idePre.offsetWidth;
+    idePre.classList.add('ide-fade');
+  }
+  if(ideTree)ideTree.addEventListener('click',e=>{if(e.target.closest('[data-file]'))requestAnimationFrame(fadeIde)});
+  if(ideTabs)ideTabs.addEventListener('click',e=>{if(e.target.closest('.itab')&&!e.target.closest('.x'))requestAnimationFrame(fadeIde)});
+
+  // --- 7. SMOOTH THEME & PALETTE SWITCH ---
+  let thAnimT=0;
+  function smoothTheme(){
+    if(reduce)return;
+    B.classList.add('theme-anim');
+    clearTimeout(thAnimT);
+    thAnimT=setTimeout(()=>B.classList.remove('theme-anim'),380);
+  }
+  const thBtn=document.getElementById('theme');
+  if(thBtn)thBtn.addEventListener('click',smoothTheme);
+  const sxMode=document.getElementById('sx-mode');
+  if(sxMode)sxMode.addEventListener('click',e=>{if(e.target.closest('button[data-m]'))smoothTheme()});
+  const sxPals=document.getElementById('sx-pals');
+  if(sxPals)sxPals.addEventListener('click',e=>{if(e.target.closest('.pal'))smoothTheme()});
+
+  // --- 8. SCROLL REVEAL (BELOW-THE-FOLD) ---
+  if(!reduce&&'IntersectionObserver' in window){
+    const io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(!en.isIntersecting)return;
+        en.target.classList.remove('sr-wait');
+        en.target.classList.add('sr-in');
+        io.unobserve(en.target);
+      });
+    },{threshold:0.08,rootMargin:'0px 0px -24px 0px'});
+
+    function observePage(root){
+      if(!root)return;
+      const targets=root.querySelectorAll('.how .tile,.home-note');
+      const vh=window.innerHeight;
+      targets.forEach(function(el,idx){
+        el.classList.remove('sr-wait','sr-in');
+        const r=el.getBoundingClientRect();
+        if(r.top>vh*0.92){
+          el.style.setProperty('--sr-d',Math.min(idx%4,3)*55+'ms');
+          el.classList.add('sr-wait');
+          io.observe(el);
+        }
+      });
+    }
+    window.nsRefreshReveal=observePage;
+    requestAnimationFrame(()=>observePage(document.querySelector('.page.on')));
+  }
 })();
 </script>
 </body>
