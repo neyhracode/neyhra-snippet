@@ -1051,6 +1051,14 @@ body[data-pad="centered"] footer{
   body[data-pad="tight"] footer,body[data-pad="centered"] footer{padding-left:0;padding-right:0}
 }
 
+
+/* Home stats stack (Total snippet, Kategori aktif, Total views) */
+.r3{grid-row:span 3}
+.stat-tile{min-height:102px;padding:16px 18px}
+.stat-tile .big{font-size:clamp(34px,3.2vw,46px)}
+@media(max-width:860px){.r3{grid-row:auto}.stat-tile.stat-wide{grid-column:span 2}}
+@media(max-width:520px){.stat-tile.stat-wide{grid-column:auto}}
+
 /* 9. Strict Reduced Motion Support */
 @media(prefers-reduced-motion:reduce){
   #boot,#pt-bar,.fx-rip{display:none!important}
@@ -1128,7 +1136,7 @@ body[data-pad="centered"] footer{
 <!-- HOME -->
 <section class="page" id="home">
   <div class="bento">
-    <div class="tile hero c3 r2">
+    <div class="tile hero c3 r3">
       <span class="lbl">Snippet library — 001</span>
       <div>
         <h1 id="hero-h1">Kumpulan snippet kode untuk developer.</h1>
@@ -1141,8 +1149,9 @@ body[data-pad="centered"] footer{
         </div>
       </div>
     </div>
-    <div class="tile dark-tile"><span class="lbl">Snippets</span><div class="big" id="stat-snip" style="margin-top:auto">0</div></div>
-    <div class="tile"><span class="lbl">Developers</span><div class="big" id="stat-dev" style="margin-top:auto">0</div></div>
+    <div class="tile dark-tile stat-tile"><span class="lbl">Total snippet</span><div class="big" id="stat-snip" style="margin-top:auto">0</div></div>
+    <div class="tile stat-tile"><span class="lbl">Kategori aktif</span><div class="big" id="stat-cat" style="margin-top:auto">0</div></div>
+    <div class="tile stat-tile stat-wide"><span class="lbl">Total views</span><div class="big" id="stat-views" style="margin-top:auto">—</div></div>
   </div>
   <div class="sec"><span class="lbl">Latest snippets</span><a data-go="explore">View all →</a></div>
   <div class="bento" id="latest"></div>
@@ -1962,7 +1971,10 @@ const renderLatest=()=>{
   const all=byNew();
   $('latest').innerHTML=all.length?all.slice(0,HN).map((s,i)=>card(s,i,i===0)).join(''):'<div class="empty">Belum ada snippet. Jadilah yang pertama publish!</div>';
   $('stat-snip').textContent=D.length;
-  $('stat-dev').textContent=new Set(D.map(x=>x.by)).size;
+  const _cats=new Set();
+  D.forEach(x=>{if(x.l)_cats.add(String(x.l).trim().toLowerCase());if(x.files)_cats.add('project')});
+  if($('stat-cat'))$('stat-cat').textContent=_cats.size;
+  if($('stat-views'))$('stat-views').textContent=VIEWS_ON?fmtN(D.reduce((a,x)=>a+(VIEWS[x.id]||0),0)):'—';
 };renderLatest();
 const PER=12; // snippet per halaman di Explore
 let EP=Math.max(1,parseInt(new URLSearchParams(location.search).get('page'),10)||1);
@@ -2902,11 +2914,13 @@ ROUTE_PUSH=true;
   }
 
   if(!reduce){
-    ['stat-snip','stat-dev'].forEach(id=>{
+    ['stat-snip','stat-cat','stat-views'].forEach(id=>{
       const el=document.getElementById(id);if(!el)return;
       let busy=false;
       new MutationObserver(()=>{
-        if(busy)return;const to=parseInt(el.textContent.replace(/\D/g,''),10);
+        if(busy)return;const raw=el.textContent.trim();
+        if(!/^\d+$/.test(raw))return;
+        const to=parseInt(raw,10);
         if(!to||to<2)return;busy=true;const t0=performance.now(),D=900;
         (function f(t){const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);
           el.textContent=Math.round(to*e);
