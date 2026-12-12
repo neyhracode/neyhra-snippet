@@ -1027,10 +1027,12 @@ body[data-bg="motion"] #bg-canvas{display:block}
 /* Settings layout: Tema & Padding sejajar 2 kolom, Latar belakang penuh agar label tidak keluar dari pill */
 #smdl .mdl-box.wide{width:min(800px,100%)}
 .sx-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.sx-row .sx-sec.full{grid-column:1/-1}
 .sx-seg{grid-template-columns:repeat(3,minmax(0,1fr))}
-.sx-seg button{min-width:0;padding:8px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:640px){.sx-row{grid-template-columns:1fr}.sx-row .sx-sec.full{grid-column:auto}}
+.sx-seg.col2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sx-seg.col2 .sx-thumb{width:calc((100% - 6px)/2)}
+.sx-seg button{min-width:0;padding:8px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-height:760px) and (min-width:561px){#smdl .sx-seg button{flex-direction:column!important;gap:3px;padding:6px 4px;font-size:11.5px}}
+@media(max-width:640px){.sx-row{grid-template-columns:1fr}}
 
 /* Padding / Layout density modes (Rapat / Standar / Tengah) */
 .wrap{transition:padding .3s var(--ease-expo),max-width .3s var(--ease-expo)}
@@ -1138,6 +1140,8 @@ body[data-pad="centered"] footer{
     b.dataset.bg=(bg==='off'||bg==='static'||bg==='motion')?bg:'motion';
     var pd=localStorage.getItem('nh-pad');
     if(pd==='tight'||pd==='centered')b.dataset.pad=pd;
+    var lg=localStorage.getItem('nh-lang');
+    document.documentElement.lang=(lg==='en'||lg==='id')?lg:'id';
     if(!matchMedia('(prefers-reduced-motion:reduce)').matches)b.classList.add('booting');
   }catch(_){}
 })();
@@ -1546,11 +1550,16 @@ body[data-pad="centered"] footer{
           <button type="button" data-pad="default" role="radio"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>Standar</button>
           <button type="button" data-pad="centered" role="radio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14M21 5v14"/><rect x="7" y="5" width="10" height="14" rx="2"/></svg>Tengah</button>
         </div></div>
-      <div class="sx-sec full"><span class="lbl">Latar belakang</span>
+      <div class="sx-sec"><span class="lbl" id="lbl-bg">Latar belakang</span>
         <div class="sx-seg" id="sx-bg" role="radiogroup"><i class="sx-thumb"></i>
           <button type="button" data-bg="off" role="radio"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M6.3 6.3l11.4 11.4"/></svg>Mati</button>
           <button type="button" data-bg="static" role="radio"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M12 3v18"/></svg>Blueprint</button>
           <button type="button" data-bg="motion" role="radio"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="16" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="18" cy="15" r="2"/><path d="M7.5 14.5l3.5-6M13.6 8.4l3.2 5"/></svg>Konstelasi</button>
+        </div></div>
+      <div class="sx-sec"><span class="lbl" id="lbl-lang">Bahasa</span>
+        <div class="sx-seg col2" id="sx-lang" role="radiogroup"><i class="sx-thumb"></i>
+          <button type="button" data-lg="id" role="radio"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Indonesia</button>
+          <button type="button" data-lg="en" role="radio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M9 4v2m-3 0c0 4 2 7 6 9m-4-2c2-2 3-4 4-7"/><path d="M13 20l4-10 4 10M14.5 16.5h5"/></svg>English</button>
         </div></div>
     </div>
     <div class="sx-sec"><span class="lbl">Palet warna <span class="sx-hint">· 60 · 30 · 10</span></span>
@@ -2075,18 +2084,21 @@ let LANG_COUNTS={};
 function setLangSpec(it){
   const nm=$('ls-name'),ex=$('ls-ext'),sb=$('ls-sub');
   if(!nm||!ex||!sb)return;
+  const isEn=document.documentElement.lang==='en';
   if(!it){
     const act=Object.keys(LANG_COUNTS).length;
-    nm.textContent=SUPPORTED_LANGS.length+' Bahasa';
+    nm.textContent=SUPPORTED_LANGS.length+(isEn?' Languages':' Bahasa');
     ex.textContent='VS Code';
-    sb.textContent=act?act+' aktif · klik untuk filter':'Arahkan atau klik ikon';
+    sb.textContent=act?(act+(isEn?' active · click to filter':' aktif · klik untuk filter')):(isEn?'Hover or click an icon':'Arahkan atau klik ikon');
     return;
   }
   const c=LANG_COUNTS[it.key]||0;
   nm.textContent=it.label;
   ex.textContent=it.ext;
-  sb.textContent=c?(c+(it.key==='project'?' project':' snippet')+' tersedia'):'Didukung · siap dipakai';
+  if(isEn)sb.textContent=c?(c+' '+(it.key==='project'?(c===1?'project':'projects'):(c===1?'snippet':'snippets'))+' available'):'Supported · ready to use';
+  else sb.textContent=c?(c+(it.key==='project'?' proyek':' snippet')+' tersedia'):'Didukung · siap dipakai';
 }
+window.nsSyncLangSpec=()=>setLangSpec(null);
 function renderLangShowcase(){
   const box=$('lang-showcase');if(!box)return;
   LANG_COUNTS={};
@@ -2476,13 +2488,34 @@ const TAGLINES=[
   'Borrow brilliance. Return the favor.',
   'Welcome to the good part, {n}.'
 ];
+const TAGLINES_ID=[
+  'Kode bagus layak dibagikan.',
+  'Snippet dibuat untuk saling bantu.',
+  'Salin, ubah, rilis — ulangi.',
+  'Bug itu mungkin sudah ada solusinya.',
+  'Tempel dulu, pahami sambil jalan.',
+  'Kode lebih bermanfaat saat dibagikan.',
+  'Ambil snippet ini. Kami izinkan.',
+  'Potongan kecil. Proyek besar.',
+  'Solusimu tinggal sekali tempel.',
+  'Tulis sekali, bantu ribuan developer.',
+  'Setiap pro pernah mulai dari copy-paste.',
+  'Dari editor kami ke editormu.',
+  'Bagikan ide, bukan cuma baris kode.',
+  'Kode terbaik adalah kode yang dibagikan.',
+  'Hemat sejam. Bagikan satu snippet.',
+  'Selamat datang kembali, {n}.'
+];
 function paintHero(){
   const h=$('hero-h1');if(!h)return;
+  const isEn=document.documentElement.lang==='en';
+  const pool=isEn?TAGLINES:TAGLINES_ID;
   const first=(typeof ME!=='undefined'&&ME&&ME.name)?(ME.name.trim().split(/\s+/)[0]):'';
-  let t=TAGLINES[Math.floor(Math.random()*TAGLINES.length)];
-  if(t.indexOf('{n}')>-1&&!first)t='Good code deserves good company.';
+  let t=pool[Math.floor(Math.random()*pool.length)];
+  if(t.indexOf('{n}')>-1&&!first)t=pool[0];
   h.textContent=t.replace('{n}',first);
 }
+window.nsPaintHero=paintHero;
 try{paintHero()}catch(_){}
 
 // ===== AUTH (Google / GitHub) =====
@@ -3561,6 +3594,279 @@ ROUTE_PUSH=true;
     });
   }
   syncPad();
+
+
+  // --- 11. BILINGUAL UI SWITCHER (Indonesia / English) ---
+  const sxLang=document.getElementById('sx-lang');
+  const LANGS=['id','en'];
+  let curLang='id';
+  try{const s=localStorage.getItem('nh-lang');if(LANGS.indexOf(s)>-1)curLang=s}catch(_){}
+
+  const I18N={
+    id:{
+      boot:'PUSTAKA SNIPPET — 001',
+      signin:'Masuk',themeTip:'Ganti tema',
+      mdlT:'Masuk',mdlP:'Masuk untuk memublikasikan snippet atas namamu.',mdlG:'Lanjutkan dengan Google',mdlGh:'Lanjutkan dengan GitHub',mdlX:'Batal',
+      dock:['Beranda','Jelajahi','Buat'],
+      heroLbl:'Pustaka snippet — 001',
+      heroP:'Kumpulan kode, ide, dan temuan kecil. Dibagikan para developer, siap dipakai untuk proyekmu berikutnya.',
+      btnNew:'+ Buat snippet',btnExp:'Jelajahi pustaka →',btnExp2:'Jelajahi snippet →',
+      stSnip:'Total snippet',stCat:'Kategori aktif',stViews:'Total tayangan',
+      secLatest:'Snippet terbaru',viewAll:'Lihat semua →',secHow:'Cara kerja',
+      how:[
+        ['Cari','Jelajahi snippet berdasarkan judul, bahasa, atau tag—dari helper kecil hingga proyek lengkap.'],
+        ['Salin & pakai','Salin kodenya, unduh sebagai file, atau minta AI menjelaskan cara kerjanya.'],
+        ['Bagikan','Masuk dan publikasikan kodemu agar developer lain bisa ikut memakainya.'],
+        ['Tetap rapi','Konten 18+ ditandai NSFW dan hanya bisa dilihat setelah masuk.']
+      ],
+      ctaLbl:'Mulai sekarang',ctaH:'Punya kode berguna? Bagikan ke developer lain.',
+      homeNote:'NeyhraSnippet hanya menyediakan alat dan tempat berbagi kode. Isi snippet menjadi tanggung jawab penggunanya.<br>Dengan memakai situs ini, kamu menyetujui <button class="lnk" type="button" data-go="terms">Ketentuan Layanan</button> dan <button class="lnk" type="button" data-go="privacy">Kebijakan Privasi</button> kami.',
+      expT:'Jelajahi',expSub:'Temukan apa yang sedang dibangun, dipelajari, dan dibagikan komunitas.',
+      expQ:'Cari judul, deskripsi, tag, atau kode  (tekan / untuk cari)',
+      lfAll:'Semua bahasa',lfProj:'Proyek (folder)',lfMark:'Tersimpan',
+      newT:'Buat',newSub:'Bagikan kodemu ke komunitas.',
+      newType:'Tipe',mSingle:'Satu file',mProj:'Folder proyek',
+      fTitle:'Judul',fLang:'Bahasa',fDesc:'Deskripsi · opsional',fTags:'Tag · pisahkan koma',fEmail:'Email · opsional',fCode:'Kode',fFiles:'File proyek',
+      pTitle:'cth. Fungsi debounce',pDesc:'Apa fungsi snippet ini?',pCode:'// tempel kodemu di sini...',
+      nsfwT:'Konten dewasa (NSFW)',nsfwS:'Snippet ini hanya bisa dilihat user yang sudah login. Tidak tampil di beranda/explore untuk pengunjung biasa.',
+      pfAdd:'+ File baru',pfUp:'Unggah folder',pfHint:'Gunakan jalur seperti src/index.js untuk membuat folder',
+      pubBtn:'Publikasikan snippet',pubCancel:'Batal',
+      ctT:'Hubungi kami',ctSub:'Ada pertanyaan, masukan, atau laporan penyalahgunaan? Hubungi lewat saluran di bawah.',
+      ctH:'Mari ngobrol.',ctP:'Ada pertanyaan, saran fitur, atau laporan snippet bermasalah? Pilih saluran yang paling nyaman buatmu.',
+      ctStat:'Biasanya dibalas dalam 1–2 hari',
+      ctEm:'Untuk pertanyaan & kerja sama',ctWa:'Chat cepat, jam kerja',ctGh:'Laporan bug & kontribusi',
+      ftPriv:'Privasi',ftTerms:'Ketentuan',
+      dtViews:'Tayangan',dtAi:'Jelaskan dengan AI',dtMeta:'Metadata',dtEmbed:'Sematkan',
+      dtEmbP:'Tempel kode ini di mana saja yang mendukung HTML.',dtEmbBtn:'Salin embed',
+      dtShare:'Bagikan',dtEdit:'Edit',dtCopy:'Salin kode',dtDl:'Unduh',dtClose:'Tutup',dtCopyS:'Salin',
+      kv:['Bahasa','File','Ekstensi','Baris','Ukuran','Dibuat','Jalur'],
+      sxT:'Pengaturan',sxTema:'Tema',sxPad:'Padding',sxBg:'Latar belakang',sxLang:'Bahasa',sxPal:'Palet warna',sxOut:'Keluar',
+      mDark:'Gelap',mLight:'Terang',mSys:'Sistem',
+      pTight:'Rapat',pDef:'Standar',pMid:'Tengah',
+      bOff:'Mati',bStat:'Blueprint',bMot:'Konstelasi',
+      pmProf:'Profil',pmSet:'Pengaturan',pmOut:'Keluar',
+      toast:{copy:'Kode disalin ke clipboard',ce:'Kode embed disalin',share:'Link snippet disalin',up:'Link profil disalin',ai:'Penjelasan disalin',bmOn:'Disimpan ke bookmark',bmOff:'Dihapus dari bookmark',line:'Link baris disalin',rp:'Laporan disalin'}
+    },
+    en:{
+      boot:'SNIPPET LIBRARY — 001',
+      signin:'Sign in',themeTip:'Toggle theme',
+      mdlT:'Sign in',mdlP:'Sign in to publish snippets under your name.',mdlG:'Continue with Google',mdlGh:'Continue with GitHub',mdlX:'Cancel',
+      dock:['Home','Explore','New'],
+      heroLbl:'Snippet library — 001',
+      heroP:'A collection of code, ideas, and little discoveries. Shared by developers, ready for your next project.',
+      btnNew:'+ Create snippet',btnExp:'Explore library →',btnExp2:'Explore snippets →',
+      stSnip:'Total snippets',stCat:'Active categories',stViews:'Total views',
+      secLatest:'Latest snippets',viewAll:'View all →',secHow:'How it works',
+      how:[
+        ['Find','Browse snippets by title, language, or tag, from tiny helpers to full projects.'],
+        ['Copy & use','Copy the code, download it as a file, or ask the AI to explain how it works.'],
+        ['Share','Sign in and publish your code so other developers can use it too.'],
+        ['Stay tidy','18+ content is marked NSFW and can only be viewed after signing in.']
+      ],
+      ctaLbl:'Get started',ctaH:'Got useful code? Share it with other developers.',
+      homeNote:'NeyhraSnippet only provides the tools and a place to share code. Snippet content is the responsibility of the people who publish it.<br>By using this site, you agree to our <button class="lnk" type="button" data-go="terms">Terms of Service</button> and <button class="lnk" type="button" data-go="privacy">Privacy Policy</button>.',
+      expT:'Explore',expSub:'Discover what the community is building, learning, and sharing.',
+      expQ:'Search title, description, tag, or code  (press / to search)',
+      lfAll:'All languages',lfProj:'Projects (folder)',lfMark:'Bookmarked',
+      newT:'Create',newSub:'Share your code with the community.',
+      newType:'Type',mSingle:'Single file',mProj:'Project folder',
+      fTitle:'Title',fLang:'Language',fDesc:'Description · optional',fTags:'Tags · comma separated',fEmail:'Email · optional',fCode:'Code',fFiles:'Project files',
+      pTitle:'e.g. Debounce function',pDesc:'What does this snippet do?',pCode:'// paste your code here...',
+      nsfwT:'Adult content (NSFW)',nsfwS:'This snippet is only visible to signed-in users and hidden from public listings.',
+      pfAdd:'+ New file',pfUp:'Upload folder',pfHint:'Use paths like src/index.js to create folders',
+      pubBtn:'Publish snippet',pubCancel:'Cancel',
+      ctT:'Get in touch',ctSub:'Questions, feedback, or want to report abuse? Reach out through any channel below.',
+      ctH:'Let’s talk.',ctP:'Have a question, feature request, or want to report a snippet? Pick the channel that works best for you.',
+      ctStat:'Usually replies in 1–2 days',
+      ctEm:'For inquiries & collaborations',ctWa:'Quick chat, business hours',ctGh:'Bug reports & contributions',
+      ftPriv:'Privacy',ftTerms:'Terms',
+      dtViews:'Views',dtAi:'Explain with AI',dtMeta:'Metadata',dtEmbed:'Embed',
+      dtEmbP:'Paste this anywhere HTML is supported.',dtEmbBtn:'Copy embed',
+      dtShare:'Share',dtEdit:'Edit',dtCopy:'Copy code',dtDl:'Download',dtClose:'Close',dtCopyS:'Copy',
+      kv:['Language','Files','Extension','Lines','Size','Created','Path'],
+      sxT:'Settings',sxTema:'Theme',sxPad:'Padding',sxBg:'Background',sxLang:'Language',sxPal:'Color palette',sxOut:'Logout',
+      mDark:'Dark',mLight:'Light',mSys:'System',
+      pTight:'Tight',pDef:'Default',pMid:'Centered',
+      bOff:'Off',bStat:'Blueprint',bMot:'Constellation',
+      pmProf:'Profile',pmSet:'Settings',pmOut:'Logout',
+      toast:{copy:'Code copied to clipboard',ce:'Embed code copied',share:'Snippet link copied',up:'Profile link copied',ai:'Explanation copied',bmOn:'Saved to bookmarks',bmOff:'Removed from bookmarks',line:'Line link copied',rp:'Report copied'}
+    }
+  };
+
+  function setBtnText(btn,txt){
+    if(!btn)return;
+    const svg=btn.querySelector('svg');
+    if(svg){
+      [...btn.childNodes].forEach(n=>{if(n.nodeType===3)n.remove()});
+      btn.appendChild(document.createTextNode(txt));
+    }else btn.textContent=txt;
+  }
+
+  function applyLang(lg,refreshHero){
+    curLang=LANGS.indexOf(lg)>-1?lg:'id';
+    document.documentElement.lang=curLang;
+    window.NS_LANG=curLang;
+    const t=I18N[curLang];
+
+    // Boot label
+    const bm=document.querySelector('#boot .boot-meta span:first-child');
+    if(bm)bm.textContent=t.boot;
+
+    // Header & login modal
+    const th=document.getElementById('theme');if(th)th.title=t.themeTip;
+    const si=document.getElementById('signin');if(si)si.textContent=t.signin;
+    const mt=document.getElementById('mdl-t');if(mt)mt.textContent=t.mdlT;
+    const mp=document.querySelector('#mdl .mdl-box p');if(mp)mp.textContent=t.mdlP;
+    setBtnText(document.getElementById('lg-google'),t.mdlG);
+    setBtnText(document.getElementById('lg-github'),t.mdlGh);
+    const mx=document.getElementById('mdl-close');if(mx)mx.textContent=t.mdlX;
+
+    // Dock tabs
+    document.querySelectorAll('#dock .tab').forEach((b,i)=>{if(t.dock[i])setBtnText(b,t.dock[i])});
+
+    // Home
+    const hLbl=document.querySelector('#home .hero .lbl');if(hLbl)hLbl.textContent=t.heroLbl;
+    const hP=document.querySelector('#home .hero p');if(hP)hP.textContent=t.heroP;
+    const hBtns=document.querySelectorAll('#home .hero .btns button');
+    if(hBtns[0])hBtns[0].textContent=t.btnNew;
+    if(hBtns[1])hBtns[1].textContent=t.btnExp;
+    const stLbls=document.querySelectorAll('#home .stat-tile .lbl');
+    if(stLbls[0])stLbls[0].textContent=t.stSnip;
+    if(stLbls[1])stLbls[1].textContent=t.stCat;
+    if(stLbls[2])stLbls[2].textContent=t.stViews;
+    const hSecs=document.querySelectorAll('#home .sec');
+    if(hSecs[0]){const l=hSecs[0].querySelector('.lbl'),a=hSecs[0].querySelector('a');if(l)l.textContent=t.secLatest;if(a)a.textContent=t.viewAll}
+    if(hSecs[1]){const l=hSecs[1].querySelector('.lbl');if(l)l.textContent=t.secHow}
+    document.querySelectorAll('#home .how>.tile:not(.cta)').forEach((tile,i)=>{
+      if(!t.how[i])return;
+      const h=tile.querySelector('h3'),p=tile.querySelector('p');
+      if(h)h.textContent=t.how[i][0];if(p)p.textContent=t.how[i][1];
+    });
+    const cta=document.querySelector('#home .how .cta');
+    if(cta){
+      const l=cta.querySelector('.lbl'),h=cta.querySelector('h3'),bs=cta.querySelectorAll('.btns button');
+      if(l)l.textContent=t.ctaLbl;if(h)h.textContent=t.ctaH;
+      if(bs[0])bs[0].textContent=t.btnNew;if(bs[1])bs[1].textContent=t.btnExp2;
+    }
+    const hn=document.querySelector('#home .home-note');
+    if(hn){
+      hn.innerHTML=t.homeNote;
+      hn.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+        const tgt=document.querySelector('footer [data-go="'+b.dataset.go+'"]');
+        if(tgt)tgt.click();
+      });
+    }
+
+    // Explore
+    const eT=document.querySelector('#explore h2.t'),eS=document.querySelector('#explore .sub'),eQ=document.getElementById('q');
+    if(eT)eT.textContent=t.expT;if(eS)eS.textContent=t.expSub;if(eQ)eQ.placeholder=t.expQ;
+    const lf=document.getElementById('lf');
+    if(lf){
+      const mapOpt={all:t.lfAll,project:t.lfProj,marked:t.lfMark};
+      [...lf.options].forEach((o,idx)=>{
+        if(mapOpt[o.value]){
+          o.textContent=mapOpt[o.value];
+          const dd=lf.closest('.dd');
+          if(dd){
+            const optEl=dd.querySelectorAll('.dd-opt .dd-t')[idx];
+            if(optEl)optEl.textContent=mapOpt[o.value];
+            if(lf.selectedIndex===idx){const txt=dd.querySelector('.dd-txt:not(.out-a)');if(txt)txt.textContent=mapOpt[o.value]}
+          }
+        }
+      });
+    }
+
+    // Create page
+    const nT=document.getElementById('new-t'),nS=document.getElementById('new-sub');
+    if(nT&&(nT.textContent==='Create'||nT.textContent==='Buat'))nT.textContent=t.newT;
+    if(nS&&(nS.textContent.indexOf('community')>-1||nS.textContent.indexOf('komunitas')>-1))nS.textContent=t.newSub;
+    const nType=document.querySelector('#new .form>.f:first-child .lbl');if(nType)nType.textContent=t.newType;
+    const mBtns=document.querySelectorAll('#mode button');
+    if(mBtns[0])mBtns[0].textContent=t.mSingle;if(mBtns[1])mBtns[1].textContent=t.mProj;
+    const lblMap={nt:t.fTitle,nl:t.fLang,nd:t.fDesc,ng:t.fTags,ne:t.fEmail,nc:t.fCode};
+    Object.keys(lblMap).forEach(k=>{const el=document.querySelector('label[for="'+k+'"]');if(el)el.textContent=lblMap[k]});
+    const wpL=document.querySelector('#wp>.lbl');if(wpL)wpL.textContent=t.fFiles;
+    const ntI=document.getElementById('nt');if(ntI)ntI.placeholder=t.pTitle;
+    const ndI=document.getElementById('nd');if(ndI)ndI.placeholder=t.pDesc;
+    const ncI=document.getElementById('nc');if(ncI)ncI.placeholder=t.pCode;
+    const chkSpan=document.querySelector('label[for="nn"]>span');
+    if(chkSpan){const sm=chkSpan.querySelector('small');if(chkSpan.firstChild&&chkSpan.firstChild.nodeType===3)chkSpan.firstChild.textContent=t.nsfwT;if(sm)sm.textContent=t.nsfwS}
+    const pfA=document.getElementById('pf-add'),pfU=document.getElementById('pf-up'),pfH=document.querySelector('.pb-hint');
+    if(pfA)pfA.textContent=t.pfAdd;if(pfU)pfU.textContent=t.pfUp;if(pfH)pfH.textContent=t.pfHint;
+    const pubB=document.getElementById('pub'),pubC=document.getElementById('pub-cancel');
+    if(pubB&&(pubB.textContent==='Publish snippet'||pubB.textContent==='Publikasikan snippet'))pubB.textContent=t.pubBtn;
+    if(pubC)pubC.textContent=t.pubCancel;
+
+    // Contact
+    const cT=document.querySelector('#contact h2.t'),cS=document.querySelector('#contact .sub');
+    if(cT)cT.textContent=t.ctT;if(cS)cS.textContent=t.ctSub;
+    const cH=document.querySelector('.ct-intro h3'),cP=document.querySelector('.ct-intro p'),cSt=document.querySelector('.ct-stat');
+    if(cH)cH.textContent=t.ctH;if(cP)cP.textContent=t.ctP;
+    if(cSt&&cSt.lastChild&&cSt.lastChild.nodeType===3)cSt.lastChild.textContent=t.ctStat;
+
+    // Detail static labels
+    const dVL=document.querySelector('#detail .dark-tile .lbl');if(dVL)dVL.textContent=t.dtViews;
+    const dAi=document.getElementById('ai-btn');if(dAi&&!dAi.classList.contains('busy'))dAi.textContent=t.dtAi;
+    const dSh=document.getElementById('share-btn');if(dSh)dSh.textContent=t.dtShare;
+    const dEd=document.getElementById('edit-btn');if(dEd)dEd.textContent=t.dtEdit;
+    const dCe=document.getElementById('ce');if(dCe)dCe.textContent=t.dtEmbBtn;
+    const dAc=document.getElementById('ai-copy');if(dAc)dAc.textContent=t.dtCopyS;
+    const dAx=document.getElementById('ai-close');if(dAx)dAx.textContent=t.dtClose;
+    document.querySelectorAll('#detail .kv span:first-child').forEach((sp,i)=>{if(t.kv[i])sp.textContent=t.kv[i]});
+
+    // Footer
+    const fPriv=document.querySelector('footer [data-go="privacy"]'),fTerms=document.querySelector('footer [data-go="terms"]');
+    if(fPriv)fPriv.textContent=t.ftPriv;if(fTerms)fTerms.textContent=t.ftTerms;
+
+    // Settings modal
+    const sxH=document.querySelector('#smdl h3');if(sxH)sxH.textContent=t.sxT;
+    const sxSecs=document.querySelectorAll('#smdl .sx-sec>.lbl');
+    if(sxSecs[0])sxSecs[0].textContent=t.sxTema;
+    if(sxSecs[1])sxSecs[1].textContent=t.sxPad;
+    const lBg=document.getElementById('lbl-bg');if(lBg)lBg.textContent=t.sxBg;
+    const lLg=document.getElementById('lbl-lang');if(lLg)lLg.textContent=t.sxLang;
+    const palL=document.querySelector('#smdl .sx-pals')?.parentElement?.querySelector('.lbl');
+    if(palL)palL.innerHTML=t.sxPal+' <span class="sx-hint">· 60 · 30 · 10</span>';
+    setBtnText(document.getElementById('sx-out'),t.sxOut);
+    setBtnText(document.querySelector('#sx-mode [data-m="dark"]'),t.mDark);
+    setBtnText(document.querySelector('#sx-mode [data-m="light"]'),t.mLight);
+    setBtnText(document.querySelector('#sx-mode [data-m="system"]'),t.mSys);
+    setBtnText(document.querySelector('#sx-pad [data-pad="tight"]'),t.pTight);
+    setBtnText(document.querySelector('#sx-pad [data-pad="default"]'),t.pDef);
+    setBtnText(document.querySelector('#sx-pad [data-pad="centered"]'),t.pMid);
+    setBtnText(document.querySelector('#sx-bg [data-bg="off"]'),t.bOff);
+    setBtnText(document.querySelector('#sx-bg [data-bg="static"]'),t.bStat);
+    setBtnText(document.querySelector('#sx-bg [data-bg="motion"]'),t.bMot);
+
+    // Account menu items (if signed in)
+    const pmp=document.querySelector('#pmenu [data-a="profile"] span');if(pmp)pmp.textContent=t.pmProf;
+    const pms=document.querySelector('#pmenu [data-a="settings"] span');if(pms)pms.textContent=t.pmSet;
+    const pmo=document.querySelector('#pmenu [data-a="logout"] span');if(pmo)pmo.textContent=t.pmOut;
+
+    // Sync #sx-lang segmented thumb
+    if(sxLang){
+      sxLang.style.setProperty('--i',LANGS.indexOf(curLang));
+      sxLang.querySelectorAll('button[data-lg]').forEach(b=>{
+        const on=b.dataset.lg===curLang;
+        b.classList.toggle('on',on);
+        b.setAttribute('aria-checked',on);
+      });
+    }
+    if(window.nsSyncLangSpec)window.nsSyncLangSpec();
+    if(window.nsSyncSeg)requestAnimationFrame(window.nsSyncSeg);
+    if(refreshHero&&window.nsPaintHero)window.nsPaintHero();
+  }
+
+  if(sxLang){
+    sxLang.addEventListener('click',function(e){
+      const b=e.target.closest('button[data-lg]');
+      if(!b)return;
+      const next=b.dataset.lg;
+      try{localStorage.setItem('nh-lang',next)}catch(_){}
+      applyLang(next,true);
+    });
+  }
+  applyLang(curLang,true);
 
 })();
 </script>
