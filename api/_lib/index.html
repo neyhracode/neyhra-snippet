@@ -1059,6 +1059,47 @@ body[data-pad="centered"] footer{
 @media(max-width:860px){.r3{grid-row:auto}.stat-tile.stat-wide{grid-column:span 2}}
 @media(max-width:520px){.stat-tile.stat-wide{grid-column:auto}}
 
+
+/* Language Showcase (Material Icon Theme - PKief) */
+.lang-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(190px,1fr));
+  gap:10px;
+}
+.lang-card{
+  position:relative;overflow:hidden;
+  background:var(--s);border:1px solid var(--ln);border-radius:var(--r);
+  padding:14px 16px;display:flex;align-items:center;gap:12px;
+  cursor:pointer;text-align:left;color:inherit;
+  transition:border-color .2s,transform .32s var(--spring),box-shadow .28s ease;
+}
+.lang-card:hover{
+  border-color:var(--tx);transform:translateY(-2px);
+  box-shadow:0 12px 26px -18px var(--shadow);
+}
+.lang-card:active{transform:scale(.985)}
+.lang-ic{
+  width:42px;height:42px;border-radius:11px;flex:none;
+  background:var(--s2);border:1px solid var(--ln);
+  display:flex;align-items:center;justify-content:center;
+  transition:border-color .2s,transform .35s var(--spring);
+}
+.lang-card:hover .lang-ic{border-color:var(--tx);transform:scale(1.06) rotate(-4deg)}
+.lang-ic img{width:24px;height:24px;display:block;object-fit:contain}
+.lang-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.lang-name{font-weight:700;font-size:14.5px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lang-cnt{font-size:11.5px;color:var(--mu)}
+.lang-ar{color:var(--mu);font-size:13px;flex:none;opacity:.55;transition:transform .3s var(--spring),color .2s,opacity .2s}
+.lang-card:hover .lang-ar{color:var(--tx);opacity:1;transform:translateX(3px)}
+.lang-bar{
+  position:absolute;left:0;right:0;bottom:0;height:2px;
+  background:var(--ac);opacity:.35;
+  transform-origin:0 50%;transform:scaleX(var(--p,0));
+  transition:opacity .25s,transform .6s var(--ease-expo);
+}
+.lang-card:hover .lang-bar{opacity:.9}
+@media(max-width:520px){.lang-grid{grid-template-columns:repeat(2,1fr)}.lang-card{padding:12px}.lang-ic{width:36px;height:36px}.lang-ic img{width:20px;height:20px}}
+
 /* 9. Strict Reduced Motion Support */
 @media(prefers-reduced-motion:reduce){
   #boot,#pt-bar,.fx-rip{display:none!important}
@@ -1153,6 +1194,8 @@ body[data-pad="centered"] footer{
     <div class="tile stat-tile"><span class="lbl">Kategori aktif</span><div class="big" id="stat-cat" style="margin-top:auto">0</div></div>
     <div class="tile stat-tile stat-wide"><span class="lbl">Total views</span><div class="big" id="stat-views" style="margin-top:auto">—</div></div>
   </div>
+  <div class="sec"><span class="lbl">Bahasa &amp; kategori</span><a data-go="explore">Filter di Explore →</a></div>
+  <div class="lang-grid" id="lang-showcase"></div>
   <div class="sec"><span class="lbl">Latest snippets</span><a data-go="explore">View all →</a></div>
   <div class="bento" id="latest"></div>
   <div class="sec"><span class="lbl">How it works</span></div>
@@ -1975,7 +2018,65 @@ const renderLatest=()=>{
   D.forEach(x=>{if(x.l)_cats.add(String(x.l).trim().toLowerCase());if(x.files)_cats.add('project')});
   if($('stat-cat'))$('stat-cat').textContent=_cats.size;
   if($('stat-views'))$('stat-views').textContent=VIEWS_ON?fmtN(D.reduce((a,x)=>a+(VIEWS[x.id]||0),0)):'—';
-};renderLatest();
+  renderLangShowcase();
+};
+const MIT_CDN='https://cdn.jsdelivr.net/npm/material-icon-theme@latest/icons/';
+const MIT_ICON={
+  javascript:'javascript',js:'javascript',
+  typescript:'typescript',ts:'typescript',
+  python:'python',py:'python',
+  html:'html',htm:'html',
+  css:'css',scss:'sass',sass:'sass',
+  json:'json',markdown:'markdown',md:'markdown',
+  php:'php',go:'go',rust:'rust',java:'java',
+  'c++':'cpp',cpp:'cpp',c:'c','c#':'csharp',csharp:'csharp',
+  ruby:'ruby',swift:'swift',kotlin:'kotlin',
+  bash:'console',shell:'console',sh:'console',
+  sql:'database',yaml:'yaml',yml:'yaml',
+  react:'react',jsx:'react',tsx:'react_ts',vue:'vue',
+  project:'folder-src',other:'document'
+};
+function mitIconUrl(key){
+  const slug=MIT_ICON[String(key||'').toLowerCase().trim()]||'document';
+  return MIT_CDN+slug+'.svg';
+}
+function renderLangShowcase(){
+  const box=$('lang-showcase');if(!box)return;
+  if(!D.length){box.innerHTML='';return}
+  const map=new Map();
+  let projCount=0;
+  D.forEach(s=>{
+    const label=String(s.l||'Other').trim()||'Other';
+    const key=String(s.k||label).trim().toLowerCase();
+    const cur=map.get(key)||{key,label,count:0};
+    cur.count++;
+    map.set(key,cur);
+    if(s.files)projCount++;
+  });
+  const items=[...map.values()].sort((a,b)=>b.count-a.count);
+  if(projCount>0)items.push({key:'project',label:'Projects',count:projCount});
+  const maxC=Math.max(1,...items.map(x=>x.count));
+  box.innerHTML=items.map(it=>{
+    const ratio=Math.max(0.12,it.count/maxC).toFixed(2);
+    const unit=it.key==='project'?(it.count===1?'project':'projects'):(it.count===1?'snippet':'snippets');
+    return '<button type="button" class="lang-card" data-lang-key="'+escA(it.key)+'" data-lang-label="'+escA(it.label)+'">'
+      +'<span class="lang-ic"><img src="'+escA(mitIconUrl(it.key))+'" alt="" width="24" height="24" loading="lazy" data-fb="1"></span>'
+      +'<span class="lang-meta"><span class="lang-name">'+esc(it.label)+'</span><span class="lang-cnt mono">'+it.count+' '+unit+'</span></span>'
+      +'<span class="lang-ar" aria-hidden="true">→</span>'
+      +'<i class="lang-bar" style="--p:'+ratio+'"></i></button>';
+  }).join('');
+  box.querySelectorAll('img[data-fb]').forEach(im=>{im.onerror=()=>{im.onerror=null;im.src=MIT_CDN+'document.svg'}});
+}
+$('lang-showcase').addEventListener('click',e=>{
+  const b=e.target.closest('.lang-card');if(!b)return;
+  const k=b.dataset.langKey,lbl=b.dataset.langLabel;
+  const lf=$('lf');
+  const hasOpt=[...lf.options].some(o=>o.value===k);
+  if(hasOpt){lf.value=k;$('q').value=''}
+  else{lf.value='all';$('q').value=lbl}
+  EP=1;renderGrid();show('explore');
+});
+renderLatest();
 const PER=12; // snippet per halaman di Explore
 let EP=Math.max(1,parseInt(new URLSearchParams(location.search).get('page'),10)||1);
 function pageList(n,c){ // [1,'…',4,5,6,'…',20]
