@@ -986,111 +986,47 @@ body.theme-anim,body.theme-anim .tile,body.theme-anim .pill,body.theme-anim .in,
 }
 
 
-/* ---------- D. PALETTE-REACTIVE BACKGROUNDS (Off / Static / Motion) ---------- */
+/* ---------- D. TWO DISTINCT PALETTE-REACTIVE BACKGROUNDS (Off / Static / Motion) ---------- */
 .wrap{position:relative;z-index:1}
 #bg-fx{
   position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
-  opacity:1;transition:opacity .35s ease;
 }
 body[data-bg="off"] #bg-fx{display:none}
 
-#bg-fx .bg-grid{
-  position:absolute;inset:-56px;
+/* 1) TETAP (Static): Swiss Architectural Blueprint & Coordinate Drafting Sheet */
+#bg-static{
+  position:absolute;inset:0;display:none;
+}
+body[data-bg="static"] #bg-static{display:block}
+#bg-static::before{
+  content:"";position:absolute;inset:0;
   background-image:
-    radial-gradient(circle at 0 0,color-mix(in srgb,var(--ac) 26%,transparent) 1.4px,transparent 1.5px),
+    linear-gradient(to right,color-mix(in srgb,var(--ac) 16%,transparent) 1px,transparent 1px),
+    linear-gradient(to bottom,color-mix(in srgb,var(--ac) 16%,transparent) 1px,transparent 1px),
     linear-gradient(to right,color-mix(in srgb,var(--tx) 6%,transparent) 1px,transparent 1px),
     linear-gradient(to bottom,color-mix(in srgb,var(--tx) 6%,transparent) 1px,transparent 1px);
-  background-size:96px 96px,48px 48px,48px 48px;
-  -webkit-mask-image:radial-gradient(ellipse 92% 84% at 50% 24%,#000 42%,transparent 100%);
-  mask-image:radial-gradient(ellipse 92% 84% at 50% 24%,#000 42%,transparent 100%);
+  background-size:192px 192px,192px 192px,48px 48px,48px 48px;
+  -webkit-mask-image:radial-gradient(ellipse 92% 86% at 50% 30%,#000 45%,transparent 100%);
+  mask-image:radial-gradient(ellipse 92% 86% at 50% 30%,#000 45%,transparent 100%);
+}
+#bg-static::after{
+  content:"";position:absolute;inset:0;
+  background-image:
+    radial-gradient(circle at 0 0,color-mix(in srgb,var(--ac) 42%,transparent) 1.6px,transparent 1.8px),
+    radial-gradient(ellipse 60% 45% at 88% 8%,color-mix(in srgb,var(--ac) 11%,transparent),transparent 70%),
+    radial-gradient(ellipse 50% 40% at 10% 92%,color-mix(in srgb,var(--tx) 6%,transparent),transparent 72%);
+  background-size:192px 192px,100% 100%,100% 100%;
 }
 
-#bg-fx .bg-orb{
-  position:absolute;border-radius:50%;pointer-events:none;will-change:transform;
+/* 2) BERGERAK (Motion): Interactive Kinetic Contour Waves + Code Constellation Canvas */
+#bg-canvas{
+  position:absolute;inset:0;width:100%;height:100%;display:none;
 }
-#bg-fx .bg-orb-a{
-  width:min(760px,95vw);height:min(760px,95vw);
-  top:-240px;right:-180px;
-  background:radial-gradient(circle,color-mix(in srgb,var(--ac) 13%,transparent) 0%,transparent 66%);
-}
-#bg-fx .bg-orb-b{
-  width:min(640px,85vw);height:min(640px,85vw);
-  bottom:-240px;left:-160px;
-  background:radial-gradient(circle,color-mix(in srgb,var(--tx) 7%,transparent) 0%,transparent 68%);
-}
-
-#bg-fx .bg-ring{
-  position:absolute;border-radius:50%;pointer-events:none;
-  border:1px solid color-mix(in srgb,var(--ac) 14%,transparent);
-  will-change:transform;
-}
-#bg-fx .bg-ring::after{
-  content:"";position:absolute;inset:28px;border-radius:50%;
-  border:1px dashed color-mix(in srgb,var(--tx) 10%,transparent);
-}
-#bg-fx .bg-ring-a{
-  width:460px;height:460px;top:-150px;right:-120px;
-}
-#bg-fx .bg-ring-b{
-  width:340px;height:340px;bottom:-130px;left:-90px;
-}
-
-/* Static mode: crisp drafting grid + subtle fixed geometric rings */
-body[data-bg="static"] #bg-fx .bg-orb-a{opacity:.65}
-body[data-bg="static"] #bg-fx .bg-orb-b{opacity:.55}
-
-/* Motion mode: drifting architectural grid + orbiting rings + ambient accent drift */
-body[data-bg="motion"] #bg-fx .bg-grid{
-  background-size:112px 112px,56px 56px,56px 56px;
-  animation:bgGridDrift 22s linear infinite;
-}
-body[data-bg="motion"] #bg-fx .bg-orb-a{
-  background:radial-gradient(circle,color-mix(in srgb,var(--ac) 18%,transparent) 0%,transparent 66%);
-  animation:bgOrbA 18s ease-in-out infinite alternate;
-}
-body[data-bg="motion"] #bg-fx .bg-orb-b{
-  background:radial-gradient(circle,color-mix(in srgb,var(--ac) 11%,transparent) 0%,transparent 68%);
-  animation:bgOrbB 24s ease-in-out infinite alternate;
-}
-body[data-bg="motion"] #bg-fx .bg-ring-a{
-  border-color:color-mix(in srgb,var(--ac) 20%,transparent);
-  animation:bgRingSpin 46s linear infinite;
-}
-body[data-bg="motion"] #bg-fx .bg-ring-b{
-  border-color:color-mix(in srgb,var(--ac) 16%,transparent);
-  animation:bgRingSpinRev 38s linear infinite;
-}
-
-@keyframes bgGridDrift{
-  from{transform:translate3d(0,0,0)}
-  to{transform:translate3d(56px,56px,0)}
-}
-@keyframes bgOrbA{
-  from{transform:translate3d(0,0,0) scale(1)}
-  to{transform:translate3d(-70px,55px,0) scale(1.12)}
-}
-@keyframes bgOrbB{
-  from{transform:translate3d(0,0,0) scale(1)}
-  to{transform:translate3d(75px,-50px,0) scale(1.14)}
-}
-@keyframes bgRingSpin{
-  from{transform:rotate(0deg) scale(1)}
-  50%{transform:rotate(180deg) scale(1.04)}
-  to{transform:rotate(360deg) scale(1)}
-}
-@keyframes bgRingSpinRev{
-  from{transform:rotate(360deg) scale(1)}
-  50%{transform:rotate(180deg) scale(1.06)}
-  to{transform:rotate(0deg) scale(1)}
-}
+body[data-bg="motion"] #bg-canvas{display:block}
 
 /* Settings row: Tema + Latar belakang sejajar rapi di desktop */
 .sx-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:640px){.sx-row{grid-template-columns:1fr}}
-
-@media(prefers-reduced-motion:reduce){
-  #bg-fx .bg-grid,#bg-fx .bg-orb,#bg-fx .bg-ring{animation:none!important}
-}
 
 /* 9. Strict Reduced Motion Support */
 @media(prefers-reduced-motion:reduce){
@@ -1138,7 +1074,7 @@ body[data-bg="motion"] #bg-fx .bg-ring-b{
   </div>
 </div>
 <div id="pt-bar" aria-hidden="true"></div>
-<div id="bg-fx" aria-hidden="true"><div class="bg-grid"></div><div class="bg-orb bg-orb-a"></div><div class="bg-orb bg-orb-b"></div><div class="bg-ring bg-ring-a"></div><div class="bg-ring bg-ring-b"></div></div>
+<div id="bg-fx" aria-hidden="true"><div id="bg-static"></div><canvas id="bg-canvas"></canvas></div>
 <div id="ns-toast" role="status" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="ns-toast-t"></span></div>
 <div class="mdl" id="mdl" role="dialog" aria-modal="true" aria-labelledby="mdl-t">
   <div class="mdl-box">
@@ -3171,13 +3107,227 @@ ROUTE_PUSH=true;
     requestAnimationFrame(()=>observePage(document.querySelector('.page.on')));
   }
 
-  // --- 9. BACKGROUND MODE CONTROLLER (Mati / Tetap / Bergerak) ---
+  // --- 9. BACKGROUND MODE CONTROLLER + KINETIC CANVAS ENGINE ---
   const sxBg=document.getElementById('sx-bg');
+  const bgCanvas=document.getElementById('bg-canvas');
   const BG_MODES=['off','static','motion'];
   let bgMode='motion';
   try{const s=localStorage.getItem('nh-bg');if(BG_MODES.indexOf(s)>-1)bgMode=s}catch(_){}
+
+  // Kinetic Swiss Flow + Interactive Code Constellation Canvas (active only in 'motion' mode)
+  const bgEngine=(function(){
+    if(!bgCanvas)return{start(){},stop(){},readColors(){}};
+    const ctx=bgCanvas.getContext('2d');
+    if(!ctx)return{start(){},stop(){},readColors(){}};
+
+    let raf=0,running=false,W=0,H=0,dpr=1,t=0;
+    let acRGB=[17,17,17],txRGB=[17,17,17];
+    const ptr={x:-9999,y:-9999,active:false};
+    const GLYPHS=['{}','/>','//','=>','[]','01','::','()'];
+    let nodes=[],pings=[],lastPing=0;
+
+    function parseColor(str){
+      const el=document.createElement('span');
+      el.style.color=str;el.style.display='none';
+      document.body.appendChild(el);
+      const c=getComputedStyle(el).color;
+      el.remove();
+      const m=c.match(/[\d.]+/g);
+      return m&&m.length>=3?[+m[0],+m[1],+m[2]]:[128,128,128];
+    }
+    function readColors(){
+      const cs=getComputedStyle(B);
+      acRGB=parseColor(cs.getPropertyValue('--ac').trim()||'#111');
+      txRGB=parseColor(cs.getPropertyValue('--tx').trim()||'#111');
+    }
+    const rgba=(rgb,a)=>'rgba('+rgb[0]+','+rgb[1]+','+rgb[2]+','+a+')';
+
+    function seedNodes(){
+      const count=W<640?22:W<1100?34:46;
+      nodes=[];
+      for(let i=0;i<count;i++){
+        const sp=0.18+Math.random()*0.38;
+        const ang=Math.random()*Math.PI*2;
+        const kind=i%7===0?'glyph':i%3===0?'plus':i%2===0?'sq':'dot';
+        nodes.push({
+          x:Math.random()*W,
+          y:Math.random()*H,
+          vx:Math.cos(ang)*sp,
+          vy:Math.sin(ang)*sp,
+          r:kind==='sq'?2.4:1.8+Math.random()*1.4,
+          kind,
+          glyph:GLYPHS[i%GLYPHS.length],
+          accent:i%3===0,
+          ph:Math.random()*Math.PI*2
+        });
+      }
+    }
+
+    function resize(){
+      dpr=Math.min(window.devicePixelRatio||1,2);
+      W=window.innerWidth;H=window.innerHeight;
+      bgCanvas.width=Math.round(W*dpr);
+      bgCanvas.height=Math.round(H*dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      if(!nodes.length||Math.abs(nodes.length-(W<640?22:W<1100?34:46))>8)seedNodes();
+    }
+
+    function drawWaves(){
+      const waves=6;
+      for(let w=0;w<waves;w++){
+        const baseY=H*(0.16+w*0.145);
+        const amp=18+w*6;
+        const freq=0.0022+w*0.00045;
+        const speed=0.0065*(w%2===0?1:-0.85);
+        const isAc=w%2===0;
+        ctx.beginPath();
+        const step=Math.max(24,Math.round(W/42));
+        for(let x=-20;x<=W+20;x+=step){
+          const y=baseY
+            +Math.sin(x*freq+t*speed+w*1.3)*amp
+            +Math.cos(x*freq*0.55-t*speed*0.7+w)*amp*0.5;
+          if(x===-20)ctx.moveTo(x,y);
+          else ctx.lineTo(x,y);
+        }
+        ctx.strokeStyle=isAc?rgba(acRGB,0.11):rgba(txRGB,0.055);
+        ctx.lineWidth=isAc?1.15:0.85;
+        ctx.stroke();
+      }
+    }
+
+    function drawNodes(now){
+      const linkDist=W<640?115:148;
+      const ptrDist=180;
+      const dark=B.classList.contains('dark');
+      const alphaScale=dark?1.15:1;
+
+      // Update positions + subtle pointer influence
+      for(let i=0;i<nodes.length;i++){
+        const n=nodes[i];
+        n.x+=n.vx;n.y+=n.vy;
+        if(n.x<-30)n.x=W+30;else if(n.x>W+30)n.x=-30;
+        if(n.y<-30)n.y=H+30;else if(n.y>H+30)n.y=-30;
+        if(ptr.active){
+          const dx=ptr.x-n.x,dy=ptr.y-n.y,d=Math.hypot(dx,dy);
+          if(d>12&&d<ptrDist){
+            const pull=(1-d/ptrDist)*0.018;
+            n.x+=dx*pull;n.y+=dy*pull;
+          }
+        }
+      }
+
+      // Draw crisp constellation hairlines
+      ctx.lineWidth=0.9;
+      for(let i=0;i<nodes.length;i++){
+        const a=nodes[i];
+        for(let j=i+1;j<nodes.length;j++){
+          const b=nodes[j];
+          const d=Math.hypot(a.x-b.x,a.y-b.y);
+          if(d<linkDist){
+            const f=1-d/linkDist;
+            const useAc=a.accent||b.accent;
+            ctx.strokeStyle=useAc?rgba(acRGB,f*0.18*alphaScale):rgba(txRGB,f*0.09*alphaScale);
+            ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+          }
+        }
+        if(ptr.active){
+          const dp=Math.hypot(a.x-ptr.x,a.y-ptr.y);
+          if(dp<ptrDist){
+            const fp=1-dp/ptrDist;
+            ctx.strokeStyle=rgba(acRGB,fp*0.24*alphaScale);
+            ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(ptr.x,ptr.y);ctx.stroke();
+          }
+        }
+      }
+
+      // Periodic Swiss telemetry radar ping from an accent node
+      if(now-lastPing>2600&&nodes.length){
+        lastPing=now;
+        const pick=nodes[Math.floor(Math.random()*nodes.length)];
+        pings.push({x:pick.x,y:pick.y,r:4,max:56+Math.random()*44,a:0.32*alphaScale});
+      }
+      for(let i=pings.length-1;i>=0;i--){
+        const pg=pings[i];
+        pg.r+=0.65;
+        const life=1-pg.r/pg.max;
+        if(life<=0){pings.splice(i,1);continue}
+        ctx.strokeStyle=rgba(acRGB,pg.a*life*life);
+        ctx.lineWidth=1;
+        ctx.beginPath();ctx.arc(pg.x,pg.y,pg.r,0,Math.PI*2);ctx.stroke();
+      }
+
+      // Draw geometric nodes & subtle monospace code tokens
+      ctx.font='600 10px "JetBrains Mono",ui-monospace,Menlo,monospace';
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      for(let i=0;i<nodes.length;i++){
+        const n=nodes[i];
+        const pulse=0.72+0.28*Math.sin(t*0.025+n.ph);
+        const col=n.accent?rgba(acRGB,0.38*pulse*alphaScale):rgba(txRGB,0.2*pulse*alphaScale);
+        if(n.kind==='glyph'){
+          ctx.fillStyle=n.accent?rgba(acRGB,0.28*pulse*alphaScale):rgba(txRGB,0.16*pulse*alphaScale);
+          ctx.fillText(n.glyph,n.x,n.y);
+        }else if(n.kind==='plus'){
+          ctx.strokeStyle=col;ctx.lineWidth=1.1;
+          ctx.beginPath();
+          ctx.moveTo(n.x-3.5,n.y);ctx.lineTo(n.x+3.5,n.y);
+          ctx.moveTo(n.x,n.y-3.5);ctx.lineTo(n.x,n.y+3.5);
+          ctx.stroke();
+        }else if(n.kind==='sq'){
+          ctx.fillStyle=col;
+          ctx.fillRect(n.x-n.r,n.y-n.r,n.r*2,n.r*2);
+        }else{
+          ctx.fillStyle=col;
+          ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fill();
+        }
+      }
+    }
+
+    function frame(now){
+      if(!running)return;
+      t+=1;
+      ctx.clearRect(0,0,W,H);
+      drawWaves();
+      drawNodes(now);
+      raf=requestAnimationFrame(frame);
+    }
+
+    function start(){
+      if(running)return;
+      readColors();resize();
+      if(reduce){
+        // Render one clean static frame for reduced-motion users
+        ctx.clearRect(0,0,W,H);drawWaves();drawNodes(performance.now());
+        return;
+      }
+      running=true;
+      raf=requestAnimationFrame(frame);
+    }
+    function stop(){
+      running=false;
+      cancelAnimationFrame(raf);raf=0;
+    }
+
+    window.addEventListener('resize',()=>{if(running||bgMode==='motion')resize()},{passive:true});
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden)stop();
+      else if(bgMode==='motion')start();
+    });
+    if(matchMedia('(hover:hover)').matches){
+      window.addEventListener('pointermove',e=>{ptr.x=e.clientX;ptr.y=e.clientY;ptr.active=true},{passive:true});
+      window.addEventListener('pointerleave',()=>{ptr.active=false});
+    }
+    new MutationObserver(()=>{
+      readColors();
+      if(reduce&&bgMode==='motion'){ctx.clearRect(0,0,W,H);drawWaves();drawNodes(performance.now())}
+    }).observe(B,{attributes:true,attributeFilter:['class','data-pal']});
+
+    return{start,stop,readColors};
+  })();
+
   function syncBg(){
     B.dataset.bg=bgMode;
+    if(bgMode==='motion')bgEngine.start();
+    else bgEngine.stop();
     if(!sxBg)return;
     sxBg.style.setProperty('--i',BG_MODES.indexOf(bgMode));
     sxBg.querySelectorAll('button[data-bg]').forEach(function(b){
