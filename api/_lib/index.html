@@ -1136,7 +1136,7 @@ body[data-pad="centered"] footer{
 .hx-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
 .hx-sub{font-size:10.5px;color:var(--mu);letter-spacing:.04em}
 /* 1. Most Viewed: crisp Swiss tabular leaderboard with subtle proportional accent bar */
-.hx-list{display:flex;flex-direction:column;gap:2px}
+.hx-list{display:flex;flex-direction:column;gap:2px;flex:1;justify-content:space-between}
 .hx-item{
   position:relative;display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:10px;
   padding:10px 8px 12px;border-radius:8px;border:0;border-bottom:1px solid var(--ln);
@@ -1151,21 +1151,21 @@ body[data-pad="centered"] footer{
 .hx-bar{position:absolute;left:8px;right:8px;bottom:3px;height:2px;background:var(--ln);border-radius:2px;overflow:hidden;opacity:.75}
 .hx-bar i{display:block;height:100%;background:var(--ac);border-radius:2px;transition:width .4s var(--ease-expo)}
 
-/* 2. Random Pick: clean elevated Swiss card with accent left rail + real 3-line code preview (NO blinding neon fill) */
+/* 2. Random Pick: clean elevated Swiss tile with full-height code preview (zero blank space) */
 .hx-rand-card{
-  border-left:3px solid var(--ac)!important;
-  background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 6%,var(--s)) 0%,var(--s) 58%)!important;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--ac) 7%,var(--s)) 0%,var(--s) 55%)!important;
 }
-.hx-rand-body{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;flex:1;min-height:0}
+.hx-rand-card .hx-head .lbl{display:inline-flex;align-items:center;gap:7px}
+.hx-rand-card .hx-head .lbl::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ac);flex:none}
+.hx-rand-body{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;flex:1;min-height:0}
 .hx-rand-title{font-size:21px;font-weight:700;letter-spacing:-.03em;line-height:1.2;margin:0;color:var(--tx)}
 .hx-rand-desc{font-size:13px;color:var(--mu);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45}
 .hx-rand-code{
-  margin:4px 0 0;padding:11px 13px;border-radius:10px;flex:1;
+  margin:4px 0 0;padding:12px 14px;border-radius:10px;flex:1 1 0;min-height:140px;
   border:1px solid var(--ln);background:var(--bg);color:var(--tx);
-  font-size:11.5px;line-height:1.55;overflow:hidden;white-space:pre;
-  min-height:110px;max-height:165px;opacity:.9;
-  -webkit-mask-image:linear-gradient(180deg,#000 72%,transparent 100%);
-  mask-image:linear-gradient(180deg,#000 72%,transparent 100%);
+  font-size:11.5px;line-height:1.58;overflow:hidden;white-space:pre;opacity:.92;
+  -webkit-mask-image:linear-gradient(180deg,#000 78%,transparent 100%);
+  mask-image:linear-gradient(180deg,#000 78%,transparent 100%);
 }
 .hx-rand-foot{display:flex;align-items:center;gap:8px;margin-top:auto;flex-wrap:wrap}
 @keyframes hxPop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -1186,13 +1186,14 @@ body[data-pad="centered"] footer{
 .hx-tag:hover span,.hx-tag:focus-visible span{color:var(--bg);opacity:.75}
 
 /* 4. Quick Shortcuts: sleek minimal Swiss vertical command rail */
-.hx-keys{display:flex;flex-direction:column;gap:3px;margin-top:auto}
+.hx-keys{display:flex;flex-direction:column;justify-content:space-between;gap:4px;flex:1}
 .hx-key{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding:7px 8px;border-radius:8px;border:1px solid transparent;
+  padding:8px 8px;border-radius:8px;border:1px solid transparent;border-bottom-color:var(--ln);
   background:transparent;color:var(--tx);cursor:pointer;text-align:left;font:inherit;
   transition:background-color .16s,border-color .16s,transform .18s var(--ease-expo);
 }
+.hx-key:last-child{border-bottom-color:transparent}
 @media(max-width:860px){.hx-rand-card.r2{grid-row:auto}}
 .hx-key:hover,.hx-key:focus-visible{background:var(--bg);border-color:var(--ln);transform:translateX(2px);outline:none}
 .hx-key span{font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2337,7 +2338,7 @@ function renderRandomCard(animate){
   dEl.textContent=s.desc||(isEn?'Ready to inspect, copy, or download.':'Siap dilihat, disalin, atau diunduh.');
   if(cEl){
     const raw=s.files?(s.files[0]&&s.files[0].c||''):(s.code||'');
-    const lines=raw.split(/\r?\n/).filter(l=>l.trim()).slice(0,8).map(l=>l.slice(0,72));
+    const lines=raw.split(/\r?\n/).filter(l=>l.trim()).slice(0,16).map(l=>l.slice(0,76));
     if(lines.length){cEl.textContent=lines.join('\n');cEl.style.display='block'}
     else{cEl.style.display='none'}
   }
