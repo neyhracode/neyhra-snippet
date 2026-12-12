@@ -119,7 +119,8 @@ body.boot-reveal .page.on #hero-h1 {
 .page{display:none}.page.on{display:block}
 h2.t{font-size:clamp(28px,4vw,44px);font-weight:800;letter-spacing:-.05em;line-height:1;margin:14px 2px 6px}
 .sub{color:var(--mu);margin:0 2px 16px}
-.tools{display:grid;grid-template-columns:1fr 180px;gap:10px;margin-bottom:10px}
+.tools{display:grid;grid-template-columns:1fr 180px 168px;gap:10px;margin-bottom:10px}
+@media(max-width:740px){.tools{grid-template-columns:1fr 1fr}.tools>#q{grid-column:1/-1}}
 .in{width:100%;background:var(--s);border:1px solid var(--ln);border-radius:12px;padding:11px 14px;outline:none;transition:.15s}
 .in:focus{border-color:var(--tx)}
 select.in{appearance:none;cursor:pointer}
@@ -1133,58 +1134,114 @@ body[data-pad="centered"] footer{
   .bento.how>.tile:not(.cta):nth-child(3){grid-column:auto}
 }
 .hx-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
-.hx-sub{font-size:11px;color:var(--mu)}
-.hx-list{display:flex;flex-direction:column;gap:4px;margin-top:auto}
+.hx-sub{font-size:10.5px;color:var(--mu);letter-spacing:.04em}
+/* 1. Most Viewed: crisp Swiss tabular leaderboard with subtle proportional accent bar */
+.hx-list{display:flex;flex-direction:column;gap:2px}
 .hx-item{
-  display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;
-  border:1px solid transparent;background:transparent;color:var(--tx);
-  text-align:left;cursor:pointer;width:100%;font:inherit;
-  transition:background-color .18s,border-color .18s,transform .22s var(--ease-expo);
+  position:relative;display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:10px;
+  padding:10px 8px 12px;border-radius:8px;border:0;border-bottom:1px solid var(--ln);
+  background:transparent;color:var(--tx);text-align:left;cursor:pointer;width:100%;font:inherit;
+  transition:background-color .16s,padding-left .2s var(--ease-expo);
 }
-.hx-item:hover,.hx-item:focus-visible{background:var(--bg);border-color:var(--ln);transform:translateX(3px);outline:none}
-.hx-rank{font-size:11px;color:var(--ac);font-weight:700;flex:none;width:18px}
-.hx-it-t{font-size:13.5px;font-weight:600;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
-.hx-it-m{font-size:11px;color:var(--mu);flex:none;white-space:nowrap}
-.hx-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.hx-item:last-child{border-bottom:0}
+.hx-item:hover,.hx-item:focus-visible{background:var(--s2);padding-left:12px;outline:none}
+.hx-rank{font-size:11px;color:var(--ac);font-weight:700}
+.hx-it-t{font-size:13.5px;font-weight:600;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hx-it-m{font-size:11px;color:var(--mu);white-space:nowrap}
+.hx-bar{position:absolute;left:8px;right:8px;bottom:3px;height:2px;background:var(--ln);border-radius:2px;overflow:hidden;opacity:.75}
+.hx-bar i{display:block;height:100%;background:var(--ac);border-radius:2px;transition:width .4s var(--ease-expo)}
+
+/* 2. Random Pick: clean elevated Swiss card with accent left rail + real 3-line code preview (NO blinding neon fill) */
+.hx-rand-card{
+  border-left:3px solid var(--ac)!important;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 6%,var(--s)) 0%,var(--s) 58%)!important;
+}
+.hx-rand-body{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.hx-rand-title{font-size:18px;font-weight:700;letter-spacing:-.025em;line-height:1.25;margin:0;color:var(--tx)}
+.hx-rand-desc{font-size:12.5px;color:var(--mu);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hx-rand-code{
+  margin:2px 0 0;padding:9px 11px;border-radius:9px;
+  border:1px solid var(--ln);background:var(--bg);color:var(--tx);
+  font-size:11.5px;line-height:1.5;overflow:hidden;white-space:pre;
+  max-height:70px;opacity:.88;
+}
+.hx-rand-foot{display:flex;align-items:center;gap:8px;margin-top:auto;flex-wrap:wrap}
+@keyframes hxPop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.hx-pop{animation:hxPop .26s var(--ease-expo)}
+
+/* 3. Trending Tags: top-aligned compact Swiss tag chips */
+.hx-tags{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
 .hx-tag{
-  display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:9px;
+  display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;
   border:1px solid var(--ln);background:var(--bg);color:var(--tx);
   font-size:12px;font-weight:500;cursor:pointer;
-  transition:border-color .16s,background-color .16s,color .16s,transform .2s var(--spring);
+  transition:border-color .16s,background-color .16s,color .16s,transform .18s var(--spring);
 }
+.hx-tag::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--ac);opacity:.75;flex:none}
 .hx-tag span{font-size:10.5px;color:var(--mu)}
-.hx-tag:hover,.hx-tag:focus-visible{border-color:var(--tx);background:var(--tx);color:var(--bg);transform:translateY(-2px);outline:none}
-.hx-tag:hover span,.hx-tag:focus-visible span{color:var(--bg);opacity:.72}
-.hx-keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:auto}
+.hx-tag:hover,.hx-tag:focus-visible{border-color:var(--tx);background:var(--tx);color:var(--bg);transform:translateY(-1.5px);outline:none}
+.hx-tag:hover::before,.hx-tag:focus-visible::before{background:var(--bg)}
+.hx-tag:hover span,.hx-tag:focus-visible span{color:var(--bg);opacity:.75}
+
+/* 4. Quick Shortcuts: sleek minimal Swiss vertical command rail */
+.hx-keys{display:flex;flex-direction:column;gap:2px}
 .hx-key{
-  display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:10px;
-  border:1px solid var(--ln);background:var(--bg);color:var(--tx);
-  cursor:pointer;text-align:left;font:inherit;
-  transition:border-color .16s,transform .2s var(--spring),background-color .16s;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:7px 8px;border-radius:8px;border:1px solid transparent;
+  background:transparent;color:var(--tx);cursor:pointer;text-align:left;font:inherit;
+  transition:background-color .16s,border-color .16s,transform .18s var(--ease-expo);
 }
-.hx-key:hover,.hx-key:focus-visible{border-color:var(--tx);background:var(--s);transform:translateY(-2px);outline:none}
+.hx-key:hover,.hx-key:focus-visible{background:var(--bg);border-color:var(--ln);transform:translateX(2px);outline:none}
+.hx-key span{font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hx-key kbd{
-  flex:none;min-width:26px;height:24px;padding:0 6px;border-radius:6px;
-  border:1px solid var(--ln);background:var(--s2);color:var(--tx);
-  font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:11px;font-weight:700;
+  flex:none;min-width:26px;height:22px;padding:0 6px;border-radius:5px;
+  border:1px solid var(--ln);background:var(--s2);color:var(--mu);
+  font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;
   display:inline-flex;align-items:center;justify-content:center;
 }
-.hx-key span{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hx-rand-body{display:flex;flex-direction:column;gap:6px;margin:6px 0 14px}
-.hx-rand-title{font-size:19px;font-weight:700;letter-spacing:-.025em;line-height:1.25;margin:0}
-.hx-rand-desc{font-size:13px;opacity:.75;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5}
-.hx-rand-foot{display:flex;align-items:center;gap:8px;margin-top:auto;flex-wrap:wrap}
-.dark-tile .hx-btn{
-  padding:7px 13px;border-radius:99px;font-size:12.5px;font-weight:600;cursor:pointer;
-  border:1px solid color-mix(in srgb,currentColor 26%,transparent);background:transparent;color:inherit;
-  transition:transform .2s var(--spring),background-color .16s,border-color .16s;
+.hx-key:hover kbd{color:var(--tx);border-color:var(--tx)}
+
+/* Header subtle Cmd+K pill */
+.cmdk-pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:6px 10px}
+.cmdk-pill kbd{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:10.5px;opacity:.75}
+@media(max-width:560px){.cmdk-pill{display:none}}
+
+/* Command Palette Modal (#cmdk) */
+#cmdk .mdl-box{width:min(580px,100%);padding:0;overflow:hidden;text-align:left}
+.ck-top{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--ln)}
+.ck-top svg{width:16px;height:16px;stroke:var(--mu);fill:none;stroke-width:2;flex:none}
+.ck-in{flex:1;min-width:0;border:0;background:transparent;color:var(--tx);font:inherit;font-size:14.5px;outline:none}
+.ck-in::placeholder{color:var(--mu)}
+.ck-esc{font-size:10px;padding:2px 6px;border-radius:5px;border:1px solid var(--ln);color:var(--mu);background:var(--bg);cursor:pointer}
+.ck-list{max-height:min(360px,52vh);overflow:auto;padding:6px}
+.ck-grp{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);padding:8px 10px 4px}
+.ck-it{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+  padding:9px 10px;border-radius:9px;border:0;background:transparent;color:var(--tx);
+  text-align:left;cursor:pointer;font:inherit;font-size:13.5px;
+  transition:background-color .12s;
 }
-.dark-tile .hx-btn.solid{background:var(--ac);color:var(--ac-t);border-color:var(--ac)}
-.dark-tile .hx-btn:hover{transform:translateY(-1.5px)}
-.dark-tile .hx-btn:active{transform:scale(.96)}
-@keyframes hxPop{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-.hx-pop{animation:hxPop .28s var(--ease-expo)}
-@media(max-width:520px){.hx-keys{grid-template-columns:1fr}}
+.ck-it.on,.ck-it:hover{background:var(--s2)}
+.ck-it-l{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.ck-it-t{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ck-it-m{font-size:11px;color:var(--mu);flex:none;white-space:nowrap}
+.ck-empty{padding:24px 12px;text-align:center;color:var(--mu);font-size:13px}
+.ck-foot{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-top:1px solid var(--ln);font-size:11px;color:var(--mu);background:var(--bg)}
+
+/* Auto Scroll-to-Top button (#to-top) */
+#to-top{
+  position:fixed;right:20px;bottom:84px;z-index:25;
+  width:40px;height:40px;border-radius:99px;padding:0;
+  border:1px solid var(--ln);background:var(--s);color:var(--tx);
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 8px 22px -10px var(--shadow);
+  opacity:0;pointer-events:none;transform:translateY(10px) scale(.92);
+  transition:opacity .24s var(--ease-expo),transform .28s var(--spring),border-color .16s,background-color .16s;
+}
+#to-top.on{opacity:1;pointer-events:auto;transform:translateY(0) scale(1)}
+#to-top:hover{border-color:var(--tx);background:var(--tx);color:var(--bg);transform:translateY(-2px)}
+#to-top svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:700px){#to-top{right:14px;bottom:92px;width:36px;height:36px}}
 
 /* 9. Strict Reduced Motion Support */
 @media(prefers-reduced-motion:reduce){
@@ -1257,6 +1314,7 @@ body[data-pad="centered"] footer{
 <header>
   <div class="logo" id="logo"><img class="logo-ic" src="/favicon.svg" alt="" width="28" height="28">Neyhra<b>Snippet</b></div>
   <div class="hr">
+    <button class="pill cmdk-pill" id="cmdk-btn" type="button" title="Command Palette (Ctrl+K)"><kbd>⌘K</kbd></button>
     <button class="pill" id="theme" title="Toggle theme">◐</button>
     <span id="auth"><button class="pill solid" id="signin">Sign in</button></span>
   </div>
@@ -1304,28 +1362,29 @@ body[data-pad="centered"] footer{
       <div class="hx-head"><span class="lbl" id="hx-top-l">Paling sering dilihat</span><span class="hx-sub mono" id="hx-top-s">TOP 03</span></div>
       <div class="hx-list" id="hx-top"></div>
     </div>
-    <div class="tile c2 dark-tile">
+    <div class="tile c2 hx-rand-card">
       <div class="hx-head"><span class="lbl" id="hx-rand-l">Pilihan acak</span><span class="hx-sub mono" id="hx-rand-lang">—</span></div>
       <div class="hx-rand-body" id="hx-rand-body">
         <h3 class="hx-rand-title" id="hx-rand-t">—</h3>
         <p class="hx-rand-desc" id="hx-rand-d"></p>
+        <pre class="hx-rand-code mono" id="hx-rand-code"></pre>
       </div>
       <div class="hx-rand-foot">
-        <button type="button" class="hx-btn solid" id="hx-rand-open">Buka →</button>
-        <button type="button" class="hx-btn" id="hx-rand-shuf">Acak lagi ↻</button>
+        <button type="button" class="pill solid" id="hx-rand-open">Buka →</button>
+        <button type="button" class="pill" id="hx-rand-shuf">Acak lagi ↻</button>
       </div>
     </div>
-    <div class="tile c2">
+    <div class="tile c3">
       <div class="hx-head"><span class="lbl" id="hx-tags-l">Tag populer</span><span class="hx-sub mono" id="hx-tags-s">KLIK FILTER</span></div>
       <div class="hx-tags" id="hx-tags"></div>
     </div>
-    <div class="tile c2">
-      <div class="hx-head"><span class="lbl" id="hx-keys-l">Pintasan cepat</span><span class="hx-sub mono" id="hx-keys-s">AKSES CEPAT</span></div>
+    <div class="tile">
+      <div class="hx-head"><span class="lbl" id="hx-keys-l">Pintasan</span><span class="hx-sub mono" id="hx-keys-s">KEY</span></div>
       <div class="hx-keys" id="hx-keys">
-        <button type="button" class="hx-key" data-hx="search"><kbd>/</kbd><span id="hx-k1">Cari di Explore</span></button>
-        <button type="button" class="hx-key" data-hx="new"><kbd>+</kbd><span id="hx-k2">Buat snippet baru</span></button>
-        <button type="button" class="hx-key" data-hx="settings"><kbd>19</kbd><span id="hx-k3">Tema &amp; palet</span></button>
-        <button type="button" class="hx-key" data-hx="lang"><kbd id="hx-k4-b">ID</kbd><span id="hx-k4">Ganti bahasa</span></button>
+        <button type="button" class="hx-key" data-hx="cmdk"><span id="hx-k1">Command Palette</span><kbd>⌘K</kbd></button>
+        <button type="button" class="hx-key" data-hx="search"><span id="hx-k2">Cari snippet</span><kbd>/</kbd></button>
+        <button type="button" class="hx-key" data-hx="settings"><span id="hx-k3">Tema &amp; latar</span><kbd>19</kbd></button>
+        <button type="button" class="hx-key" data-hx="lang"><span id="hx-k4">Bahasa</span><kbd id="hx-k4-b">ID</kbd></button>
       </div>
     </div>
     <div class="tile c4 cta">
@@ -1349,6 +1408,11 @@ body[data-pad="centered"] footer{
       <option value="python">Python</option>
       <option value="html">HTML</option>
       <option value="project">Projects (folder)</option>
+    </select>
+    <select class="in" id="sf" aria-label="Sort snippets">
+      <option value="newest">Terbaru</option>
+      <option value="views">Terpopuler</option>
+      <option value="az">A–Z</option>
     </select>
   </div>
   <div class="bento" id="grid"></div>
@@ -1535,6 +1599,7 @@ body[data-pad="centered"] footer{
       <button class="pill" id="share-btn" type="button">Share</button>
       <button class="pill" id="edit-btn" type="button" style="display:none">Edit</button>
       <button class="pill" id="dl-btn">Download</button>
+      <button class="pill" id="raw-btn" type="button">Raw</button>
       <button class="pill solid" id="ai-btn" style="margin-left:auto">Jelaskan dengan AI</button>
     </div>
     <div class="tile c4" id="ai-panel" style="display:none">
@@ -1625,6 +1690,18 @@ body[data-pad="centered"] footer{
   </div>
 </div>
 
+<button type="button" id="to-top" aria-label="Kembali ke atas" title="Kembali ke atas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<div class="mdl" id="cmdk" role="dialog" aria-modal="true" aria-label="Command Palette">
+  <div class="mdl-box">
+    <div class="ck-top">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input class="ck-in" id="ck-in" placeholder="Cari snippet, tema, latar belakang, atau aksi..." autocomplete="off">
+      <button type="button" class="ck-esc mono" id="ck-close">ESC</button>
+    </div>
+    <div class="ck-list" id="ck-list"></div>
+    <div class="ck-foot mono"><span id="ck-hint">↑↓ navigasi · ↵ buka</span><span>NeyhraSnippet</span></div>
+  </div>
+</div>
 <div class="mdl" id="pmdl" role="dialog" aria-modal="true" aria-label="Profile">
   <div class="mdl-box wide">
     <button class="mdl-cl" type="button" data-close aria-label="Close">×</button>
@@ -2155,7 +2232,7 @@ const byNew=()=>D.slice().sort((a,b)=>b.id-a.id); // terbaru di kiri/atas
 const HN=3; // beranda: cukup sedikit saja (satu baris); selebihnya di Explore
 const renderLatest=()=>{
   const all=byNew();
-  $('latest').innerHTML=all.length?all.slice(0,HN).map((s,i)=>card(s,i,i===0)).join(''):'<div class="empty">Belum ada snippet. Jadilah yang pertama publish!</div>';
+  $('latest').innerHTML=all.length?all.slice(0,HN).map((s,i)=>card(s,i,i===0)).join(''):'<div class="empty">'+(document.documentElement.lang==='en'?'No snippets yet. Be the first to publish!':'Belum ada snippet. Jadilah yang pertama publish!')+'</div>';
   $('stat-snip').textContent=D.length;
   const _cats=new Set();
   D.forEach(x=>{if(x.l)_cats.add(String(x.l).trim().toLowerCase());if(x.files)_cats.add('project')});
@@ -2243,33 +2320,43 @@ function pickRandomSnippet(forceNew){
 }
 function renderRandomCard(animate){
   const s=pickRandomSnippet(animate);
-  const tEl=$('hx-rand-t'),dEl=$('hx-rand-d'),lEl=$('hx-rand-lang'),bd=$('hx-rand-body'),op=$('hx-rand-open');
+  const tEl=$('hx-rand-t'),dEl=$('hx-rand-d'),cEl=$('hx-rand-code'),lEl=$('hx-rand-lang'),bd=$('hx-rand-body'),op=$('hx-rand-open');
   if(!tEl||!dEl)return;
   const isEn=document.documentElement.lang==='en';
   if(!s){
     tEl.textContent=isEn?'No snippets yet':'Belum ada snippet';
-    dEl.textContent='';if(lEl)lEl.textContent='—';if(op)op.disabled=true;
+    dEl.textContent='';if(cEl)cEl.style.display='none';if(lEl)lEl.textContent='—';if(op)op.disabled=true;
     return;
   }
   if(op)op.disabled=false;
   if(lEl)lEl.textContent=(s.l||'Code')+(s.files?' · DIR':'');
   tEl.textContent=s.t;
   dEl.textContent=s.desc||(isEn?'Ready to inspect, copy, or download.':'Siap dilihat, disalin, atau diunduh.');
+  if(cEl){
+    const raw=s.files?(s.files[0]&&s.files[0].c||''):(s.code||'');
+    const lines=raw.split(/\r?\n/).filter(l=>l.trim()).slice(0,3).map(l=>l.slice(0,72));
+    if(lines.length){cEl.textContent=lines.join('\n');cEl.style.display='block'}
+    else{cEl.style.display='none'}
+  }
   if(animate&&bd){bd.classList.remove('hx-pop');void bd.offsetWidth;bd.classList.add('hx-pop')}
 }
 function renderHomeExtras(){
   const isEn=document.documentElement.lang==='en';
   const pool=D.filter(s=>!isNsfw(s));
-  // 1. Top 3 most viewed
+  // 1. Top 3 most viewed with proportional accent meter bar
   const topBox=$('hx-top');
   if(topBox){
     const ranked=pool.slice().sort((a,b)=>(VIEWS[b.id]||0)-(VIEWS[a.id]||0)||(b.id-a.id)).slice(0,3);
+    const maxV=Math.max(1,...ranked.map(x=>VIEWS[x.id]||0));
     topBox.innerHTML=ranked.length?ranked.map((s,i)=>{
-      const v=VIEWS_ON?fmtN(VIEWS[s.id]||0)+(isEn?' views':'x'):esc(s.l);
+      const cnt=VIEWS[s.id]||0;
+      const pct=VIEWS_ON?Math.max(14,Math.round((cnt/maxV)*100)):(100-i*25);
+      const v=VIEWS_ON?fmtN(cnt)+(isEn?' views':'x'):esc(s.l);
       return '<button type="button" class="hx-item" data-oid="'+s.id+'">'
         +'<span class="hx-rank mono">0'+(i+1)+'</span>'
         +'<span class="hx-it-t">'+esc(s.t)+'</span>'
-        +'<span class="hx-it-m mono">'+v+'</span></button>';
+        +'<span class="hx-it-m mono">'+v+'</span>'
+        +'<span class="hx-bar"><i style="width:'+pct+'%"></i></span></button>';
     }).join(''):'<div class="hx-sub">'+(isEn?'No snippets yet':'Belum ada snippet')+'</div>';
   }
   // 2. Trending tags
@@ -2305,7 +2392,8 @@ const _hxKeys=$('hx-keys');
 if(_hxKeys)_hxKeys.addEventListener('click',e=>{
   const b=e.target.closest('[data-hx]');if(!b)return;
   const a=b.dataset.hx;
-  if(a==='search'){show('explore');setTimeout(()=>{const qi=$('q');if(qi)qi.focus()},60)}
+  if(a==='cmdk'){if(window.nsOpenCmdK)window.nsOpenCmdK()}
+  else if(a==='search'){show('explore');setTimeout(()=>{const qi=$('q');if(qi)qi.focus()},60)}
   else if(a==='new'){show('new')}
   else if(a==='settings'){openSettings()}
   else if(a==='lang'){
@@ -2329,25 +2417,33 @@ function gotoPage(n,scroll){
   if(scroll)$('grid').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function renderGrid(){
-  const q=$('q').value.trim().toLowerCase(),lf=$('lf').value;
+  const isEn=document.documentElement.lang==='en';
+  const q=$('q').value.trim().toLowerCase(),lf=$('lf').value,sf=$('sf')?$('sf').value:'newest';
   const r=byNew().filter(s=>(s.t.toLowerCase().includes(q)||(s.desc||'').toLowerCase().includes(q)||(s.tg||[]).some(t=>String(t).toLowerCase().includes(q))||(s.files?s.files.some(f=>(f.p+'\n'+f.c).toLowerCase().includes(q)):(s.code||'').toLowerCase().includes(q)))&&(lf==='all'||(lf==='marked'?!!(window.isMarked&&isMarked(s.id)):lf==='project'?!!s.files:s.k===lf)));
+  if(sf==='views')r.sort((a,b)=>(VIEWS[b.id]||0)-(VIEWS[a.id]||0)||(b.id-a.id));
+  else if(sf==='az')r.sort((a,b)=>String(a.t||'').localeCompare(String(b.t||'')));
   const pages=Math.max(1,Math.ceil(r.length/PER));
   if(EP>pages)EP=pages;
   const start=(EP-1)*PER;
-  const filtered=!!(q||lf!=='all');
+  const filtered=!!(q||lf!=='all'||sf!=='newest');
   $('grid').innerHTML=r.length?r.slice(start,start+PER).map((s,i)=>card(s,start+i,false)).join(''):
     !LOADED&&!D.length?'<div class="tile sk"></div>'.repeat(6):
-    '<div class="empty">'+(D.length?'No snippets found.'+(filtered?'<br><button class="pill" id="rf" type="button">Reset search &amp; filters</button>':''):'Belum ada snippet.')+'</div>';
-  const rb=$('rf');if(rb)rb.onclick=()=>{$('q').value='';$('lf').value='all';EP=1;renderGrid()};
+    '<div class="empty">'+(D.length?(isEn?'No snippets found.':'Snippet tidak ditemukan.')+(filtered?'<br><button class="pill" id="rf" type="button">'+(isEn?'Reset search &amp; filters':'Reset pencarian &amp; filter')+'</button>':''):(isEn?'No snippets yet.':'Belum ada snippet.'))+'</div>';
+  const rb=$('rf');if(rb)rb.onclick=()=>{$('q').value='';$('lf').value='all';if($('sf')){$('sf').value='newest';$('sf').dispatchEvent(new Event('change'))}EP=1;renderGrid()};
   const pg=$('pager');
   if(pages<2){pg.innerHTML='';return}
-  pg.innerHTML='<button type="button" data-pg="'+(EP-1)+'"'+(EP<2?' disabled':'')+' aria-label="Previous page">← Prev</button>'+
+  pg.innerHTML='<button type="button" data-pg="'+(EP-1)+'"'+(EP<2?' disabled':'')+' aria-label="Previous page">'+(isEn?'← Prev':'← Sebelumnya')+'</button>'+
     pageList(pages,EP).map(n=>n==='…'?'<span class="gap">…</span>':'<button type="button" data-pg="'+n+'"'+(n===EP?' class="on" aria-current="page"':'')+'>'+n+'</button>').join('')+
-    '<button type="button" data-pg="'+(EP+1)+'"'+(EP>=pages?' disabled':'')+' aria-label="Next page">Next →</button>'+
-    '<div class="pager-i">'+(start+1)+'–'+Math.min(start+PER,r.length)+' dari '+r.length+' snippet</div>';
+    '<button type="button" data-pg="'+(EP+1)+'"'+(EP>=pages?' disabled':'')+' aria-label="Next page">'+(isEn?'Next →':'Berikutnya →')+'</button>'+
+    '<div class="pager-i">'+(start+1)+'–'+Math.min(start+PER,r.length)+(isEn?' of ':' dari ')+r.length+(isEn?' snippets':' snippet')+'</div>';
 }
+window.nsRenderGrid=renderGrid;
+window.nsGetSnippets=()=>D;
+window.nsOpenSnippet=id=>open(id);
+window.nsShowPage=p=>show(p);
+window.nsOpenSettings=()=>openSettings();
 $('pager').addEventListener('click',e=>{const b=e.target.closest('button[data-pg]');if(b&&!b.disabled)gotoPage(+b.dataset.pg,true)});
-$('q').oninput=()=>{EP=1;gotoPage(1,false)};$('lf').onchange=()=>{EP=1;gotoPage(1,false)};renderGrid();
+$('q').oninput=()=>{EP=1;gotoPage(1,false)};$('lf').onchange=()=>{EP=1;gotoPage(1,false)};if($('sf'))$('sf').onchange=()=>{EP=1;gotoPage(1,false)};renderGrid();
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('card'))e.target.click();if(e.key==='Escape'&&($('detail').classList.contains('on')||$('gate').classList.contains('on')))goBack()});
 document.addEventListener('click',e=>{
   const c=e.target.closest('.card');if(c)open(+c.dataset.id);
@@ -2533,6 +2629,14 @@ $('ai-btn').onclick=async function(){
 };
 $('ai-close').onclick=aiReset;
 $('ai-copy').onclick=function(){navigator.clipboard.writeText($('ai-body').classList.contains('plain')?$('ai-body').textContent:aiRaw).then(()=>flash(this,'Copied ✓')).catch(()=>alert('Copy failed'))};
+if($('raw-btn'))$('raw-btn').onclick=()=>{
+  if(!cur)return;
+  const txt=cur.files?(cur.files.find(f=>f.p===IDE.cur)?.c||cur.files[0]?.c||''):(cur.code||'');
+  const blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
+  const u=URL.createObjectURL(blob);
+  window.open(u,'_blank','noopener');
+  setTimeout(()=>URL.revokeObjectURL(u),60000);
+};
 $('dl-btn').onclick=()=>{if(!cur)return;const a=document.createElement('a'),nm=cur.g.split('/').pop();
   if(cur.files){a.href=URL.createObjectURL(makeZip(cur.files,nm));a.download=nm+'.zip'}
   else{a.href=URL.createObjectURL(new Blob([cur.code],{type:'text/plain'}));a.download=nm+cur.e}
@@ -3252,7 +3356,7 @@ ROUTE_PUSH=true;
     var api={close:close};all.push(api);
     sync(false);
   }
-  ['lf','nl'].forEach(function(id){var s=document.getElementById(id);if(s)build(s)});
+  ['lf','sf','nl'].forEach(function(id){var s=document.getElementById(id);if(s)build(s)});
 })();
 </script>
 
@@ -4091,7 +4195,12 @@ ROUTE_PUSH=true;
       hxRand:'Pilihan acak',hxOpen:'Buka →',hxShuf:'Acak lagi ↻',
       hxTags:'Tag populer',hxTagsS:'KLIK FILTER',
       hxKeys:'Pintasan cepat',hxKeysS:'AKSES CEPAT',
-      hxK:['Cari di Explore','Buat snippet baru','Tema & palet','Ganti bahasa'],
+      hxK:['Command Palette','Cari snippet','Tema & latar','Bahasa'],
+      sfNew:'Terbaru',sfViews:'Terpopuler',sfAz:'A–Z',
+      dtBack:'← Kembali ke jelajahi',dtRaw:'Raw',
+      prPage:'Lihat halaman →',prList:'Hasil snippets',prViews:'Total tayangan',
+      ckPh:'Cari snippet, tema, latar belakang, atau aksi...',ckHint:'↑↓ navigasi · ↵ buka',ckEmpty:'Tidak ada hasil yang cocok.',
+      ckGrpA:'Aksi cepat',ckGrpS:'Snippet',toTop:'Kembali ke atas',
       ctaLbl:'Mulai sekarang',ctaH:'Punya kode berguna? Bagikan ke developer lain.',
       homeNote:'NeyhraSnippet hanya menyediakan alat dan tempat berbagi kode. Isi snippet menjadi tanggung jawab penggunanya.<br>Dengan memakai situs ini, kamu menyetujui <button class="lnk" type="button" data-go="terms">Ketentuan Layanan</button> dan <button class="lnk" type="button" data-go="privacy">Kebijakan Privasi</button> kami.',
       expT:'Jelajahi',expSub:'Temukan apa yang sedang dibangun, dipelajari, dan dibagikan komunitas.',
@@ -4140,7 +4249,12 @@ ROUTE_PUSH=true;
       hxRand:'Random pick',hxOpen:'Open →',hxShuf:'Shuffle ↻',
       hxTags:'Trending tags',hxTagsS:'CLICK FILTER',
       hxKeys:'Quick shortcuts',hxKeysS:'QUICK ACCESS',
-      hxK:['Search in Explore','Create new snippet','Themes & palettes','Switch language'],
+      hxK:['Command Palette','Search snippets','Themes & bg','Language'],
+      sfNew:'Newest',sfViews:'Most viewed',sfAz:'A–Z',
+      dtBack:'← Back to explore',dtRaw:'Raw',
+      prPage:'View page →',prList:'Published snippets',prViews:'Total views',
+      ckPh:'Search snippets, themes, backgrounds, or actions...',ckHint:'↑↓ navigate · ↵ open',ckEmpty:'No matching results.',
+      ckGrpA:'Quick actions',ckGrpS:'Snippets',toTop:'Back to top',
       ctaLbl:'Get started',ctaH:'Got useful code? Share it with other developers.',
       homeNote:'NeyhraSnippet only provides the tools and a place to share code. Snippet content is the responsibility of the people who publish it.<br>By using this site, you agree to our <button class="lnk" type="button" data-go="terms">Terms of Service</button> and <button class="lnk" type="button" data-go="privacy">Privacy Policy</button>.',
       expT:'Explore',expSub:'Discover what the community is building, learning, and sharing.',
@@ -4292,7 +4406,39 @@ ROUTE_PUSH=true;
     const dAi=document.getElementById('ai-btn');if(dAi&&!dAi.classList.contains('busy'))dAi.textContent=t.dtAi;
     const dSh=document.getElementById('share-btn');if(dSh)dSh.textContent=t.dtShare;
     const dEd=document.getElementById('edit-btn');if(dEd)dEd.textContent=t.dtEdit;
+    const dBk=document.getElementById('back');if(dBk)dBk.textContent=t.dtBack;
+    const dCp=document.getElementById('copy');if(dCp&&!dCp.classList.contains('ok'))dCp.textContent=t.dtCopy;
+    const dDl=document.getElementById('dl-btn');if(dDl)dDl.textContent=t.dtDl;
+    const dRw=document.getElementById('raw-btn');if(dRw)dRw.textContent=t.dtRaw;
+    const dMetaL=document.querySelector('#detail .kv')?.parentElement?.querySelector('.lbl');if(dMetaL)dMetaL.textContent=t.dtMeta;
+    const dEmbBox=document.getElementById('emb')?.parentElement;
+    if(dEmbBox){const el=dEmbBox.querySelector('.lbl'),ep=dEmbBox.querySelector('p');if(el)el.textContent=t.dtEmbed;if(ep)ep.textContent=t.dtEmbP}
     const dCe=document.getElementById('ce');if(dCe)dCe.textContent=t.dtEmbBtn;
+    // Profile modal i18n
+    const prPg=document.getElementById('pr-page');if(prPg)prPg.textContent=t.prPage;
+    const prLbl=document.querySelector('#pmdl .lbl');if(prLbl)prLbl.textContent=t.prList;
+    const prVSp=document.querySelector('#pmdl .pr-stats>div:nth-child(2) span');if(prVSp)prVSp.textContent=t.prViews;
+    // Explore sort dropdown (#sf) i18n
+    const sf=document.getElementById('sf');
+    if(sf){
+      const mapSf={newest:t.sfNew,views:t.sfViews,az:t.sfAz};
+      [...sf.options].forEach((o,idx)=>{
+        if(mapSf[o.value]){
+          o.textContent=mapSf[o.value];
+          const dd=sf.closest('.dd');
+          if(dd){
+            const optEl=dd.querySelectorAll('.dd-opt .dd-t')[idx];
+            if(optEl)optEl.textContent=mapSf[o.value];
+            if(sf.selectedIndex===idx){const txt=dd.querySelector('.dd-txt:not(.out-a)');if(txt)txt.textContent=mapSf[o.value]}
+          }
+        }
+      });
+    }
+    // Command Palette & Scroll-to-Top i18n
+    const ckI=document.getElementById('ck-in');if(ckI)ckI.placeholder=t.ckPh;
+    const ckH=document.getElementById('ck-hint');if(ckH)ckH.textContent=t.ckHint;
+    const ttB=document.getElementById('to-top');if(ttB){ttB.title=t.toTop;ttB.setAttribute('aria-label',t.toTop)}
+    if(window.nsRenderGrid)window.nsRenderGrid();
     const dAc=document.getElementById('ai-copy');if(dAc)dAc.textContent=t.dtCopyS;
     const dAx=document.getElementById('ai-close');if(dAx)dAx.textContent=t.dtClose;
     document.querySelectorAll('#detail .kv span:first-child').forEach((sp,i)=>{if(t.kv[i])sp.textContent=t.kv[i]});
@@ -4351,6 +4497,112 @@ ROUTE_PUSH=true;
     });
   }
   applyLang(curLang,true);
+
+  // --- 12. AUTO SCROLL-TO-TOP BUTTON ---
+  const toTopBtn=document.getElementById('to-top');
+  if(toTopBtn){
+    function syncTop(){toTopBtn.classList.toggle('on',(window.scrollY||0)>360)}
+    window.addEventListener('scroll',syncTop,{passive:true});
+    syncTop();
+    toTopBtn.addEventListener('click',()=>window.scrollTo({top:0,behavior:reduce?'auto':'smooth'}));
+  }
+
+  // --- 13. COMMAND PALETTE (Ctrl+K / Cmd+K) ---
+  const cmdMdl=document.getElementById('cmdk');
+  const ckIn=document.getElementById('ck-in');
+  const ckList=document.getElementById('ck-list');
+  const ckClose=document.getElementById('ck-close');
+  const ckBtn=document.getElementById('cmdk-btn');
+  let ckItems=[],ckIdx=0;
+
+  function buildCmdItems(q){
+    const isEn=curLang==='en';
+    const qq=q.trim().toLowerCase();
+    const actions=[
+      {t:isEn?'Switch language (ID / EN)':'Ganti bahasa (ID / EN)',m:curLang.toUpperCase(),run:()=>{const n=curLang==='en'?'id':'en';try{localStorage.setItem('nh-lang',n)}catch(_){}applyLang(n,true)}},
+      {t:isEn?'Open Settings & 19 Palettes':'Buka Pengaturan & 19 Palet',m:isEn?'Settings':'Pengaturan',run:()=>{if(window.nsOpenSettings)window.nsOpenSettings()}},
+      {t:isEn?'Background: Parallax (2D Layers)':'Latar belakang: Paralaks (2D Berlapis)',m:'BG',run:()=>{bgMode='motion';try{localStorage.setItem('nh-bg',bgMode)}catch(_){}syncBg()}},
+      {t:isEn?'Background: 3D Space':'Latar belakang: Ruang 3D',m:'BG',run:()=>{bgMode='space3d';try{localStorage.setItem('nh-bg',bgMode)}catch(_){}syncBg()}},
+      {t:isEn?'Background: Blueprint':'Latar belakang: Blueprint',m:'BG',run:()=>{bgMode='static';try{localStorage.setItem('nh-bg',bgMode)}catch(_){}syncBg()}},
+      {t:isEn?'Background: Off':'Latar belakang: Mati',m:'BG',run:()=>{bgMode='off';try{localStorage.setItem('nh-bg',bgMode)}catch(_){}syncBg()}},
+      {t:isEn?'Create new snippet':'Buat snippet baru',m:'+',run:()=>{if(window.nsShowPage)window.nsShowPage('new')}},
+      {t:isEn?'Explore library':'Jelajahi pustaka',m:'Explore',run:()=>{if(window.nsShowPage)window.nsShowPage('explore')}}
+    ].filter(a=>!qq||a.t.toLowerCase().includes(qq)||a.m.toLowerCase().includes(qq));
+
+    const snips=(window.nsGetSnippets?window.nsGetSnippets():[])
+      .filter(s=>!qq||String(s.t||'').toLowerCase().includes(qq)||String(s.l||'').toLowerCase().includes(qq)||(s.tg||[]).some(g=>String(g).toLowerCase().includes(qq)))
+      .slice(0,8)
+      .map(s=>({t:s.t,m:s.l||'Code',run:()=>{if(window.nsOpenSnippet)window.nsOpenSnippet(s.id)}}));
+
+    const t=I18N[curLang];
+    ckItems=[];
+    let out='';
+    if(snips.length){
+      out+='<div class="ck-grp">'+t.ckGrpS+'</div>';
+      snips.forEach(it=>{
+        const idx=ckItems.length;ckItems.push(it);
+        out+='<button type="button" class="ck-it'+(idx===0?' on':'')+'" data-cki="'+idx+'"><span class="ck-it-l"><span class="ck-it-t">'+it.t.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))+'</span></span><span class="ck-it-m mono">'+it.m+'</span></button>';
+      });
+    }
+    if(actions.length){
+      out+='<div class="ck-grp">'+t.ckGrpA+'</div>';
+      actions.forEach(it=>{
+        const idx=ckItems.length;ckItems.push(it);
+        out+='<button type="button" class="ck-it'+(idx===0?' on':'')+'" data-cki="'+idx+'"><span class="ck-it-l"><span class="ck-it-t">'+it.t+'</span></span><span class="ck-it-m mono">'+it.m+'</span></button>';
+      });
+    }
+    if(!out)out='<div class="ck-empty">'+t.ckEmpty+'</div>';
+    ckList.innerHTML=out;
+    ckIdx=0;
+  }
+
+  function highlightCmd(next){
+    if(!ckItems.length)return;
+    ckIdx=(next+ckItems.length)%ckItems.length;
+    ckList.querySelectorAll('.ck-it').forEach((el,i)=>{
+      const on=i===ckIdx;
+      el.classList.toggle('on',on);
+      if(on)el.scrollIntoView({block:'nearest'});
+    });
+  }
+  function openCmdK(){
+    if(!cmdMdl)return;
+    cmdMdl.classList.add('on');
+    ckIn.value='';
+    buildCmdItems('');
+    requestAnimationFrame(()=>ckIn.focus());
+  }
+  function closeCmdK(){if(cmdMdl)cmdMdl.classList.remove('on')}
+  window.nsOpenCmdK=openCmdK;
+
+  if(ckBtn)ckBtn.addEventListener('click',openCmdK);
+  if(ckClose)ckClose.addEventListener('click',closeCmdK);
+  if(cmdMdl)cmdMdl.addEventListener('click',e=>{if(e.target===cmdMdl)closeCmdK()});
+  if(ckIn){
+    ckIn.addEventListener('input',()=>buildCmdItems(ckIn.value));
+    ckIn.addEventListener('keydown',e=>{
+      if(e.key==='ArrowDown'){e.preventDefault();highlightCmd(ckIdx+1)}
+      else if(e.key==='ArrowUp'){e.preventDefault();highlightCmd(ckIdx-1)}
+      else if(e.key==='Enter'&&ckItems[ckIdx]){e.preventDefault();const fn=ckItems[ckIdx].run;closeCmdK();fn()}
+      else if(e.key==='Escape'){e.preventDefault();closeCmdK()}
+    });
+  }
+  if(ckList){
+    ckList.addEventListener('click',e=>{
+      const b=e.target.closest('[data-cki]');if(!b)return;
+      const it=ckItems[+b.dataset.cki];if(!it)return;
+      closeCmdK();it.run();
+    });
+  }
+  document.addEventListener('keydown',e=>{
+    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){
+      e.preventDefault();
+      if(cmdMdl&&cmdMdl.classList.contains('on'))closeCmdK();
+      else openCmdK();
+    }else if(e.key==='Escape'&&cmdMdl&&cmdMdl.classList.contains('on')){
+      e.preventDefault();closeCmdK();
+    }
+  });
 
 })();
 </script>
