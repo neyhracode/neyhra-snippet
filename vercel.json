@@ -1,0 +1,106 @@
+{
+  "buildCommand": "node scripts/build.js",
+  "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/api/page?r=home"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "/api/robots"
+    },
+    {
+      "source": "/og/:id(\\d+).png",
+      "destination": "/api/og?id=:id"
+    },
+    {
+      "source": "/snippets/new",
+      "destination": "/api/page?r=new"
+    },
+    {
+      "source": "/snippets/:id(\\d+)",
+      "destination": "/api/page?r=snippet&id=:id"
+    },
+    {
+      "source": "/snippets",
+      "destination": "/api/page?r=explore"
+    },
+    {
+      "source": "/contact",
+      "destination": "/api/page?r=contact"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/api/page?r=privacy"
+    },
+    {
+      "source": "/terms",
+      "destination": "/api/page?r=terms"
+    },
+    {
+      "source": "/u/:username",
+      "destination": "/api/page?r=user&u=:username"
+    },
+    {
+      "source": "/snippets/:id",
+      "destination": "/api/page?r=explore"
+    },
+    {
+      "source": "/raw/:id",
+      "destination": "/api/snippets?id=:id&raw=1"
+    },
+    {
+      "source": "/embed/:id",
+      "destination": "/embed.html"
+    },
+    {
+      "source": "/api/auth/me",
+      "destination": "/api/auth?action=me"
+    },
+    {
+      "source": "/api/auth/logout",
+      "destination": "/api/auth?action=logout"
+    },
+    {
+      "source": "/api/auth/:provider/callback",
+      "destination": "/api/auth?action=callback&provider=:provider"
+    },
+    {
+      "source": "/api/auth/:provider",
+      "destination": "/api/auth?action=login&provider=:provider"
+    }
+  ],
+  "functions": {
+    "api/page.js": {
+      "includeFiles": "{api/_lib/index.html,public/snippets.json,api/_lib/nsfw.json}"
+    },
+    "api/social.js": {
+      "includeFiles": "{public/snippets.json,api/_lib/nsfw.json}"
+    },
+    "api/snippets.js": {
+      "includeFiles": "{public/snippets.json,api/_lib/nsfw.json}"
+    },
+    "api/sitemap.js": {
+      "includeFiles": "public/snippets.json"
+    },
+    "api/og.js": {
+      "includeFiles": "public/{snippets.json,og-image.png}"
+    }
+  },
+  "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
+  ]
+}

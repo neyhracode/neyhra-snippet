@@ -1,0 +1,21 @@
+{
+  "id": 1796370530732,
+  "t": "API Saweria QRIS Generator & Checker",
+  "by": "nandaluxu",
+  "uid": "a406a391edf32e07",
+  "u": "nandaluxu",
+  "prov": "github",
+  "d": "2026-12-04",
+  "v": "0",
+  "s": "2.3 KB",
+  "tg": [
+    "Saweria"
+  ],
+  "l": "JavaScript",
+  "k": "javascript",
+  "e": ".js",
+  "g": "/snippets/api-saweria-qris-generator-checker",
+  "av": "https://avatars.githubusercontent.com/u/232723271?v=4",
+  "desc": "Scraper Saweria QRIS Generator & Checker By VorX (ApiAllProject)",
+  "code": "/* API Saweria QRIS Generator & Checker\n   Scraper Saweria QRIS Generator & Checker \n\nBy VorX (ApiAllProject)\n   by: anonymous\n   tags: saweria\n*/\n\nconst axios = require(\"axios\");\n\nclass SaweriaQRIS {\n  constructor() {\n    this.baseUrl = \"https://allapi-theta.vercel.app/api/saweria\";\n  }\n\n  /**\n   * Generate QRIS\n   * @param {Object} options\n   * @param {number} options.amount\n   * @param {string} options.donator_name\n   * @param {string} options.message\n   * @param {string} options.saweria_username\n   * @param {string} options.streamer_id\n   */\n  async create(options) {\n    try {\n      const { data } = await axios.post(\n        `${this.baseUrl}/create`,\n        options,\n        {\n          headers: {\n            \"Content-Type\": \"application/json\"\n          }\n        }\n      );\n\n      return data;\n    } catch (err) {\n      throw new Error(\n        err.response?.data?.message || err.message\n      );\n    }\n  }\n\n  /**\n   * Check Payment Status\n   * @param {Object} options\n   * @param {string} options.id\n   * @param {string} options.saweria_username\n   * @param {string} options.streamer_id\n   */\n  async check(options) {\n    try {\n      const { data } = await axios.post(\n        `${this.baseUrl}/check`,\n        options,\n        {\n          headers: {\n            \"Content-Type\": \"application/json\"\n          }\n        }\n      );\n\n      return data;\n    } catch (err) {\n      throw new Error(\n        err.response?.data?.message || err.message\n      );\n    }\n  }\n}\n\nmodule.exports = new SaweriaQRIS();\n/*\n/===============================================\\\n*/\nconst saweria = require(\"./saweria\");\n\n(async () => {\n  try {\n    const create = await saweria.create({\n      amount: 2500,\n      donator_name: \"Budi01\",\n      message: \"Test QRIS\",\n      saweria_username: \"USERNAME_SAWERIA\",\n      streamer_id: \"STREAMER_ID\"\n    });\n\n    console.log(create);\n\n    const transactionId = create.data.transaction_id;\n\n    const interval = setInterval(async () => {\n      const status = await saweria.check({\n        id: transactionId,\n        saweria_username: \"USERNAME_SAWERIA\",\n        streamer_id: \"STREAMER_ID\"\n      });\n\n      console.log(status);\n\n      if (status.status === \"SUCCESS\") {\n        console.log(\"Pembayaran berhasil!\");\n        clearInterval(interval);\n      }\n    }, 5000);\n\n  } catch (err) {\n    console.error(err.message);\n  }\n})();"
+}
