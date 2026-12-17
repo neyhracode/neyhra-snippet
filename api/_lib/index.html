@@ -364,16 +364,22 @@ body.dark{--sy-k:#c792ea;--sy-s:#a5d6a7;--sy-n:#f2a05f;--sy-c:#6b6b6b;--sy-f:#82
 .ai-open{animation:aiOpen .35s cubic-bezier(.2,.8,.2,1)}
 .ai-body.rv>*{animation:aiUp .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*70ms)}
 .ai-body.rv>.ai-say{animation-name:aiPop;transform-origin:bottom left}
-.ai-lr{display:flex;align-items:center;gap:12px;margin-bottom:16px;font-weight:500}
+.ai-lr{display:flex;align-items:center;gap:12px;margin-bottom:16px;font-weight:500;min-width:0}
+.ai-dots{flex:none;padding:0 2px}
 .ai-dots{display:inline-flex;gap:5px}
 .ai-dots i{width:7px;height:7px;border-radius:50%;background:var(--tx);animation:aiDot 1.1s infinite ease-in-out}
 .ai-dots i:nth-child(2){animation-delay:.15s}.ai-dots i:nth-child(3){animation-delay:.3s}
-.ai-lt.sw{animation:aiSw .3s ease}
+.ai-lt{flex:1;min-width:0;font-size:13.5px;line-height:1.4}
+.ai-lt.ai-swap{animation:aiSw .3s ease}
+#ai-panel>.row{align-items:flex-start;flex-wrap:wrap}
+#ai-panel>.row>.lbl{flex:1 1 140px;min-width:0;display:flex;flex-direction:column;gap:3px}
+#ai-sub{margin-left:0!important;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ai-panel>.row .pill{white-space:nowrap}
 .ai-sk{display:flex;flex-direction:column;gap:10px}
 .ai-sk i{display:block;height:11px;width:var(--w);border-radius:6px;background:linear-gradient(90deg,var(--s2) 25%,var(--ln) 50%,var(--s2) 75%);background-size:200% 100%;animation:aiShim 1.4s linear infinite}
 .pill.busy{position:relative;overflow:hidden;cursor:progress}
 .pill.busy::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);background-size:200% 100%;animation:aiShim 1.3s linear infinite}
-@media(prefers-reduced-motion:reduce){.ai-open,.ai-body.rv>*,.ai-lt.sw,.ai-dots i,.ai-sk i,.pill.busy::after{animation:none!important}.ai-body.rv>*{opacity:1}}
+@media(prefers-reduced-motion:reduce){.ai-open,.ai-body.rv>*,.ai-lt.ai-swap,.ai-dots i,.ai-sk i,.pill.busy::after{animation:none!important}.ai-body.rv>*{opacity:1}}
 
 .ct{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:10px}
 .ct-intro{grid-row:span 3;justify-content:space-between;padding:26px;min-height:360px;position:relative;overflow:hidden}
@@ -497,6 +503,7 @@ pre.cd{padding:0 18px 0 0;counter-reset:ln}
 .cl{display:flex}
 .cl .n{cursor:pointer}.cl.hl,.cl.hl .n{background:rgba(250,204,21,.25)}
 .actbar{position:relative;z-index:20}.more{position:relative}
+.more-menu{max-width:calc(100vw - 24px)}
 .more-menu{display:flex;visibility:hidden;opacity:0;transform:translateY(-8px) scale(.92);transform-origin:top right;transition:opacity .16s ease,transform .22s ease,visibility 0s .22s;position:absolute;top:calc(100% + 6px);right:0;min-width:170px;padding:6px;flex-direction:column;gap:2px;background:var(--s);border:1px solid var(--ln);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
 .more-menu.on{visibility:visible;opacity:1;transform:none;transition:opacity .18s ease,transform .38s cubic-bezier(.34,1.56,.64,1),visibility 0s}
 .more-menu.on>.pill{animation:moreIn .3s cubic-bezier(.2,.7,.2,1) backwards}
@@ -703,6 +710,7 @@ body.dark .pal[data-p=kurogane]{--p1:#10131a;--p2:#1a1e27;--p3:#818cf8}
 
 /* kartu profil kecil: link ke halaman publik */
 .pr-url{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px dashed var(--ln);border-radius:12px;padding:8px 8px 8px 12px}
+.pr-url .pill{flex:none;white-space:nowrap;padding:6px 12px;font-size:12px;line-height:1.3}
 .pr-url .mono{font-size:12px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 
 /* halaman profil publik /u/<handle> */
@@ -2637,7 +2645,7 @@ function aiLoad(){ // animasi loading: titik melompat + pesan tsundere bergantia
   const b=$('ai-body');b.className='ai-body';aiRaw='';
   b.innerHTML='<div role="status" aria-live="polite"><div class="ai-lr"><span class="ai-dots"><i></i><i></i><i></i></span><span class="ai-lt"></span></div><div class="ai-sk"><i style="--w:92%"></i><i style="--w:78%"></i><i style="--w:86%"></i><i style="--w:54%"></i></div></div>';
   const t=b.querySelector('.ai-lt');let n=0;t.textContent=AI_MSGS[0];
-  aiLT=setInterval(()=>{n=(n+1)%AI_MSGS.length;t.classList.remove('sw');void t.offsetWidth;t.textContent=AI_MSGS[n];t.classList.add('sw')},2000);
+  aiLT=setInterval(()=>{n=(n+1)%AI_MSGS.length;t.classList.remove('ai-swap');void t.offsetWidth;t.textContent=AI_MSGS[n];t.classList.add('ai-swap')},2000);
 }
 function aiBtn(on){
   const b=$('ai-btn');b.classList.toggle('busy',on);
@@ -3261,7 +3269,15 @@ ROUTE_PUSH=true;
 
   // ---- menu titik tiga: tampilkan Copy, Share, Star; sisanya di menu ----
   const wrap=el('span','more'),menu=el('div','more-menu'),dots=btn('⋯',()=>setMenu(!menu.classList.contains('on')));
-  const setMenu=on=>{menu.classList.toggle('on',on);dots.setAttribute('aria-expanded',on)};
+  const place=()=>{ // jaga menu tetap di dalam layar (tombol ⋯ bisa ada di sisi kiri saat baris aksi wrap di mobile)
+    menu.style.left='auto';menu.style.right='0';
+    const r=wrap.getBoundingClientRect(),w=menu.offsetWidth,vw=document.documentElement.clientWidth,m=8;
+    let x=r.right-w;x=Math.max(m,Math.min(x,vw-m-w));
+    menu.style.left=(x-r.left)+'px';menu.style.right='auto';
+    menu.style.transformOrigin=(x>=r.left-1?'top left':'top right');
+  };
+  const setMenu=on=>{if(on)place();menu.classList.toggle('on',on);dots.setAttribute('aria-expanded',on)};
+  window.addEventListener('resize',()=>{if(menu.classList.contains('on'))place()});
   dots.setAttribute('aria-label','Menu lainnya');setMenu(false);
   menu.append($('edit-btn'),$('dl-btn'),bm,raw,fork,report,del);
   wrap.append(dots,menu);bar.insertBefore(wrap,ai);bar.classList.add('actbar');
