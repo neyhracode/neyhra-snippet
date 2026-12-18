@@ -16,11 +16,12 @@
   "e": "folder",
   "g": "/snippets/contoh-penggunaan-pathlib",
   "av": "https://avatars.githubusercontent.com/u/338988075?v=4",
+  "ed": "2026-12-18",
   "desc": "gada sih",
   "files": [
     {
       "p": "main.py",
-      "c": "from data_io import timpa, edit\n\ntext=input(\"Masukkan Text: \")\n\ntimpa(text)\ngamauedit=\"gamau\"\ntanya=input(\"hem, mw nambah g? y/n: \")\nif tanya == \"y\":\n    gamauedit=\"mau\"\n    print(\"YEYYYY, e-eh...  b-bukan berarti aku peduli ya!\")\n    text2=input(\"m-masukin text keduanya: \")\n    edit(text2)\nelif tanya == \"n\":\n    print(\"Yaudah Kalo Gamau Humph!>< BAKA!\")\n    exit\nelse:\n    print(\"Hah? mau lu apa woi\")\n"
+      "c": "from data_io import timpa, edit\n\ntext=input(\"Masukkan Text: \")\n\ntimpa(text)\ngamauedit=\"gamau\"\ntanya=input(\"hem, mw nambah g? y/n: \")\nif tanya == \"y\":\n    gamauedit=\"mau\"\n    print(\"YEYYYY, e-eh...  b-bukan berarti aku peduli ya!\")\n    text2=input(\"m-masukin text keduanya: \")\n    edit(text2)\nelif tanya == \"n\":\n    print(\"Yaudah Kalo Gamau Humph!>< BAKA!\")\n    exit()\nelse:\n    print(\"Hah? mau lu apa woi\")\n"
     },
     {
       "p": "data_io.py",
