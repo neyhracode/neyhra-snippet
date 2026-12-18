@@ -1,0 +1,33 @@
+{
+  "id": 1797564563783,
+  "t": "Contoh Penggunaan PathLib",
+  "by": "neyhracode",
+  "uid": "828925fa20b57165",
+  "u": "neyhracode",
+  "prov": "github",
+  "d": "2026-12-18",
+  "v": "0",
+  "s": "0.9 KB",
+  "tg": [
+    "Python"
+  ],
+  "l": "JavaScript",
+  "k": "javascript",
+  "e": "folder",
+  "g": "/snippets/contoh-penggunaan-pathlib",
+  "av": "https://avatars.githubusercontent.com/u/338988075?v=4",
+  "desc": "gada sih",
+  "files": [
+    {
+      "p": "main.py",
+      "c": "from data_io import timpa, edit\n\ntext=input(\"Masukkan Text: \")\n\ntimpa(text)\ngamauedit=\"gamau\"\ntanya=input(\"hem, mw nambah g? y/n: \")\nif tanya == \"y\":\n    gamauedit=\"mau\"\n    print(\"YEYYYY, e-eh...  b-bukan berarti aku peduli ya!\")\n    text2=input(\"m-masukin text keduanya: \")\n    edit(text2)\nelif tanya == \"n\":\n    print(\"Yaudah Kalo Gamau Humph!>< BAKA!\")\n    exit\nelse:\n    print(\"Hah? mau lu apa woi\")\n"
+    },
+    {
+      "p": "data_io.py",
+      "c": "from pathlib import Path\n\ndef timpa(text):\n    file_path = Path(\"aset\") / \"data.txt\"\n    file_path.write_text(text, encoding=\"utf-8\")\n    print(f\"Berhasil Nulis Data!\\nKamu Nulis *{text}* kan?\")\n    return\n\ndef edit(text):\n    file_path = Path(\"aset\") / \"data.txt\"\n    isi = file_path.read_text(encoding=\"utf-8\")\n    file_path.write_text(f\"{isi}\\n{text}\", encoding=\"utf-8\")\n    hasil = file_path.read_text(encoding=\"utf-8\")\n    return print(f\"Berhasil Menambahkan 1 Kata!, Sekarang Isi nya: \\n{hasil}\")"
+    }
+  ],
+  "open": [
+    "main.py"
+  ]
+}
