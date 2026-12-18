@@ -7,7 +7,7 @@
   "prov": "github",
   "d": "2026-12-18",
   "v": "0",
-  "s": "0.9 KB",
+  "s": "1.0 KB",
   "tg": [
     "Python"
   ],
@@ -21,11 +21,11 @@
   "files": [
     {
       "p": "main.py",
-      "c": "from data_io import timpa, edit\n\ntext=input(\"Masukkan Text: \")\n\ntimpa(text)\ngamauedit=\"gamau\"\ntanya=input(\"hem, mw nambah g? y/n: \")\nif tanya == \"y\":\n    gamauedit=\"mau\"\n    print(\"YEYYYY, e-eh...  b-bukan berarti aku peduli ya!\")\n    text2=input(\"m-masukin text keduanya: \")\n    edit(text2)\nelif tanya == \"n\":\n    print(\"Yaudah Kalo Gamau Humph!>< BAKA!\")\n    exit()\nelse:\n    print(\"Hah? mau lu apa woi\")\n"
+      "c": "from data_io import timpa, edit, tambah\ntext=input(\"Masukkan Text: \")\ntimpa(text)\ngamauedit=\"gamau\"\ntanya=input(\"hem, mw nambah g? y/n: \")\nif tanya == \"y\":\n    gamauedit=\"mau\"\n    print(\"YEYYYY, e-eh...  b-bukan berarti aku peduli ya!\")\n    text2=input(\"m-masukin text keduanya: \")\n    tambah(text2)\nelif tanya == \"n\":\n    print(\"Yaudah Kalo Gamau Humph!>< BAKA!\")\n    exit\nelse:\n    print(\"Hah? mau lu apa woi\")\n"
     },
     {
       "p": "data_io.py",
-      "c": "from pathlib import Path\n\ndef timpa(text):\n    file_path = Path(\"aset\") / \"data.txt\"\n    file_path.write_text(text, encoding=\"utf-8\")\n    print(f\"Berhasil Nulis Data!\\nKamu Nulis *{text}* kan?\")\n    return\n\ndef edit(text):\n    file_path = Path(\"aset\") / \"data.txt\"\n    isi = file_path.read_text(encoding=\"utf-8\")\n    file_path.write_text(f\"{isi}\\n{text}\", encoding=\"utf-8\")\n    hasil = file_path.read_text(encoding=\"utf-8\")\n    return print(f\"Berhasil Menambahkan 1 Kata!, Sekarang Isi nya: \\n{hasil}\")"
+      "c": "from pathlib import Path\nfile_path = Path(\"aset\") / \"data.txt\"\ndef timpa(text):\n    file_path.write_text(f\"{text}\\n\", encoding=\"utf-8\")\n    print(f\"Berhasil Nulis Data!\\nKamu Nulis *{text}\")\n    return\ndef edit(text):\n    isi = file_path.read_text(encoding=\"utf-8\")\n    file_path.write_text(f\"{isi}\\n{text}\", encoding=\"utf-8\")\n    hasil = file_path.read_text(encoding=\"utf-8\")\n    return print(f\"Berhasil Menambahkan 1 Kata!, Sekarang Isi nya: \\n{hasil}\")\ndef tambah(text2):\n    with file_path.open(\"a\", encoding=\"utf-8\") as f:\n        f.write(f\"{text2}\\n\")\n    return"
     }
   ],
   "open": [
